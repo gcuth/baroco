@@ -15,7 +15,8 @@ open Baroco
 open Baroco.Cert
 open Baroco.Logic (Form Runs Result)
 open Baroco.Validity (stepForms alternativeForms)
-open BarocoTest.Validity.Steps (worked withForms without oneCausedEach modal modalSig rain runsOf)
+open BarocoTest.Validity.Steps (worked withForms without oneCausedEach modal modalSig rain runsOf
+  lettered)
 open BarocoTest.Read.Wf (blocks)
 open BarocoTest.Logic.Verdict (noRun proved)
 open BarocoTest.Logic.Search (letter)
@@ -250,6 +251,22 @@ def denial : Read.Reading :=
     item.statement.startsWith "Baroco.Logic.Entails [" &&
     item.statement.endsWith "] (Baroco.Logic.Form.fls)" &&
     item.proof == "Baroco.Logic.propValid_sound (by decide +kernel)"
+-- Commitments with modal forms that the logic refutes have a theorem for their frame
+-- conditions, and their clash is a modal entailment.
+#guard ((argumentTheorems (subject (lettered "box Rain" "Rain" "~Rain" "Wet"))).map (·.name)).take 3 ==
+  ["commitments_forms", "commitments_frames", "commitments_clash"]
+#guard ((argumentTheorems (subject (lettered "box Rain" "Rain" "~Rain" "Wet"))).filter
+    (·.name == "commitments_clash")).all fun item =>
+  item.statement.startsWith
+    "Baroco.Logic.ModalEntails [Baroco.Logic.Frame.s5, Baroco.Logic.Frame.k, Baroco.Logic.Frame.k] [" &&
+  item.statement.endsWith "] (Baroco.Logic.Form.fls)" &&
+  item.proof == "Baroco.Logic.modalEntails_of_entails (base := 5) (here := 0) " ++
+    "(Baroco.Logic.propValid_sound (by decide +kernel))" &&
+  item.states == "The commitments of the author are inconsistent. The verdict assumes the " ++
+    "frame condition S5 for the modality know."
+#guard ((argumentTheorems (subject (lettered "box Rain" "Rain" "~Rain" "Wet"))).filter
+    (·.name == "commitments_frames")).map (·.states) ==
+  ["The commitments of the author have the frame condition S5 for the modality know."]
 #guard ((argumentTheorems (subject denial)).filter (·.name == "commitments_forms")).all
   fun item =>
     item.statement.startsWith "Baroco.Validity.commitmentForms doc obligations reading = ["

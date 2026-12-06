@@ -7556,7 +7556,15 @@ def argument_theorems(
         states["commitments_forms"] = (
             f"The commitments of the author have {plural(len(known.forms), 'form')}."
         )
-        states["commitments_clash"] = "The commitments of the author are inconsistent."
+        if known.frames:
+            each = [f"{frame} for the modality {name}" for name, frame in known.frames]
+            states["commitments_frames"] = (
+                f"The commitments of the author have the frame condition"
+                f"{'' if len(each) == 1 else 's'} {rstate.and_list(each)}."
+            )
+        states["commitments_clash"] = (
+            "The commitments of the author are inconsistent." + assumed_text(known.frames)
+        )
     verdicts = {
         result.step["id"]: valid.verdict_of(result)
         for result in results
@@ -12283,6 +12291,106 @@ def modal_reading(premise: str, conclusion: str, bridges: Sequence[str] = ()) ->
     forms: Json = {"sig": signature, "props": {"P1": form(premise), "C1": form(conclusion)}}
     forms |= {"bridges": {"s1": list(bridges)}} if bridges else {}
     return worked_changed({"forms": forms, "remove": ["s2"]}, worked_stored())
+
+
+def lettered_reading(texts: Mapping[str, str], sections: Json | None = None) -> Json:
+    """Return the stored reading of the worked example with letters in each of its forms.
+
+    The signature has the letters `Rain` and `Wet` and the modalities `know`
+    and `may`. `texts` has the text of the form of each of the four
+    propositions, and `sections` has other sections of the call. The reading
+    keeps its two steps.
+    """
+    signature: Json = {"preds": LETTERS, "modals": MODALS}
+    whole: Json = signature | {"preds": WORKED_SIGNATURE["preds"] | LETTERS, "consts": {}}
+    props: Json = {
+        prop: {
+            "form": text,
+            "lex": [
+                {"sym": name, "implicit": True}
+                for name in logic.symbols_of(logic.parse(whole, text))
+            ],
+        }
+        for prop, text in texts.items()
+    }
+    return worked_changed(
+        {"forms": {"sig": signature, "props": props}} | (sections or {}), worked_stored()
+    )
+
+
+def modal_claim_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of modal forms outside the steps: commitments and restatements.
+
+    The commitments of the author and the pairs of units that are held to say
+    one thing are read for Kripke models, with the frame conditions of their
+    modalities.
+    """
+    # What the author knows, and what is so: one Kripke model makes each commitment true.
+    kept: Json = {
+        "b1": lettered_reading({"P1": "box Rain", "C1": "Rain", "P2": "Wet", "C2": "Wet"})
+    }
+    # The author knows that it rains, and for all that the author knows it does not rain: no
+    # Kripke model for the frame condition S5, by a proof.
+    doubting: Json = {
+        "b1": lettered_reading({"P1": "box Rain", "C1": "Wet", "P2": "dia ~Rain", "C2": "Wet"})
+    }
+    # A letter and its denial: the truth table shows the clash.
+    denying: Json = {
+        "b1": lettered_reading({"P1": "box Rain", "C1": "Rain", "P2": "~Rain", "C2": "Wet"})
+    }
+    # The second sentence as a restatement of the first one: what is so says less than what
+    # the author knows.
+    answer = {"type": "restatement", "from": ["u1"], "to": "u2"}
+    restated: Json = {
+        "b1": lettered_reading(
+            {"P1": "box Rain", "C1": "Rain", "P2": "Wet", "C2": "Wet"},
+            {"answers": {"O:p01:CONN:15": answer}},
+        )
+    }
+    both = ["T3", "T4"]
+    return {
+        ("check", "modal-commitments-with-a-kripke-model"): worked_asked(
+            kept, proofs=worked_proved(kept)
+        ),
+        ("check", "modal-commitments-that-wait-for-a-proof"): worked_asked(doubting),
+        ("check", "modal-commitments-that-a-proof-refutes"): worked_asked(
+            doubting, tiers=both, proofs=worked_proved(doubting)
+        ),
+        ("check", "modal-commitments-with-no-proof"): worked_asked(
+            doubting, proofs=dict.fromkeys(worked_awaited(doubting), FAILED)
+        ),
+        ("check", "modal-commitments-that-the-truth-table-refutes"): worked_asked(
+            denying, tiers=both
+        ),
+        ("check", "restatement-with-modal-forms"): worked_asked(
+            restated, proofs=worked_proved(restated)
+        ),
+        ("check", "restatement-with-modal-forms-that-waits-for-a-proof"): worked_asked(restated),
+        ("certify", "modal-commitments-that-the-truth-table-refutes"): (
+            certify_request(WORKED_DRAFT, STARTING, denying, reader="b1"),
+            certify(WORKED_DRAFT, STARTING, denying, "b1"),
+        ),
+        ("certify", "modal-commitments-that-a-proof-refutes"): (
+            certify_request(
+                WORKED_DRAFT, STARTING, doubting, reader="b1", proofs=worked_proved(doubting)
+            ),
+            certify(WORKED_DRAFT, STARTING, doubting, "b1", proofs=worked_proved(doubting)),
+        ),
+        ("report", "modal-commitments"): (
+            readers_request(WORKED_DRAFT, STARTING, denying, doc=WORKED_HANDLE)
+            | {"format": "markdown", "proofs": {}, "profile": SCEPTIC},
+            report(
+                WORKED_HANDLE,
+                WORKED_DRAFT,
+                STARTING,
+                [],
+                "markdown",
+                readings=denying,
+                profile=SCEPTIC,
+                proofs={},
+            ),
+        ),
+    }
 
 
 def modal_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
@@ -18222,6 +18330,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **check_cases(),
         **validity_cases(),
         **modal_cases(),
+        **modal_claim_cases(),
         **premise_cases(),
         **bridge_cases(),
         **sense_cases(),

@@ -42,16 +42,20 @@ def verdictText (result : StepResult) : String :=
   s!"({basis}{"".intercalate frames}{"".intercalate changes})"
 
 /-- The line of the commitments of the author: the number of the commitments with a form,
-and what the checks know of the consistency of these forms. -/
+and what the checks know of the consistency of these forms. For forms with a modal operator,
+the line has the frame conditions that the answer assumes: `know as S5`. -/
 def commitmentsLine (known : Commitments) : String :=
+  let frames := "".intercalate <| known.frames.map fun (name, frame) => s!"; {name} as {frame.name}"
   let basis :=
     match known.consistency with
-    | .consistent model => s!"consistent (model with {counted (model.n + 1) "thing"})"
-    | .inconsistent .table => "inconsistent (truth table)"
-    | .inconsistent .script => "inconsistent (proof that Lean checked)"
-    | .unknown .modal => "consistency unknown (modal operator)"
-    | .unknown (.pending _) => "consistency unknown (proof not run)"
-    | .unknown (.unproved ..) => "consistency unknown (no proof)"
+    | .consistent model =>
+      if known.frames.isEmpty then s!"consistent (model with {counted (model.n + 1) "thing"})"
+      else s!"consistent (Kripke model with {counted (model.n + 1) "world"}{frames})"
+    | .inconsistent .table => s!"inconsistent (truth table{frames})"
+    | .inconsistent .script => s!"inconsistent (proof that Lean checked{frames})"
+    | .unknown .modal => "consistency unknown (modal operator with no check)"
+    | .unknown (.pending _) => s!"consistency unknown (proof not run{frames})"
+    | .unknown (.unproved ..) => s!"consistency unknown (no proof{frames})"
   if known.claims.isEmpty then "Commitments of the author: none with a form."
   else s!"Commitments of the author: {known.claims.length} with a form; {basis}."
 

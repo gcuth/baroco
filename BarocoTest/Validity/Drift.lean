@@ -13,7 +13,8 @@ open Baroco.Report
 open Baroco.Validity
 open Baroco.Logic (Form Runs)
 open BarocoTest.Logic.Verdict (noRun proved failed)
-open BarocoTest.Validity.Steps (worked without doc runsOf premise eachHasACause oneCausedEach)
+open BarocoTest.Validity.Steps (worked without doc runsOf premise eachHasACause oneCausedEach
+  lettered modalSig rain)
 open BarocoTest.Validity.Check (found wordsOf)
 
 /-- The reading of the worked example where the answer to the connective `So` gives the unit
@@ -54,11 +55,11 @@ def shown (drifts : List Drift) : List String :=
 -- The reading gives the second sentence as a restatement of the first one. The first
 -- premise does not entail the first conclusion, and the other direction waits for a proof.
 #guard shown (driftsOf noRun {} doc (marked "u1" "u2") []) = ["u1 u2: unknown, marked"]
-#guard (driftsOf noRun {} doc (marked "u1" "u2") []).map (·.awaited) = [[backward]]
+#guard (driftsOf noRun {} doc (marked "u1" "u2") []).map (·.awaited {}) = [[backward]]
 -- With the proof, the restatement says more.
 #guard shown (driftsOf (runsOf [backward] proved) {} doc (marked "u1" "u2") []) =
   ["u1 u2: stronger, marked"]
-#guard (driftsOf (runsOf [backward] proved) {} doc (marked "u1" "u2") []).map (·.awaited) = [[]]
+#guard (driftsOf (runsOf [backward] proved) {} doc (marked "u1" "u2") []).map (·.awaited {}) = [[]]
 #guard shown (driftsOf (runsOf [backward] failed) {} doc (marked "u1" "u2") []) =
   ["u1 u2: unknown, marked"]
 -- The first sentence as a restatement of the second one says less.
@@ -146,6 +147,37 @@ def drifting (subject : Reading) (runs : Runs := noRun) (others : List Reading :
 #guard ((validity doc found (runsOf [backward] proved) [worked, lumped]).map fun known =>
     (known.reader, shown known.drifts)) =
   [("b1", ["u1 u2: stronger, by b2"]), ("b2", [])]
+
+/-! ## Pairs with modal forms -/
+
+/-- The reading says that what the author knows is a restatement of what is so. -/
+def knowing : Reading := marked "u1" "u2" (lettered "box Rain" "Rain" "Wet" "Wet")
+
+/-- The proof file that says that what the author knows is so. -/
+def knownIsSo : List Form × Form := modalSig.pose [.box 0 rain] rain
+
+-- A pair with modal forms is read for Kripke models. What is so is not known: a Kripke
+-- model. The other direction waits for the proof of its first-order step.
+#guard shown (driftsOf noRun {} doc knowing []) = ["u1 u2: unknown, marked"]
+#guard (driftsOf noRun {} doc knowing []).map (·.awaited modalSig) = [[knownIsSo]]
+#guard (driftsOf noRun {} doc knowing []).map (·.frames) = [[("know", .s5)]]
+#guard shown (driftsOf (runsOf [knownIsSo] proved) {} doc knowing []) = ["u1 u2: weaker, marked"]
+-- The finding has a Kripke model, and the frame conditions that the answer assumes.
+#guard (drifting knowing (runsOf [knownIsSo] proved)).map (·.message) =
+  ["The reading gives the unit u2 as a restatement of the unit u1, and with the forms of " ++
+   "the reading the unit u2 says less: P1 \"Each event has some cause.\" entails C1 \"One " ++
+   "thing caused each event.\", and C1 does not entail P1. In one situation, C1 is true and " ++
+   "P1 is false. The situation has 2 possible worlds: w1 and w2. The step is about the " ++
+   "world w1. In the world w1, it rains. For the modality know, the world w1 is possible " ++
+   "from the world w1. For the modality know, the world w2 is possible from the world w1. " ++
+   "For the modality know, the world w1 is possible from the world w2. For the modality " ++
+   "know, the world w2 is possible from the world w2. Each other letter is false in each " ++
+   "world, and no other world is possible from a world. The verdict assumes the frame " ++
+   "condition S5 for the modality know."]
+#guard (drifting knowing (runsOf [knownIsSo] proved)).map (·.evidence.lookup "frames") =
+  [some (.texts ["know S5"])]
+-- A pair with no modal form has no frame condition.
+#guard (driftsOf noRun {} doc (marked "u1" "u2") []).map (·.frames) = [[]]
 
 /-! ## The kernel evaluates the pairs -/
 

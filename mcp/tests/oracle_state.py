@@ -591,10 +591,10 @@ class Walk:
     """The units in the order of the text, each with the state after it."""
     verdicts: Mapping[str, str]
     """The verdicts of the logic: `valid` or `invalid`, for the id of a step that has one."""
-    clash: tuple[Sequence[tuple[str, bool]], str] | None
+    clash: tuple[Sequence[tuple[str, bool]], str, Sequence[tuple[str, str]]] | None
     """The commitments of the author with a form, if the logic refutes them: each as its
-    proposition and if the author takes it to be so, and the certificate (`table` or
-    `script`)."""
+    proposition and if the author takes it to be so, the certificate (`table` or `script`),
+    and the frame conditions that the answer assumes for commitments with a modal form."""
 
 
 def state_at(walk: Walk, place: reading.Place) -> Json:
@@ -1196,7 +1196,7 @@ def refuted_fault(walk: Walk, own: Sequence[Json]) -> list[reading.Fault]:
     """
     if walk.clash is None:
         return []
-    claims, how = walk.clash
+    claims, how, frames = walk.clash
     made = {item["unit"] for item in own if (item["prop"], item["polarity"]) in claims}
     last = [unit for unit, _ in walk.steps if unit["id"] in made]
     asserted = [prop for prop, polarity in claims if polarity]
@@ -1210,7 +1210,15 @@ def refuted_fault(walk: Walk, own: Sequence[Json]) -> list[reading.Fault]:
         "The forms of the commitments of the author are inconsistent: no situation makes each "
         f"of them true. The author {', and '.join(said)}."
     )
-    evidence = {"props": asserted, "denied": denied, "by": how}
+    evidence: Json = {"props": asserted, "denied": denied, "by": how}
+    if frames:
+        each = [f"{frame} for the modality {name}" for name, frame in frames]
+        message += (
+            f" The answer assumes the frame condition {each[0]}."
+            if len(each) == 1
+            else f" The answer assumes these frame conditions: {and_list(each)}."
+        )
+        evidence["frames"] = [f"{name} {frame}" for name, frame in frames]
     place = reading.place_of(last[-1]) if last else None
     return [fault("READ-COMMIT-CLASH", "error", place, message, evidence)]
 

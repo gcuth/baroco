@@ -25,6 +25,11 @@ two directions to the verdict procedure (`Baroco.Logic.resultOf`): the first
 unit entails the second one, and the second one entails the first one. A
 pair of units with the same propositions has no test, and a unit with a
 proposition that has no form has none.
+
+A pair with modal forms goes to the procedure as the signature of the
+reading poses it (`Baroco.Logic.Signature.pose`; the specification, section
+11.9). The frame conditions of the modalities of its forms are the
+assumptions of its two results (`Drift.frames`).
 -/
 
 namespace Baroco.Validity
@@ -82,6 +87,9 @@ structure Drift where
   forward : Result
   /-- The result for the step from the second unit to the first one. -/
   backward : Result
+  /-- For forms with a modal operator that the checks read: the assumptions of the two
+  results. They are the name and the frame condition of each modality of the forms. -/
+  frames : List (String × Logic.Frame) := []
   deriving DecidableEq, Repr
 
 namespace Drift
@@ -96,10 +104,11 @@ def relation (drift : Drift) : Relation :=
   | _, _ => .unknown
 
 /-- The proof files that the pair waits for, each as the premises and the conclusion of the
-file. -/
-def awaited (drift : Drift) : List (List Form × Form) :=
-  (drift.forward.awaits drift.firstForms (conjOf drift.secondForms)).toList ++
-    (drift.backward.awaits drift.secondForms (conjOf drift.firstForms)).toList
+file. `sig` is the signature of the reading: a file has the forms as the signature poses
+them. -/
+def awaited (sig : Logic.Signature) (drift : Drift) : List (List Form × Form) :=
+  (sig.awaits drift.firstForms (conjOf drift.secondForms) drift.forward).toList ++
+    (sig.awaits drift.secondForms (conjOf drift.firstForms) drift.backward).toList
 
 end Drift
 
@@ -154,8 +163,9 @@ def driftsOf (runs : Runs) (limits : Logic.Search.Limits) (doc : Doc) (reading :
         marked := own.any (ids · == (first.id, second.id))
         readers := (shared.filter fun (_, found) =>
           found.any (ids · == (first.id, second.id))).map (·.1)
-        forward := Logic.resultOf runs firstForms (conjOf secondForms) limits
-        backward := Logic.resultOf runs secondForms (conjOf firstForms) limits }
+        forward := reading.forms.sig.resultOf runs firstForms (conjOf secondForms) limits
+        backward := reading.forms.sig.resultOf runs secondForms (conjOf firstForms) limits
+        frames := framesOf reading.forms.sig firstForms (conjOf secondForms) }
     | _, _ => none
 
 end Baroco.Validity

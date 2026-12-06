@@ -52,7 +52,8 @@ def unclearFindings (walk : Walk) : List Finding :=
 
 /-- The finding of `READ-COMMIT-CLASH` for commitments of the author that the logic refutes:
 no situation makes each of their forms true. The finding is at the last unit that makes one
-of these commitments. -/
+of these commitments. For commitments with a modal form, the message has the frame conditions
+that the answer assumes. -/
 private def refutedFinding (walk : Walk) (own : List Commit) (clash : Clash) : Finding :=
   let made := own.filter fun commit => clash.claims.contains (commit.prop, commit.polarity)
   let last := ((walk.steps.map (·.1)).filter fun unit => made.any (·.unit == unit.id)).getLast?
@@ -63,8 +64,14 @@ private def refutedFinding (walk : Walk) (own : List Commit) (clash : Clash) : F
   walk.fault "READ-COMMIT-CLASH" .error (last.map (·.place))
     ("The forms of the commitments of the author are inconsistent: no situation makes each " ++
      s!"of them true. The author {", and ".intercalate (said "asserts" asserted ++
-       said "denies" denied)}.")
-    [("props", .texts asserted), ("denied", .texts denied), ("by", .text clash.how)]
+       said "denies" denied)}." ++
+     (match clash.frames.map fun (name, frame) => s!"{frame} for the modality {name}" with
+      | [] => ""
+      | [only] => s!" The answer assumes the frame condition {only}."
+      | more => s!" The answer assumes these frame conditions: {joined more}."))
+    ([("props", .texts asserted), ("denied", .texts denied), ("by", .text clash.how)] ++
+     (if clash.frames.isEmpty then [] else
+       [("frames", .texts (clash.frames.map fun (name, frame) => s!"{name} {frame}"))]))
 
 /-- The findings of `READ-COMMIT-CLASH`: a proposition that the author takes to be so and to
 be not so, each outside a supposition. There is one finding for a proposition, at the later

@@ -880,6 +880,23 @@
                           "pending",
                           "budget"
                         ]
+                      },
+                      "frames": {
+                        "description": "For commitments with a modal form that the checks read: the frame condition of each modality of the forms, for the name of the modality. The conditions are assumptions of the answer.",
+                        "type": "object",
+                        "minProperties": 1,
+                        "propertyNames": {
+                          "$ref": "urn:baroco:schema:reading#/$defs/symbol"
+                        },
+                        "additionalProperties": {
+                          "enum": [
+                            "K",
+                            "T",
+                            "S4",
+                            "S5",
+                            "KD45"
+                          ]
+                        }
                       }
                     }
                   },
@@ -925,6 +942,23 @@
                           "items": {
                             "type": "string",
                             "minLength": 1
+                          }
+                        },
+                        "frames": {
+                          "description": "For a pair of units with a modal form that the checks read: the frame condition of each modality of the forms, for the name of the modality. The conditions are assumptions of the answer.",
+                          "type": "object",
+                          "minProperties": 1,
+                          "propertyNames": {
+                            "$ref": "urn:baroco:schema:reading#/$defs/symbol"
+                          },
+                          "additionalProperties": {
+                            "enum": [
+                              "K",
+                              "T",
+                              "S4",
+                              "S5",
+                              "KD45"
+                            ]
                           }
                         }
                       }

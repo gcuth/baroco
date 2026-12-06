@@ -366,6 +366,46 @@ async def test_lean_accepts_the_theorems_of_modal_steps(tmp_path: Path) -> None:
     ) in text
 
 
+async def test_lean_accepts_a_clash_of_commitments_with_modal_forms(tmp_path: Path) -> None:
+    """The file proves that commitments with modal forms have no Kripke model.
+
+    The author knows that it rains, and for all that the author knows it does
+    not rain. For the frame condition `S5`, a proof of the tactic set shows
+    the clash. The theorem states a modal entailment, and a theorem before it
+    states the frame conditions.
+    """
+    texts = {"P1": "box Rain", "C1": "Wet", "P2": "dia ~Rain", "C2": "Wet"}
+    forms: Json = {
+        "sig": {"preds": oracle.LETTERS, "modals": oracle.MODALS},
+        "props": {
+            prop: {
+                "form": text,
+                "lex": [{"sym": name, "implicit": True} for name in oracle.LETTERS if name in text],
+            }
+            for prop, text in texts.items()
+        },
+    }
+    chosen, handle = await version(
+        tmp_path, oracle.WORKED_EXAMPLE + "\n", WORKED | {"forms": forms}, checked=True
+    )
+
+    path = await certificate(chosen, handle)
+    result = await lean(path)
+
+    assert_certified(result, path)
+    text = path.read_text(encoding="utf-8")
+    assert "\ntheorem commitments_frames :\n" in text
+    assert (
+        "\ntheorem commitments_clash :\n    Baroco.Logic.ModalEntails [Baroco.Logic.Frame.s5, "
+        "Baroco.Logic.Frame.k] ["
+    ) in text
+    assert (
+        "\n  Baroco.Logic.modalEntails_of_entails (base := 2) (here := 0) "
+        "(by show Baroco.Logic.Entails ["
+    ) in text
+    assert 'how := "script", frames := [("know", "S5")] }' in text
+
+
 async def test_a_step_with_no_run_of_its_proof_file_has_no_theorem(tmp_path: Path) -> None:
     """Without the checks of tier T4 before, the second step has no verdict and no theorem."""
     chosen, handle = await version(tmp_path, oracle.WORKED_EXAMPLE + "\n", WORKED)

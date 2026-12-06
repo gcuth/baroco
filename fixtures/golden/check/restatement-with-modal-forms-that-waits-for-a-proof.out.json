@@ -1,0 +1,267 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T4"
+  ],
+  "checks": [
+    "LOG-INCONSISTENT",
+    "LOG-IDLE",
+    "LOG-CIRCULAR",
+    "LOG-GAP",
+    "LOG-ALT",
+    "LOG-EQUIVOC",
+    "LOG-DRIFT",
+    "LOG-ROUNDTRIP",
+    "LOG-UNKNOWN"
+  ],
+  "scope": [
+    "p01"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "unknown",
+      "stage": "pending",
+      "consistency": "consistent",
+      "frames": {
+        "know": "S5"
+      },
+      "liberties": []
+    },
+    {
+      "id": "s2",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "valid",
+      "certificate": "table",
+      "consistency": "consistent",
+      "idle": [],
+      "liberties": []
+    }
+  ],
+  "renderings": [
+    {
+      "prop": "P1",
+      "say": "the author knows that it rains",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u1",
+          "para": "p01",
+          "span": [
+            0,
+            5
+          ],
+          "quote": "Every event has a cause"
+        }
+      ]
+    },
+    {
+      "prop": "C1",
+      "say": "it rains",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u2",
+          "para": "p01",
+          "span": [
+            7,
+            14
+          ],
+          "quote": "there is something that caused every event"
+        }
+      ]
+    },
+    {
+      "prop": "P2",
+      "say": "the street is wet",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u3",
+          "para": "p01",
+          "span": [
+            15,
+            26
+          ],
+          "quote": "If something caused every event, it existed before anything else"
+        }
+      ]
+    },
+    {
+      "prop": "C2",
+      "say": "the street is wet",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u4",
+          "para": "p01",
+          "span": [
+            28,
+            33
+          ],
+          "quote": "something existed before anything else"
+        }
+      ]
+    }
+  ],
+  "stale_reviews": [],
+  "commitments": {
+    "props": [
+      "P1",
+      "C1",
+      "P2",
+      "C2"
+    ],
+    "denied": [],
+    "consistency": "consistent",
+    "frames": {
+      "know": "S5"
+    }
+  },
+  "restated": [
+    {
+      "units": [
+        "u1",
+        "u2"
+      ],
+      "relation": "unknown",
+      "marked": true,
+      "readers": [],
+      "frames": {
+        "know": "S5"
+      }
+    }
+  ],
+  "prove": [
+    {
+      "id": "1a7028de5be17f9719c6f12d612e811535940b1b9e9d2b3ea741c508300ea19f",
+      "source": "import Baroco.Logic.Tactic\n\nopen Baroco.Logic\n\ntheorem step : Entails\n    [(Form.all (Form.atom 5 [Term.var 0, Term.var 0])),\n     (Form.all (Form.all (Form.imp (Form.atom 5 [Term.var 1, Term.var 0]) (Form.atom 5 [Term.var 0, Term.var 1])))),\n     (Form.all (Form.all (Form.all (Form.imp (Form.and (Form.atom 5 [Term.var 2, Term.var 1]) (Form.atom 5 [Term.var 1, Term.var 0])) (Form.atom 5 [Term.var 2, Term.var 0]))))),\n     (Form.all (Form.imp (Form.atom 5 [Term.const 0, Term.var 0]) (Form.atom 3 [Term.var 0])))]\n    (Form.atom 3 [Term.const 0]) := by\n  baroco_fo\n\n#print axioms step\n"
+    }
+  ],
+  "findings": [
+    {
+      "key": "acaa7238853f0b5e",
+      "check": "LOG-UNKNOWN",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The step s1 has no verdict: the truth table does not show that the step is valid, no Kripke model with 4 worlds or less is a countermodel, and Lean did not run the proof of the step.",
+      "evidence": {
+        "step": "s1",
+        "stage": "pending"
+      },
+      "repairs": [
+        "If a proposition of the step has no form, give its form with reading_put.",
+        "If the step is too large for the checks, state the steps between its premises and its conclusion.",
+        "If the text does not present the conclusion as necessary, give the step the mode defeasible."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "19f95602f54cb8ba",
+      "check": "LOG-CIRCULAR",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The conclusion C2 of the step s2 says what its premise P2 says: the two have one form. The step is valid, and it gives no new support to its conclusion.",
+      "evidence": {
+        "step": "s2",
+        "props": [
+          "P2"
+        ]
+      },
+      "repairs": [
+        "Give a reason for the conclusion that does not rest on the conclusion.",
+        "If the sentence only says a premise again, do not present it as a conclusion."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "acaa7238853f0b5e",
+      "check": "LOG-UNKNOWN",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The step s1 has no verdict: the truth table does not show that the step is valid, no Kripke model with 4 worlds or less is a countermodel, and Lean did not run the proof of the step.",
+      "evidence": {
+        "step": "s1",
+        "stage": "pending"
+      },
+      "repairs": [
+        "If a proposition of the step has no form, give its form with reading_put.",
+        "If the step is too large for the checks, state the steps between its premises and its conclusion.",
+        "If the text does not present the conclusion as necessary, give the step the mode defeasible."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "19f95602f54cb8ba",
+      "check": "LOG-CIRCULAR",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The conclusion C2 of the step s2 says what its premise P2 says: the two have one form. The step is valid, and it gives no new support to its conclusion.",
+      "evidence": {
+        "step": "s2",
+        "props": [
+          "P2"
+        ]
+      },
+      "repairs": [
+        "Give a reason for the conclusion that does not rest on the conclusion.",
+        "If the sentence only says a premise again, do not present it as a conclusion."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 unknown (proof not run; know as S5), s2 valid (truth table).\nCommitments of the author: 4 with a form; consistent (Kripke model with 1 world; know as S5).\nRestatements: u2 and u1 have no answer.\nProof files with no run: 1.\nForms in words: 4.\n- P1, p01 [0, 5) \"Every event has a cause\": the author knows that it rains.\n- C1, p01 [7, 14) \"there is something that caused every event\": it rains.\n- P2, p01 [15, 26) \"If something caused every event, it existed before anything else\": the street is wet.\n- C2, p01 [28, 33) \"something existed before anything else\": the street is wet.\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-DRIFT, LOG-ROUNDTRIP, LOG-UNKNOWN.\nFound: 2 findings.\nF-0001 LOG-UNKNOWN note p01 [6, 7) \"So\": The step s1 has no verdict: the truth table does not show that the step is valid, no Kripke model with 4 worlds or less is a countermodel, and Lean did not run the proof of the step. Readers: b1.\nF-0002 LOG-CIRCULAR note p01 [28, 33) \"something existed before anything else\": The conclusion C2 of the step s2 says what its premise P2 says: the two have one form. The step is valid, and it gives no new support to its conclusion. Readers: b1.\nRepairs:\n- LOG-CIRCULAR: Give a reason for the conclusion that does not rest on the conclusion. If the sentence only says a premise again, do not present it as a conclusion.\n- LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible."
+}

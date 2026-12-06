@@ -1,0 +1,279 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T4"
+  ],
+  "checks": [
+    "LOG-INCONSISTENT",
+    "LOG-IDLE",
+    "LOG-CIRCULAR",
+    "LOG-GAP",
+    "LOG-ALT",
+    "LOG-EQUIVOC",
+    "LOG-DRIFT",
+    "LOG-ROUNDTRIP",
+    "LOG-UNKNOWN"
+  ],
+  "scope": [
+    "p01"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "valid",
+      "certificate": "script",
+      "consistency": "consistent",
+      "frames": {
+        "know": "S5"
+      },
+      "idle": [],
+      "liberties": []
+    },
+    {
+      "id": "s2",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "valid",
+      "certificate": "table",
+      "consistency": "consistent",
+      "idle": [],
+      "liberties": []
+    }
+  ],
+  "renderings": [
+    {
+      "prop": "P1",
+      "say": "the author knows that it rains",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u1",
+          "para": "p01",
+          "span": [
+            0,
+            5
+          ],
+          "quote": "Every event has a cause"
+        }
+      ]
+    },
+    {
+      "prop": "C1",
+      "say": "it rains",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u2",
+          "para": "p01",
+          "span": [
+            7,
+            14
+          ],
+          "quote": "there is something that caused every event"
+        }
+      ]
+    },
+    {
+      "prop": "P2",
+      "say": "the street is wet",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u3",
+          "para": "p01",
+          "span": [
+            15,
+            26
+          ],
+          "quote": "If something caused every event, it existed before anything else"
+        }
+      ]
+    },
+    {
+      "prop": "C2",
+      "say": "the street is wet",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u4",
+          "para": "p01",
+          "span": [
+            28,
+            33
+          ],
+          "quote": "something existed before anything else"
+        }
+      ]
+    }
+  ],
+  "stale_reviews": [],
+  "commitments": {
+    "props": [
+      "P1",
+      "C1",
+      "P2",
+      "C2"
+    ],
+    "denied": [],
+    "consistency": "consistent",
+    "frames": {
+      "know": "S5"
+    }
+  },
+  "restated": [
+    {
+      "units": [
+        "u1",
+        "u2"
+      ],
+      "relation": "weaker",
+      "marked": true,
+      "readers": [],
+      "frames": {
+        "know": "S5"
+      }
+    }
+  ],
+  "prove": [],
+  "findings": [
+    {
+      "key": "b8558aaa2839ce89",
+      "check": "LOG-DRIFT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "The reading gives the unit u2 as a restatement of the unit u1, and with the forms of the reading the unit u2 says less: P1 \"Each event has some cause.\" entails C1 \"One thing caused each event.\", and C1 does not entail P1. In one situation, C1 is true and P1 is false. The situation has 2 possible worlds: w1 and w2. The step is about the world w1. In the world w1, it rains. For the modality know, the world w1 is possible from the world w1. For the modality know, the world w2 is possible from the world w1. For the modality know, the world w1 is possible from the world w2. For the modality know, the world w2 is possible from the world w2. Each other letter is false in each world, and no other world is possible from a world. The verdict assumes the frame condition S5 for the modality know.",
+      "evidence": {
+        "units": [
+          "u1",
+          "u2"
+        ],
+        "relation": "weaker",
+        "marked": "yes",
+        "readers": [],
+        "frames": [
+          "know S5"
+        ]
+      },
+      "repairs": [
+        "Say one thing in the two places: use the words of one place in the other place.",
+        "If the text needs the stronger claim, argue for the stronger claim.",
+        "If the two places say one thing, give the two units one proposition, or correct a form, with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "19f95602f54cb8ba",
+      "check": "LOG-CIRCULAR",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The conclusion C2 of the step s2 says what its premise P2 says: the two have one form. The step is valid, and it gives no new support to its conclusion.",
+      "evidence": {
+        "step": "s2",
+        "props": [
+          "P2"
+        ]
+      },
+      "repairs": [
+        "Give a reason for the conclusion that does not rest on the conclusion.",
+        "If the sentence only says a premise again, do not present it as a conclusion."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "b8558aaa2839ce89",
+      "check": "LOG-DRIFT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "The reading gives the unit u2 as a restatement of the unit u1, and with the forms of the reading the unit u2 says less: P1 \"Each event has some cause.\" entails C1 \"One thing caused each event.\", and C1 does not entail P1. In one situation, C1 is true and P1 is false. The situation has 2 possible worlds: w1 and w2. The step is about the world w1. In the world w1, it rains. For the modality know, the world w1 is possible from the world w1. For the modality know, the world w2 is possible from the world w1. For the modality know, the world w1 is possible from the world w2. For the modality know, the world w2 is possible from the world w2. Each other letter is false in each world, and no other world is possible from a world. The verdict assumes the frame condition S5 for the modality know.",
+      "evidence": {
+        "units": [
+          "u1",
+          "u2"
+        ],
+        "relation": "weaker",
+        "marked": "yes",
+        "readers": [],
+        "frames": [
+          "know S5"
+        ]
+      },
+      "repairs": [
+        "Say one thing in the two places: use the words of one place in the other place.",
+        "If the text needs the stronger claim, argue for the stronger claim.",
+        "If the two places say one thing, give the two units one proposition, or correct a form, with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "19f95602f54cb8ba",
+      "check": "LOG-CIRCULAR",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The conclusion C2 of the step s2 says what its premise P2 says: the two have one form. The step is valid, and it gives no new support to its conclusion.",
+      "evidence": {
+        "step": "s2",
+        "props": [
+          "P2"
+        ]
+      },
+      "repairs": [
+        "Give a reason for the conclusion that does not rest on the conclusion.",
+        "If the sentence only says a premise again, do not present it as a conclusion."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 valid (proof that Lean checked; know as S5), s2 valid (truth table).\nCommitments of the author: 4 with a form; consistent (Kripke model with 1 world; know as S5).\nRestatements: u2 says less than u1.\nForms in words: 4.\n- P1, p01 [0, 5) \"Every event has a cause\": the author knows that it rains.\n- C1, p01 [7, 14) \"there is something that caused every event\": it rains.\n- P2, p01 [15, 26) \"If something caused every event, it existed before anything else\": the street is wet.\n- C2, p01 [28, 33) \"something existed before anything else\": the street is wet.\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-DRIFT, LOG-ROUNDTRIP, LOG-UNKNOWN.\nFound: 2 findings.\nF-0001 LOG-DRIFT warn p01 [7, 14) \"there is something that caused every event\": The reading gives the unit u2 as a restatement of the unit u1, and with the forms of the reading the unit u2 says less: P1 \"Each event has some cause.\" entails C1 \"One thing caused each event.\", and C1 does not entail P1. In one situation, C1 is true and P1 is false. The situation has 2 possible worlds: w1 and w2. The step is about the world w1. In the world w1, it rains. For the modality know, the world w1 is possible from the world w1. For the modality know, the world w2 is possible from the world w1. For the modality know, the world w1 is possible from the world w2. For the modality know, the world w2 is possible from the world w2. Each other letter is false in each world, and no other world is possible from a world. The verdict assumes the frame condition S5 for the modality know. Readers: b1.\nF-0002 LOG-CIRCULAR note p01 [28, 33) \"something existed before anything else\": The conclusion C2 of the step s2 says what its premise P2 says: the two have one form. The step is valid, and it gives no new support to its conclusion. Readers: b1.\nRepairs:\n- LOG-CIRCULAR: Give a reason for the conclusion that does not rest on the conclusion. If the sentence only says a premise again, do not present it as a conclusion.\n- LOG-DRIFT: Say one thing in the two places: use the words of one place in the other place. If the text needs the stronger claim, argue for the stronger claim. If the two places say one thing, give the two units one proposition, or correct a form, with reading_put."
+}

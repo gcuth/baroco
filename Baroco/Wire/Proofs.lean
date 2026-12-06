@@ -72,11 +72,19 @@ def proveJson (awaited : List (List Form × Form)) : Json :=
   Json.arr (sources.map fun source =>
     Json.mkObj [("id", proofId source), ("source", source)]).toArray
 
+/-- The field `frames` of an answer about modal forms: the frame condition of each modality
+of the forms, for the name of the modality. An answer about forms with no modal operator has
+no such field. -/
+def framesFields (frames : List (String × Logic.Frame)) : List (String × Json) :=
+  if frames.isEmpty then [] else
+    [("frames", Json.mkObj (frames.map fun (name, frame) => (name, (frame.name : Json))))]
+
 /-- What tier T4 knows of the commitments of the author, as JSON: the propositions with a
 form that the author asserts (`props`) and denies (`denied`) outside a supposition, what the
 checks know of the consistency of their forms (`consistent`, `inconsistent` or `unknown`),
 the certificate of an inconsistency (`by`: `table` or `script`), and the stage at which the
-procedure stopped with no answer (`stage`). -/
+procedure stopped with no answer (`stage`). Commitments with a modal form have the frame
+conditions that the answer assumes (`frames`). -/
 def commitmentsJson (known : Validity.Commitments) : Json :=
   let texts (items : List String) : Json :=
     Json.arr (items.map fun (item : String) => (item : Json)).toArray
@@ -91,21 +99,22 @@ def commitmentsJson (known : Validity.Commitments) : Json :=
   Json.mkObj <|
     [("props", texts ((known.claims.filter (·.2)).map (·.1))),
      ("denied", texts ((known.claims.filter (!·.2)).map (·.1))),
-     ("consistency", (name : Json))] ++ more
+     ("consistency", (name : Json))] ++ more ++ framesFields known.frames
 
 /-- What tier T4 knows of the pairs of units that are held to say one thing, as JSON: for
 each pair, the two units (`units`: the first unit, and the unit that says it again), what the
 forms say of the second unit (`relation`: `same`, `stronger`, `weaker`, `unrelated` or
 `unknown`), if the reading marks the second unit as a restatement (`marked`), and the other
-readers who give the two units one proposition (`readers`). -/
+readers who give the two units one proposition (`readers`). A pair with a modal form has the
+frame conditions that the answer assumes (`frames`). -/
 def restatedJson (drifts : List Validity.Drift) : Json :=
   let texts (items : List String) : Json :=
     Json.arr (items.map fun (item : String) => (item : Json)).toArray
-  Json.arr (drifts.map fun drift => Json.mkObj
+  Json.arr (drifts.map fun drift => Json.mkObj <|
     [("units", texts [drift.first.id, drift.second.id]),
      ("relation", (drift.relation.name : Json)),
      ("marked", (drift.marked : Json)),
-     ("readers", texts drift.readers)]).toArray
+     ("readers", texts drift.readers)] ++ framesFields drift.frames).toArray
 
 /-- The forms of a reading in words, as JSON: for each proposition with a form, the
 proposition (`prop`), its form in controlled English (`say`), the units that express it
@@ -149,9 +158,7 @@ def verdictFields (result : Validity.StepResult) : List (String × Json) :=
   named "certificate" result.certificate? ++
   named "stage" result.stage? ++
   named "consistency" result.consistency? ++
-  (if result.frames.isEmpty then [] else
-    [("frames", Json.mkObj (result.frames.map fun (name, frame) =>
-       (name, (frame.name : Json))))]) ++
+  framesFields result.frames ++
   (match result.verdict? with
    | some (.valid _) => [("idle", texts result.idle)]
    | _ => []) ++

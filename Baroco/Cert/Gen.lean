@@ -339,9 +339,10 @@ def modalEntails (frames : List Logic.Frame) (premises : List Logic.Form)
 /-- The theorem of the frame conditions of a modal step: the condition that the signature of
 the reading gives to each of its modalities for the forms of the step. The theorem of the
 verdict has these conditions in its statement. A step that is no modal step that the checks
-read has no such theorem. -/
+read has no such theorem. `what` names the step in a sentence, and `has` is the verb of this
+sentence: `has`, or `have` for a name in the plural. -/
 def framesTheorem (sig : Logic.Signature) (stem what : String) (premises : List Logic.Form)
-    (conclusion : Logic.Form) : Option Theorem :=
+    (conclusion : Logic.Form) (has : String := "has") : Option Theorem :=
   if !Logic.isModalStep premises conclusion then none else
     let named := (Validity.framesOf sig premises conclusion).map fun (name, frame) =>
       s!"{frame.name} for the modality {name}"
@@ -355,8 +356,39 @@ def framesTheorem (sig : Logic.Signature) (stem what : String) (premises : List 
           s!"{flat (repr (conclusion :: premises))} = " ++
           flat (repr (sig.framesFor (conclusion :: premises)))
         states :=
-          s!"{what} has the frame condition{if named.length == 1 then "" else "s"} " ++
+          s!"{what} {has} the frame condition{if named.length == 1 then "" else "s"} " ++
           s!"{joined named}." }
+
+/-- The Lean text of the statement that some premises entail a conclusion, for forms of the
+signature `sig`: the modal entailment for the frame conditions of the modalities of a modal
+step that the checks read, and the entailment of first-order logic for each other step. -/
+def entailment (sig : Logic.Signature) (premises : List Logic.Form) (conclusion : Logic.Form) :
+    String :=
+  if Logic.isModalStep premises conclusion then
+    modalEntails (sig.framesFor (conclusion :: premises)) premises conclusion
+  else entails premises conclusion
+
+/-- The Lean text of the proof that the premises of a step entail a form, as the checks read
+the step for the signature `sig` (`Logic.Signature.pose`): the soundness theorem of the truth
+table, or the tactic set. For a modal step, the proof of the tactic set states the
+first-order step, so the tactic set reads literal forms. -/
+def basisProof (sig : Logic.Signature) (premises : List Logic.Form) (conclusion : Logic.Form)
+    (form : Logic.Form) : Logic.Proof → String
+  | .table => s!"{``Logic.propValid_sound} (by decide +kernel)"
+  | .script =>
+    if Logic.isModalStep premises conclusion then
+      s!"by show {entails (sig.pose premises conclusion).1 form}; baroco_fo"
+    else "by baroco_fo"
+
+/-- The Lean text of the proof of the statement of a step (`entailment`), from the text of a
+proof of the step as the checks read it. The proof of a modal step goes through the theorem
+that a proof of its first-order step is a proof of the modal step. -/
+def liftedProof (sig : Logic.Signature) (premises : List Logic.Form) (conclusion : Logic.Form)
+    (proof : String) : String :=
+  if Logic.isModalStep premises conclusion then
+    s!"{``Logic.modalEntails_of_entails} (base := {sig.preds.length}) " ++
+    s!"(here := {sig.consts.length}) ({proof})"
+  else proof
 
 /-- The theorem of a verdict for some forms of the signature `sig`, or the reason why the
 verdict has no theorem. `stem` starts the name of the theorem, and `what` names the step in a
@@ -370,17 +402,10 @@ of its countermodel in its proof. -/
 def verdictTheorem (sig : Logic.Signature) (stem what : String) (premises : List Logic.Form)
     (conclusion : Logic.Form) (result : Logic.Result) : Except String Theorem :=
   let modal := Logic.isModalStep premises conclusion
-  let (posed, goal) := sig.pose premises conclusion
+  let goal := (sig.pose premises conclusion).2
   let numbers := s!"(base := {sig.preds.length}) (here := {sig.consts.length})"
-  let statement :=
-    if modal then modalEntails (sig.framesFor (conclusion :: premises)) premises conclusion
-    else entails premises conclusion
-  -- The proof of the statement, from a proof of the step as the checks read it.
-  let lifted (proof : String) : String :=
-    if modal then s!"{``Logic.modalEntails_of_entails} {numbers} ({proof})" else proof
-  -- The proof of the tactic set that the premises of this step entail a form.
-  let script (form : Logic.Form) : String :=
-    if modal then s!"by show {entails posed form}; baroco_fo" else "by baroco_fo"
+  let statement := entailment sig premises conclusion
+  let basis := basisProof sig premises conclusion
   let assumed :=
     ((Validity.framesText (Validity.framesOf sig premises conclusion)).map (" " ++ ·)).getD ""
   let valid (states proof : String) : Theorem :=
@@ -392,19 +417,16 @@ def verdictTheorem (sig : Logic.Signature) (stem what : String) (premises : List
         else "The premises of the step entail its conclusion."
       statement
       states := s!"{what} is valid{states}.{assumed}"
-      proof := lifted proof }
-  let table := s!"{``Logic.propValid_sound} (by decide +kernel)"
+      proof := liftedProof sig premises conclusion proof }
   match result.verdict, result.consistency with
   | .valid .table, _ =>
-    pure <| valid ": its truth table has no row with true premises and a false conclusion" table
+    pure <| valid ": its truth table has no row with true premises and a false conclusion"
+      (basis goal .table)
   | .valid .script, _ =>
-    pure <| valid ": Lean checks a proof of the tactic set" (script goal)
+    pure <| valid ": Lean checks a proof of the tactic set" (basis goal .script)
   | .trivial, .inconsistent how =>
-    pure <| valid " for a trivial reason: its premises are inconsistent" <|
-      s!"{``Logic.Entails.of_fls} " ++
-      (match how with
-       | .table => s!"({table})"
-       | .script => s!"({script .fls})")
+    pure <| valid " for a trivial reason: its premises are inconsistent"
+      s!"{``Logic.Entails.of_fls} ({basis .fls how})"
   | .trivial, _ => throw s!"{what} has no theorem: the checks do not say how it is valid."
   | .invalid model, _ =>
     pure
@@ -499,10 +521,13 @@ private def byCheck (checks : List String) : String :=
 
 /-- The theorems about the argument and about the coherence of the text: the commitments of
 the author if the logic refutes them, the labels of the steps of the map, and the findings
-of tier T3 for each profile. They read the definition `proved`. -/
+of tier T3 for each profile. They read the definition `proved`. Commitments with a modal form
+have a theorem for their frame conditions, and their clash is a modal entailment
+(`entailment`). -/
 def argumentTheorems (subject : Subject) : List Theorem :=
   let proved := subject.proved
   let commitments := subject.known.commitments
+  let sig := subject.reading.forms.sig
   let clash : List Theorem := match commitments.consistency with
     | .inconsistent how =>
       [{ name := "commitments_forms"
@@ -512,15 +537,19 @@ def argumentTheorems (subject : Subject) : List Theorem :=
            s!"{``Validity.commitmentForms} doc obligations reading = " ++
            flat (repr commitments.forms)
          states :=
-           s!"The commitments of the author have {counted commitments.forms.length "form"}." },
-       { name := "commitments_clash"
+           s!"The commitments of the author have {counted commitments.forms.length "form"}." }] ++
+      (framesTheorem sig "commitments" "The commitments of the author" commitments.forms .fls
+        "have").toList ++
+      [{ name := "commitments_clash"
          says := "The commitments of the author are inconsistent: their forms entail the " ++
                  "form that is never true."
-         statement := entails commitments.forms .fls
-         states := "The commitments of the author are inconsistent."
-         proof := match how with
-           | .table => s!"{``Logic.propValid_sound} (by decide +kernel)"
-           | .script => "by baroco_fo" }]
+         statement := entailment sig commitments.forms .fls
+         states :=
+           "The commitments of the author are inconsistent." ++
+           ((Validity.framesText commitments.frames).map (" " ++ ·)).getD ""
+         proof :=
+           liftedProof sig commitments.forms .fls
+             (basisProof sig commitments.forms .fls .fls how) }]
     | _ => []
   let map := subject.reading.map
   let labelled (name says intro : String) (labels : List (String × Arg.Label))

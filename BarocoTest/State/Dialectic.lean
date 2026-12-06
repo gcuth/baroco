@@ -135,6 +135,20 @@ def three : Reading :=
     clash := some { claims := [("P", true), ("R", true)], how := "table" } }).map (·.message) =
   ["The forms of the commitments of the author are inconsistent: no situation makes each " ++
    "of them true. The author asserts P \"A view.\" and R."]
+-- Commitments with a modal form: the message and the evidence have the frame conditions
+-- that the answer assumes.
+#guard (dialecticFindings { walk three with
+    clash := some { claims := [("P", true), ("R", true)], how := "script"
+                    frames := [("know", "S5")] } }).map
+    (fun finding => (finding.message, finding.evidence.lookup "frames")) =
+  [("The forms of the commitments of the author are inconsistent: no situation makes each " ++
+    "of them true. The author asserts P \"A view.\" and R. The answer assumes the frame " ++
+    "condition S5 for the modality know.", some (.texts ["know S5"]))]
+#guard (dialecticFindings { walk three with
+    clash := some { claims := [("P", true), ("R", true)], how := "table"
+                    frames := [("know", "S5"), ("may", "K")] } }).all fun finding =>
+  finding.message.endsWith ("The answer assumes these frame conditions: S5 for the modality " ++
+    "know and K for the modality may.")
 -- With no such answer of the logic, the reading has no finding.
 #guard dialecticFindings (walk three) = []
 -- A proposition and its denial have the finding of the two units only.

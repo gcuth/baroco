@@ -633,6 +633,11 @@ class Commitments:
     """The forms of the commitments, each one time: a denial is the denial of the form."""
     consistency: logic.Answer
     """What the checks know of the consistency of the forms: step 2."""
+    frames: tuple[tuple[str, str], ...] = ()
+    """For forms with a modal operator that the checks read: the name and the frame condition
+    of each modality of the forms. They are the assumptions of the answer."""
+    posed: tuple[logic.Form, ...] = ()
+    """The forms as the checks read them for the signature of the reading."""
 
 
 def commitments_of(
@@ -640,24 +645,35 @@ def commitments_of(
 ) -> Commitments:
     """Return what tier T4 knows of the commitments `claims` of the author of a reading.
 
-    Only a commitment to a proposition with a form is read. A form with a
-    modal operator has no check in this build.
+    Only a commitment to a proposition with a form is read. Modal forms with
+    letters only are read for Kripke models, with the frame conditions of
+    their modalities. A modal form with a term, an equality or a quantifier
+    has no check in this build.
     """
+    signature = reading.forms_of(source)["sig"]
     formal = [(claim, form_of(source, claim[0])) for claim in claims]
     kept = [(claim, form) for claim, form in formal if form is not None]
     forms = tuple(dict.fromkeys(form if claim[1] else ("not", form) for claim, form in kept))
+    posed = tuple(logic.pose(signature, forms, logic.FALSE)[0])
     consistency = (
         ("unknown", ("modal",))
-        if any(logic.is_modal(form) for form in forms)
-        else logic.consistency_of(runs, forms, logic.MAX_DOMAIN, logic.BUDGET)
+        if any(logic.is_modal(form) for form in posed)
+        else logic.consistency_of(runs, posed, logic.MAX_DOMAIN, logic.BUDGET)
     )
-    return Commitments(tuple(claim for claim, _ in kept), forms, consistency)
+    frames = frames_of(signature, forms, logic.FALSE)
+    return Commitments(tuple(claim for claim, _ in kept), forms, consistency, frames, posed)
 
 
-def clash_of(known: Commitments) -> tuple[Sequence[tuple[str, bool]], str] | None:
+Clash = tuple[Sequence[tuple[str, bool]], str, Sequence[tuple[str, str]]]
+"""Commitments that the logic refutes: each as its proposition and if the author takes it to
+be so, the certificate (`table` or `script`), and the frame conditions that the answer
+assumes."""
+
+
+def clash_of(known: Commitments) -> Clash | None:
     """Return the commitments for the check of tier T3, if the logic refutes them."""
     name, basis = known.consistency
-    return (known.claims, basis) if name == "inconsistent" else None
+    return (known.claims, basis, known.frames) if name == "inconsistent" else None
 
 
 def commitments_line(known: Commitments) -> str:
@@ -665,14 +681,23 @@ def commitments_line(known: Commitments) -> str:
     if not known.claims:
         return "Commitments of the author: none with a form."
     name, basis = known.consistency
+    frames = "".join(f"; {modality} as {frame}" for modality, frame in known.frames)
     if name == "consistent":
         things = basis["n"] + 1
-        said = f"consistent (model with {things} thing{'' if things == 1 else 's'})"
+        model = (
+            f"Kripke model with {things} world{'' if things == 1 else 's'}{frames}"
+            if known.frames
+            else f"model with {things} thing{'' if things == 1 else 's'}"
+        )
+        said = f"consistent ({model})"
     elif name == "inconsistent":
-        said = f"inconsistent ({'truth table' if basis == 'table' else 'proof that Lean checked'})"
+        how = "truth table" if basis == "table" else "proof that Lean checked"
+        said = f"inconsistent ({how}{frames})"
+    elif basis[0] == "modal":
+        said = "consistency unknown (modal operator with no check)"
     else:
-        why = {"modal": "modal operator", "pending": "proof not run", "unproved": "no proof"}
-        said = f"consistency unknown ({why[basis[0]]})"
+        why = {"pending": "proof not run", "unproved": "no proof"}
+        said = f"consistency unknown ({why[basis[0]]}{frames})"
     return f"Commitments of the author: {len(known.claims)} with a form; {said}."
 
 
@@ -684,11 +709,15 @@ def commitments_fields(known: Commitments) -> Json:
         more = {"by": basis}
     elif name == "unknown":
         more = {"stage": stage_name(known.consistency)}
-    return {
-        "props": [prop for prop, polarity in known.claims if polarity],
-        "denied": [prop for prop, polarity in known.claims if not polarity],
-        "consistency": name,
-    } | more
+    return (
+        {
+            "props": [prop for prop, polarity in known.claims if polarity],
+            "denied": [prop for prop, polarity in known.claims if not polarity],
+            "consistency": name,
+        }
+        | more
+        | ({"frames": dict(known.frames)} if known.frames else {})
+    )
 
 
 def renderings_of(source: Json, units: Sequence[Json]) -> list[tuple[str, str, list[Json]]]:
@@ -800,6 +829,11 @@ class Drift:
     """The forms of the propositions of the first unit, and of the second one."""
     forward: logic.Result
     backward: logic.Result
+    frames: tuple[tuple[str, str], ...] = ()
+    """For forms with a modal operator that the checks read: the assumptions of the two
+    results."""
+    signature: Json = field(default_factory=dict[str, Any])
+    """The signature of the forms of the reading."""
 
 
 def conj_of(forms: Sequence[logic.Form]) -> logic.Form:
@@ -863,6 +897,7 @@ def drifts_of(
     propositions, or with a proposition that has no form, has no test.
     """
     units = {unit["id"]: unit for unit in source["units"]}
+    signature = reading.forms_of(source)["sig"]
     found: list[Drift] = []
     for (one_id, two_id), sources in drift_pairs(source, others).items():
         sides = [reading.unique(units[name].get("props", [])) for name in (one_id, two_id)]
@@ -879,8 +914,10 @@ def drifts_of(
                 None in sources,
                 tuple(name for name in sources if name is not None),
                 (left, right),
-                logic.result_of(runs, left, conj_of(right)),
-                logic.result_of(runs, right, conj_of(left)),
+                posed_result(signature, runs, left, conj_of(right)),
+                posed_result(signature, runs, right, conj_of(left)),
+                frames_of(signature, left, conj_of(right)),
+                signature,
             )
         )
     return found
@@ -890,8 +927,8 @@ def drift_awaited(drift: Drift) -> list[tuple[list[logic.Form], logic.Form]]:
     """Return the proof files that a pair of units waits for."""
     first, second = drift.sides
     goals = [
-        logic.awaits(first, conj_of(second), drift.forward),
-        logic.awaits(second, conj_of(first), drift.backward),
+        posed_awaits(drift.signature, first, conj_of(second), drift.forward),
+        posed_awaits(drift.signature, second, conj_of(first), drift.backward),
     ]
     return [goal for goal in goals if goal]
 
@@ -917,8 +954,26 @@ def restated_fields(drifts: Sequence[Drift]) -> list[Json]:
             "marked": drift.marked,
             "readers": list(drift.readers),
         }
+        | ({"frames": dict(drift.frames)} if drift.frames else {})
         for drift in drifts
     ]
+
+
+def frames_parts(frames: Sequence[tuple[str, str]]) -> tuple[list[str], Json]:
+    """Return the assumptions of an answer about modal forms, as a sentence and as evidence.
+
+    They are the frame conditions of the modalities of the forms. An answer
+    about forms with no modal operator has no sentence and no evidence.
+    """
+    if not frames:
+        return [], {}
+    each = [f"{frame} for the modality {name}" for name, frame in frames]
+    sentence = (
+        f"The verdict assumes the frame condition {each[0]}."
+        if len(each) == 1
+        else f"The verdict assumes these frame conditions: {and_list(each)}."
+    )
+    return [sentence], {"frames": [f"{name} {frame}" for name, frame in frames]}
 
 
 def drift_faults(source: Json, drifts: Sequence[Drift]) -> list[reading.Fault]:
@@ -974,13 +1029,16 @@ def drift_faults(source: Json, drifts: Sequence[Drift]) -> list[reading.Fault]:
             if result.verdict[0] == "invalid":
                 start = "In one situation" if len(parts) == 1 else "In another situation"
                 parts.append(f"{start}, {true} is true and {false} is false.")
-                parts.append(" ".join(logic.say_model(signature, result.verdict[1])))
+                say = logic.say_kripke if drift.frames else logic.say_model
+                parts.append(" ".join(say(signature, result.verdict[1])))
+        assumed, named = frames_parts(drift.frames)
+        parts += assumed
         evidence = {
             "units": [first["id"], second["id"]],
             "relation": relation,
             "marked": "yes" if drift.marked else "no",
             "readers": list(drift.readers),
-        }
+        } | named
         faults.append(
             reading.Fault(
                 "LOG-DRIFT",
@@ -1010,7 +1068,7 @@ def proof_files(
     if commitments is not None:
         name, basis = commitments.consistency
         if name == "unknown" and basis[0] == "pending":
-            waiting.append((list(commitments.forms), logic.FALSE))
+            waiting.append((list(commitments.posed), logic.FALSE))
     waiting += [goal for drift in drifts for goal in drift_awaited(drift)]
     return reading.unique([logic.proof_file(*goal) for goal in waiting])
 
@@ -1088,23 +1146,6 @@ def liberty_text(liberty: str | Json) -> str:
     return liberty if isinstance(liberty, str) else f"other: {liberty['other']}"
 
 
-def frames_parts(found: StepResult) -> tuple[list[str], Json]:
-    """Return the assumptions of the verdict of a modal step, as a sentence and as evidence.
-
-    They are the frame conditions of the modalities of the forms of the step.
-    Each other step has no sentence and no evidence.
-    """
-    if not found.frames:
-        return [], {}
-    each = [f"{frame} for the modality {name}" for name, frame in found.frames]
-    sentence = (
-        f"The verdict assumes the frame condition {each[0]}."
-        if len(each) == 1
-        else f"The verdict assumes these frame conditions: {and_list(each)}."
-    )
-    return [sentence], {"frames": [f"{name} {frame}" for name, frame in found.frames]}
-
-
 def gap_of(source: Json, found: StepResult) -> tuple[str, Json] | None:
     """Return the message and the evidence of `LOG-GAP` for a step that is not valid.
 
@@ -1143,7 +1184,7 @@ def gap_of(source: Json, found: StepResult) -> tuple[str, Json] | None:
         "countermodel": situation,
         "liberties": [liberty_text(item) for item in found.liberties],
     }
-    assumed, named = frames_parts(found)
+    assumed, named = frames_parts(found.frames)
     evidence |= named
     for name, outcome in (("bridges", "closes"), ("trivial", "trivial")):
         texts = [bridge[0] for bridge in found.bridges if outcome_of(bridge) == outcome]
@@ -1365,7 +1406,7 @@ def inconsistent_raw(found: StepResult) -> list[Raw]:
         f"{'it' if one else 'each of them'} true. So the step is valid for a trivial reason, "
         "and it gives no support to its conclusion."
     )
-    assumed, named = frames_parts(found)
+    assumed, named = frames_parts(found.frames)
     evidence = {"props": premises, "by": found.result.consistency[1]} | named
     return [Raw("LOG-INCONSISTENT", "error", " ".join([message, *assumed]), evidence)]
 

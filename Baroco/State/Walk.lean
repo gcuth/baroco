@@ -39,6 +39,9 @@ structure Clash where
   /-- The certificate: `table` for the truth table, or `script` for a proof that Lean
   checked. -/
   how : String
+  /-- For commitments with a modal form: the assumptions of the answer. They are the name and
+  the frame condition of each modality of the forms. -/
+  frames : List (String × String) := []
   deriving DecidableEq, Repr
 
 /-- What the logic knows of a reading, for the checks of tier T3: the verdicts of its steps,

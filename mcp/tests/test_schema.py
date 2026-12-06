@@ -913,6 +913,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "check",
+        expected("check", "modal-commitments-with-a-kripke-model"),
+        "frame-condition-of-the-commitments-that-is-not-in-the-list",
+        lambda r: r["commitments"].update(frames={"know": "S6"}),
+    ),
+    (
+        "check",
+        expected("check", "restatement-with-modal-forms"),
+        "frame-conditions-of-a-restatement-that-are-a-list",
+        lambda r: r["restated"][0].update(frames=["S5"]),
+    ),
+    (
+        "check",
         expected("check", "modal-step-with-a-proof"),
         "frame-conditions-of-no-modality",
         lambda r: r["steps"][0].update(frames={}),

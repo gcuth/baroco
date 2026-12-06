@@ -65,8 +65,9 @@ The checks of this build:
   (`Baroco/Validity/Rendering.lean`).
 * `LOG-UNKNOWN`, a note: a step that the text presents as necessary has no
   verdict. The message says at which stage the procedure stopped: a
-  proposition has no form, a form has a modal operator, the proof file of
-  the step has no run, or the search and the run gave no answer.
+  proposition has no form, the step has a modal operator that the checks do
+  not read, the proof file of the step has no run, or the search and the
+  run gave no answer.
 
 Each check has its repairs in one table (`repairs`), as the checks of tier
 T3 have.
@@ -171,8 +172,9 @@ def Known.proved (known : Known) : State.Proved :=
 the file: those of the steps, the file of the commitments of the author, and those of the
 pairs of units that are held to say one thing. -/
 def Known.awaited (known : Known) : List (List Logic.Form × Logic.Form) :=
-  known.steps.flatMap (·.awaited known.sig) ++ known.commitments.awaited.toList ++
-    known.drifts.flatMap (·.awaited)
+  known.steps.flatMap (·.awaited known.sig) ++
+    (known.commitments.awaited known.sig).toList ++
+    known.drifts.flatMap (·.awaited known.sig)
 
 /-- What the logic knows of a reading, for the checks of tier T3: the result of its reader
 in `known`. A reading that is not well-formed has no result. -/
@@ -526,7 +528,8 @@ def findingsOf (doc : Doc) (found : Asked) (reading : Reading) (limits : Logic.S
 forms of the reading say that the second unit says more, says less, or says another thing.
 The finding is at the second unit, with a situation for each direction that fails. It rests
 on the reading and on the reading of each other reader who gives the two units one
-proposition. -/
+proposition. For forms with a modal operator, a situation is a Kripke model, and the message
+has the frame conditions that the answer assumes. -/
 private def driftFindings (reading : Reading) (drifts : List Drift) : List Finding :=
   drifts.filterMap fun drift =>
     let (first, second) := (drift.first, drift.second)
@@ -538,7 +541,9 @@ private def driftFindings (reading : Reading) (drifts : List Drift) : List Findi
       match result.verdict with
       | .invalid model =>
         [s!"{start}, {named true_} is true and {named false_} is false.",
-         " ".intercalate (Logic.sayModel reading.forms.sig model)]
+         " ".intercalate <|
+           if drift.frames.isEmpty then Logic.sayModel reading.forms.sig model
+           else Logic.sayKripke reading.forms.sig model]
       | _ => []
     let why :=
       (if drift.marked then
@@ -571,11 +576,11 @@ private def driftFindings (reading : Reading) (drifts : List Drift) : List Findi
       { check := "LOG-DRIFT", severity := .warn, place := some second.place
         message := " ".intercalate
           (s!"{", ".intercalate why}, and with the forms of the reading {said}" ::
-            forward ++ backward)
+            forward ++ backward ++ (framesText drift.frames).toList)
         evidence := [("units", .texts [first.id, second.id]),
                      ("relation", .text drift.relation.name),
                      ("marked", .text (if drift.marked then "yes" else "no")),
-                     ("readers", .texts drift.readers)]
+                     ("readers", .texts drift.readers)] ++ framesEvidence drift.frames
         repairs := repairsOf "LOG-DRIFT"
         readers := reader :: sortBy (· < ·) ((drift.readers.filter (· != reader)).eraseDups) }
 

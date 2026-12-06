@@ -1,0 +1,520 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T3",
+    "T4"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH",
+    "READ-BACKGROUND",
+    "ARG-SHAPE",
+    "ARG-SLOT-OPEN",
+    "ARG-CQ",
+    "ARG-THIN",
+    "ARG-BARE",
+    "ARG-STRICT-UNPROVED",
+    "ARG-THESIS-OUT",
+    "LOG-INCONSISTENT",
+    "LOG-IDLE",
+    "LOG-CIRCULAR",
+    "LOG-GAP",
+    "LOG-ALT",
+    "LOG-EQUIVOC",
+    "LOG-DRIFT",
+    "LOG-ROUNDTRIP",
+    "LOG-UNKNOWN"
+  ],
+  "scope": [
+    "p01"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "unknown",
+      "stage": "pending",
+      "consistency": "consistent",
+      "frames": {
+        "know": "S5"
+      },
+      "liberties": []
+    },
+    {
+      "id": "s2",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "valid",
+      "certificate": "trivial",
+      "consistency": "inconsistent",
+      "liberties": []
+    }
+  ],
+  "renderings": [
+    {
+      "prop": "P1",
+      "say": "the author knows that it rains",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u1",
+          "para": "p01",
+          "span": [
+            0,
+            5
+          ],
+          "quote": "Every event has a cause"
+        }
+      ]
+    },
+    {
+      "prop": "C1",
+      "say": "it rains",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u2",
+          "para": "p01",
+          "span": [
+            7,
+            14
+          ],
+          "quote": "there is something that caused every event"
+        }
+      ]
+    },
+    {
+      "prop": "P2",
+      "say": "it is not so that it rains",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u3",
+          "para": "p01",
+          "span": [
+            15,
+            26
+          ],
+          "quote": "If something caused every event, it existed before anything else"
+        }
+      ]
+    },
+    {
+      "prop": "C2",
+      "say": "the street is wet",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u4",
+          "para": "p01",
+          "span": [
+            28,
+            33
+          ],
+          "quote": "something existed before anything else"
+        }
+      ]
+    }
+  ],
+  "stale_reviews": [],
+  "commitments": {
+    "props": [
+      "P1",
+      "C1",
+      "P2",
+      "C2"
+    ],
+    "denied": [],
+    "consistency": "inconsistent",
+    "by": "table",
+    "frames": {
+      "know": "S5"
+    }
+  },
+  "restated": [],
+  "prove": [
+    {
+      "id": "1a7028de5be17f9719c6f12d612e811535940b1b9e9d2b3ea741c508300ea19f",
+      "source": "import Baroco.Logic.Tactic\n\nopen Baroco.Logic\n\ntheorem step : Entails\n    [(Form.all (Form.atom 5 [Term.var 0, Term.var 0])),\n     (Form.all (Form.all (Form.imp (Form.atom 5 [Term.var 1, Term.var 0]) (Form.atom 5 [Term.var 0, Term.var 1])))),\n     (Form.all (Form.all (Form.all (Form.imp (Form.and (Form.atom 5 [Term.var 2, Term.var 1]) (Form.atom 5 [Term.var 1, Term.var 0])) (Form.atom 5 [Term.var 2, Term.var 0]))))),\n     (Form.all (Form.imp (Form.atom 5 [Term.const 0, Term.var 0]) (Form.atom 3 [Term.var 0])))]\n    (Form.atom 3 [Term.const 0]) := by\n  baroco_fo\n\n#print axioms step\n"
+    }
+  ],
+  "findings": [
+    {
+      "key": "e887be309d986abd",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The author asserts P1 \"Each event has some cause.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1.",
+      "evidence": {
+        "prop": "P1"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "acaa7238853f0b5e",
+      "check": "LOG-UNKNOWN",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The step s1 has no verdict: the truth table does not show that the step is valid, no Kripke model with 4 worlds or less is a countermodel, and Lean did not run the proof of the step.",
+      "evidence": {
+        "step": "s1",
+        "stage": "pending"
+      },
+      "repairs": [
+        "If a proposition of the step has no form, give its form with reading_put.",
+        "If the step is too large for the checks, state the steps between its premises and its conclusion.",
+        "If the text does not present the conclusion as necessary, give the step the mode defeasible."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "43f4608b4532ca2e",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        15,
+        26
+      ],
+      "quote": "If something caused every event, it existed before anything else",
+      "message": "The author asserts P2 \"The thing that caused each event was before each other thing.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2.",
+      "evidence": {
+        "prop": "P2"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "f86491a338490fed",
+      "check": "LOG-INCONSISTENT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        27,
+        28
+      ],
+      "quote": "Therefore",
+      "message": "The premises C1 and P2 of the step s2 are inconsistent: no situation makes each of them true. So the step is valid for a trivial reason, and it gives no support to its conclusion.",
+      "evidence": {
+        "step": "s2",
+        "props": [
+          "C1",
+          "P2"
+        ],
+        "by": "table"
+      },
+      "repairs": [
+        "Find the premises that contradict each other, and remove one of them or state it again.",
+        "If a form says more than its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "8db4e030ca587151",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The thesis C2 \"One thing was before each other thing.\" is not established: it rests on C1 \"One thing caused each event.\", which rests on P1 \"Each event has some cause.\", and the profile sceptic does not accept the ground of P1: the word of the author.",
+      "evidence": {
+        "prop": "C2",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, reply to the attack on the step, or repair the step that is not valid.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports.",
+        "For a step that is not valid, call check with the tier T4: the finding LOG-GAP has the situation that refutes the step."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "42ac8f88c14968e0",
+      "check": "READ-COMMIT-CLASH",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The forms of the commitments of the author are inconsistent: no situation makes each of them true. The author asserts P1 \"Each event has some cause.\", C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" and C2 \"One thing was before each other thing.\". The answer assumes the frame condition S5 for the modality know.",
+      "evidence": {
+        "props": [
+          "P1",
+          "C1",
+          "P2",
+          "C2"
+        ],
+        "denied": [],
+        "by": "table",
+        "frames": [
+          "know S5"
+        ]
+      },
+      "repairs": [
+        "Remove one of the claims that the finding names, or limit it.",
+        "If two of the claims use a word in two senses, name the senses.",
+        "If a form says more than its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    }
+  ],
+  "findings_total": 6,
+  "append": [
+    {
+      "key": "e887be309d986abd",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The author asserts P1 \"Each event has some cause.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1.",
+      "evidence": {
+        "prop": "P1"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "acaa7238853f0b5e",
+      "check": "LOG-UNKNOWN",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The step s1 has no verdict: the truth table does not show that the step is valid, no Kripke model with 4 worlds or less is a countermodel, and Lean did not run the proof of the step.",
+      "evidence": {
+        "step": "s1",
+        "stage": "pending"
+      },
+      "repairs": [
+        "If a proposition of the step has no form, give its form with reading_put.",
+        "If the step is too large for the checks, state the steps between its premises and its conclusion.",
+        "If the text does not present the conclusion as necessary, give the step the mode defeasible."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "43f4608b4532ca2e",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        15,
+        26
+      ],
+      "quote": "If something caused every event, it existed before anything else",
+      "message": "The author asserts P2 \"The thing that caused each event was before each other thing.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2.",
+      "evidence": {
+        "prop": "P2"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "f86491a338490fed",
+      "check": "LOG-INCONSISTENT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        27,
+        28
+      ],
+      "quote": "Therefore",
+      "message": "The premises C1 and P2 of the step s2 are inconsistent: no situation makes each of them true. So the step is valid for a trivial reason, and it gives no support to its conclusion.",
+      "evidence": {
+        "step": "s2",
+        "props": [
+          "C1",
+          "P2"
+        ],
+        "by": "table"
+      },
+      "repairs": [
+        "Find the premises that contradict each other, and remove one of them or state it again.",
+        "If a form says more than its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "8db4e030ca587151",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The thesis C2 \"One thing was before each other thing.\" is not established: it rests on C1 \"One thing caused each event.\", which rests on P1 \"Each event has some cause.\", and the profile sceptic does not accept the ground of P1: the word of the author.",
+      "evidence": {
+        "prop": "C2",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, reply to the attack on the step, or repair the step that is not valid.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports.",
+        "For a step that is not valid, call check with the tier T4: the finding LOG-GAP has the situation that refutes the step."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "42ac8f88c14968e0",
+      "check": "READ-COMMIT-CLASH",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The forms of the commitments of the author are inconsistent: no situation makes each of them true. The author asserts P1 \"Each event has some cause.\", C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" and C2 \"One thing was before each other thing.\". The answer assumes the frame condition S5 for the modality know.",
+      "evidence": {
+        "props": [
+          "P1",
+          "C1",
+          "P2",
+          "C2"
+        ],
+        "denied": [],
+        "by": "table",
+        "frames": [
+          "know S5"
+        ]
+      },
+      "repairs": [
+        "Remove one of the claims that the finding names, or limit it.",
+        "If two of the claims use a word in two senses, name the senses.",
+        "If a form says more than its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    }
+  ],
+  "text": "Checks of the tiers T3 and T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 unknown (proof not run; know as S5), s2 valid (inconsistent premises).\nCommitments of the author: 4 with a form; inconsistent (truth table; know as S5).\nProof files with no run: 1.\nForms in words: 4.\n- P1, p01 [0, 5) \"Every event has a cause\": the author knows that it rains.\n- C1, p01 [7, 14) \"there is something that caused every event\": it rains.\n- P2, p01 [15, 26) \"If something caused every event, it existed before anything else\": it is not so that it rains.\n- C2, p01 [28, 33) \"something existed before anything else\": the street is wet.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE, ARG-STRICT-UNPROVED, ARG-THESIS-OUT, LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-DRIFT, LOG-ROUNDTRIP, LOG-UNKNOWN.\nFound: 6 findings.\nF-0001 READ-CLAIM-BARE warn p01 [0, 5) \"Every event has a cause\": The author asserts P1 \"Each event has some cause.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1. Readers: b1.\nF-0002 LOG-UNKNOWN note p01 [6, 7) \"So\": The step s1 has no verdict: the truth table does not show that the step is valid, no Kripke model with 4 worlds or less is a countermodel, and Lean did not run the proof of the step. Readers: b1.\nF-0003 READ-CLAIM-BARE warn p01 [15, 26) \"If something caused every event, it existed before anything else\": The author asserts P2 \"The thing that caused each event was before each other thing.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2. Readers: b1.\nF-0004 LOG-INCONSISTENT error p01 [27, 28) \"Therefore\": The premises C1 and P2 of the step s2 are inconsistent: no situation makes each of them true. So the step is valid for a trivial reason, and it gives no support to its conclusion. Readers: b1.\nF-0005 ARG-THESIS-OUT error p01 [28, 33) \"something existed before anything else\": The thesis C2 \"One thing was before each other thing.\" is not established: it rests on C1 \"One thing caused each event.\", which rests on P1 \"Each event has some cause.\", and the profile sceptic does not accept the ground of P1: the word of the author. Readers: b1.\nF-0006 READ-COMMIT-CLASH error p01 [28, 33) \"something existed before anything else\": The forms of the commitments of the author are inconsistent: no situation makes each of them true. The author asserts P1 \"Each event has some cause.\", C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" and C2 \"One thing was before each other thing.\". The answer assumes the frame condition S5 for the modality know. Readers: b1.\nRepairs:\n- READ-CLAIM-BARE: Give an argument, a source or an example for the claim. If the readers of the text accept the claim, say that the text takes it as given.\n- READ-COMMIT-CLASH: Remove one of the claims that the finding names, or limit it. If two of the claims use a word in two senses, name the senses. If a form says more than its sentence says, correct the form with reading_put.\n- ARG-THESIS-OUT: Support what the finding names: give a ground for the premise, reply to the attack on the step, or repair the step that is not valid. If the argument does not support the thesis, limit the thesis to what the argument supports. For a step that is not valid, call check with the tier T4: the finding LOG-GAP has the situation that refutes the step.\n- LOG-INCONSISTENT: Find the premises that contradict each other, and remove one of them or state it again. If a form says more than its sentence says, correct the form with reading_put.\n- LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible."
+}

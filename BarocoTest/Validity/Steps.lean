@@ -512,6 +512,14 @@ def modal (premise conclusion : String) : Reading :=
 /-- The letter `Rain`. -/
 def rain : Form := .atom 3 []
 
+/-- The reading of the worked example with the signature `modalSig`, and with the texts as
+the forms of its four propositions: the first premise, the first conclusion, the second
+premise and the second conclusion. -/
+def lettered (p1 c1 p2 c2 : String) : Reading :=
+  { worked with forms := { sig := modalSig, props :=
+      [{ prop := "C1", text := some c1 }, { prop := "C2", text := some c2 },
+       { prop := "P1", text := some p1 }, { prop := "P2", text := some p2 }] } }
+
 #guard modalSig.consts.length = 0
 -- What the reader knows is true: the step is valid in `S5`, and the truth table and the
 -- search do not show it. The result waits for the proof file of the first-order step.
