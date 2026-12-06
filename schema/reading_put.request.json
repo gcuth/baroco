@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:reading_put.request",
   "title": "Request of reading_put",
-  "description": "Merge sections of the reading of a version by one reader into the stored reading of the reader.",
+  "description": "Merge sections of one reader's reading of a version into that reader's stored reading.",
   "type": "object",
   "required": [
     "schema",
@@ -22,7 +22,7 @@
     },
     "blocks": {
       "$ref": "urn:baroco:schema:blocks",
-      "description": "The record of layer L0 of the version."
+      "description": "The version's layer L0 record."
     },
     "lexicon": {
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
@@ -49,7 +49,7 @@
       ]
     },
     "reading": {
-      "description": "The record of the stored reading of the reader, if the workspace has one. The MCP server reads the file `readings/<reader>/reading.json` of the version.",
+      "description": "The record of the reader's stored reading, if the workspace has one. The MCP server reads it from `readings/<reader>/reading.json` in the version.",
       "oneOf": [
         {
           "$ref": "urn:baroco:schema:reading"
@@ -63,7 +63,7 @@
       "$ref": "urn:baroco:schema:reading#/$defs/reader"
     },
     "chains": {
-      "description": "Chains of layer L3. A chain takes the place of the stored chain with its id.",
+      "description": "Chains (layer L3). Each replaces the stored chain with the same id.",
       "type": [
         "array",
         "null"
@@ -73,7 +73,7 @@
       }
     },
     "units": {
-      "description": "Units of layer L4. A unit takes the place of the stored unit with its id.",
+      "description": "Units (layer L4). Each replaces the stored unit with the same id.",
       "type": [
         "array",
         "null"
@@ -83,7 +83,7 @@
       }
     },
     "answers": {
-      "description": "Answers of layer L4. An answer takes the place of the stored answer to its obligation.",
+      "description": "Answers (layer L4). Each replaces the stored answer to the same obligation.",
       "oneOf": [
         {
           "$ref": "urn:baroco:schema:reading#/$defs/answers"
@@ -94,7 +94,7 @@
       ]
     },
     "map": {
-      "description": "The argument map of layer L5. A proposition, a step or an attack takes the place of the stored item with its id, and the thesis takes the place of the stored thesis.",
+      "description": "The argument map (layer L5). A proposition, step or attack replaces the stored item with the same id, and the thesis replaces the stored thesis.",
       "oneOf": [
         {
           "$ref": "urn:baroco:schema:reading#/$defs/map"
@@ -105,7 +105,7 @@
       ]
     },
     "forms": {
-      "description": "The forms of layer L6. A symbol takes the place of the stored symbol with its name, the form of a proposition takes the place of its stored form, and the bridge premises of a step take the place of the stored ones of this step: an empty list removes them.",
+      "description": "The forms (layer L6). A symbol replaces the stored symbol of the same name, a proposition's form replaces its stored form, and a step's bridge premises replace its stored ones; an empty list removes them.",
       "oneOf": [
         {
           "$ref": "urn:baroco:schema:reading#/$defs/forms"
@@ -116,7 +116,7 @@
       ]
     },
     "gist": {
-      "description": "The gist. It takes the place of the stored gist.",
+      "description": "The gist. It replaces the stored gist.",
       "oneOf": [
         {
           "$ref": "urn:baroco:schema:reading#/$defs/gist"
@@ -127,7 +127,7 @@
       ]
     },
     "remove": {
-      "description": "The ids of the stored chains, units and items of the map that the call removes, and the ids of the obligations whose stored answers it removes. An item that the same call sends stays. The stored form of a proposition goes with the proposition, and the stored bridge premises of a step go with the step.",
+      "description": "The ids of stored chains, units and map items to remove, and the ids of obligations whose stored answers to remove. An item that the same call sends stays. Removing a proposition also removes its stored form, and removing a step also removes its stored bridge premises.",
       "type": [
         "array",
         "null"
@@ -145,7 +145,7 @@
       }
     },
     "reviews": {
-      "description": "The reviews of the forms of other readers. A review takes the place of the stored review of the same proposition of the same reader.",
+      "description": "Reviews of other readers' forms. A review replaces the stored review for the same reader and proposition.",
       "oneOf": [
         {
           "$ref": "urn:baroco:schema:reading#/$defs/reviews"

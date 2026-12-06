@@ -114,8 +114,8 @@ def current (reader : String) (block : Block) : Current :=
                   place := some ⟨block.id, ⟨0, 1⟩⟩ }] }
 
 /-- The rules of the tests of the syntax layer: a lexical rule, a rule that reads the
-sentences, a rule that needs the layer, and a rule whose refinement is not in this build.
-The last two rules give no hit. -/
+sentences, a rule that needs the layer, and a rule that the layer refines but that does not
+read it. The last two rules give no hit. -/
 def layered : List Rule :=
   [Pack.styW02, Pack.styS04, needsSyntax, { refined with detect := fun _ => [] }]
 
@@ -205,7 +205,7 @@ def reading (id : String) (paras : List Nat) : Read.Reading :=
     answers := paras.map fun para => (⟨⟨para⟩, .quest, 0⟩, .given (.rhetorical "u1")) }
 
 /-- The rules of the tests of the layer of the readings: a rule that reads a reading, and a
-rule whose refinement by a reading is not in this build. The second rule gives no hit. -/
+rule that a reading refines but that does not read it. The second rule gives no hit. -/
 def readRules : List Rule :=
   [Pack.styS03, { refined with refines := [.reading], detect := fun _ => [] }]
 

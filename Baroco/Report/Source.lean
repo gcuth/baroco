@@ -3,43 +3,41 @@ import Baroco.Source.Cover
 import Baroco.Source.Nfc
 
 /-!
-# Findings about the source
+# Source findings
 
-The segmenter reads a part of Markdown. Each other construct, such as a table,
-gives the finding `SRC-UNSUPPORTED`, so that nothing is left out with no
-report.
+The segmenter reads a subset of Markdown. Every other construct, such as a
+table, raises `SRC-UNSUPPORTED`, so that nothing is skipped without a report.
 
-The segmenter can be wrong. `Cover.check` validates its result, and each fault
-that the check finds gives the finding `SRC-COVER`: an error, and a fault of
-the tool.
+The segmenter can be wrong. `Cover.check` validates its result, and every
+fault it finds raises `SRC-COVER`: an error that faults the tool, not the
+text.
 
-The server does not change a character of the source. A source that is not in
-Unicode NFC, or that is possibly not in it, gives the finding `SRC-NFC`: a
-note.
+The server never changes a character of the source. A source that is not, or
+may not be, in Unicode NFC raises `SRC-NFC`, a note.
 
-Each of these findings is about the document as a whole: it has no words.
+All these findings concern the document as a whole and point at no words.
 -/
 
 namespace Baroco.Report
 
 open Baroco.Source
 
-/-- The largest number of characters of the first line of a construct in a finding. -/
+/-- Maximum number of characters of a construct's first line that a finding shows. -/
 def firstLineLimit : Nat := 40
 
-/-- The first line of a text, cut after `firstLineLimit` characters. -/
+/-- First line of a text, cut after `firstLineLimit` characters. -/
 def firstLine (text : List Char) : String :=
   let line := text.takeWhile (· != '\n')
   if line.length ≤ firstLineLimit then String.ofList line
   else String.ofList (line.take firstLineLimit) ++ "..."
 
 /--
-The findings for the blocks `others` from the first of them on. `earlier`
-holds the names and the first lines of the constructs before them.
+`SRC-UNSUPPORTED` findings for the unsupported constructs among some blocks.
+`earlier` holds the names and first lines of the constructs already seen.
 
-The evidence of a finding names the construct, its first line, and its number
-among the constructs with this name and this first line. It has no byte
-offset, so the finding keeps its key when the text before it changes.
+A finding's evidence names the construct, its first line, and its occurrence
+number among constructs with the same name and first line. It holds no byte
+offset, so the finding keeps its key when earlier text changes.
 -/
 private def unsupportedFrom (earlier : List (String × String)) : List Other → List Finding
   | [] => []
@@ -58,8 +56,8 @@ private def unsupportedFrom (earlier : List (String × String)) : List Other →
         unsupportedFrom ((what, first) :: earlier) rest
     | _ => unsupportedFrom earlier rest
 
-/-- The findings for the faults of the segmentation of a source into the blocks `parts`.
-There is none when the segmenter is right. -/
+/-- Findings for the faults in segmenting a source into the blocks `parts`. There are none
+when the segmenter is right. -/
 def coverFindings (source : List Char) (parts : List Part) : List Finding :=
   (Cover.check source parts).map fun fault =>
     { check := "SRC-COVER"
@@ -70,16 +68,14 @@ def coverFindings (source : List Char) (parts : List Part) : List Finding :=
       evidence := [("fault", .text fault)]
       repairs := ["Report the fault with the source text."] }
 
-/-- The code point of a character in the form `U+00E9`, with four hexadecimal digits or
-more. -/
+/-- Code point of a character in the form `U+00E9`, with at least four hexadecimal digits. -/
 def codePointName (c : Char) : String :=
   let digits := (Nat.toDigits 16 c.toNat).map Char.toUpper
   "U+" ++ String.ofList (List.replicate (4 - digits.length) '0' ++ digits)
 
-/-- The finding for a source that is not in Unicode NFC, or that is possibly not in it. A
-source has one such finding at most: for the first character that shows the fault. The
-evidence has no byte offset, so the finding keeps its key when the text before the character
-changes. -/
+/-- Finding for a source that is not, or may not be, in Unicode NFC. A source has at most one,
+for the first character that shows the fault. The evidence holds no byte offset, so the
+finding keeps its key when text before the character changes. -/
 def nfcFindings (source : List Char) : List Finding :=
   let finding (result message : String) (char : Char) : Finding :=
     { check := "SRC-NFC"
@@ -99,9 +95,9 @@ def nfcFindings (source : List Char) : List Finding :=
        s!"{codePointName char} at the byte {offset} can combine with the character before it.")
        char]
 
-/-- The findings about a source with the blocks `parts`: the faults of the segmentation, the
-finding about Unicode NFC, and one finding for each construct that the segmenter does not
-read, in source order. -/
+/-- Findings about a source with the blocks `parts`: segmentation faults, the Unicode NFC
+finding, and one finding for every construct that the segmenter does not read, in source
+order. -/
 def sourceFindings (source : List Char) (parts : List Part) : List Finding :=
   coverFindings source parts ++ nfcFindings source ++ unsupportedFrom [] (otherBlocks parts)
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:obligations.request",
   "title": "Request of obligations",
-  "description": "Give the obligations of a version of a document.",
+  "description": "List the obligations of a version of a document.",
   "type": "object",
   "required": [
     "schema",
@@ -21,7 +21,7 @@
     },
     "blocks": {
       "$ref": "urn:baroco:schema:blocks",
-      "description": "The record of layer L0 of the version."
+      "description": "The version's layer L0 record."
     },
     "lexicon": {
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
@@ -38,7 +38,7 @@
       "description": "The syntax annotations of the version."
     },
     "paras": {
-      "description": "The paragraphs whose obligations the response lists, in the order of the result: one paragraph or more, each named once. Without this field, or with `null`, the response lists the obligations of each paragraph in text order.",
+      "description": "The paragraphs whose obligations to list, in the order the response lists them: at least one, each named once. If the field is absent or `null`, the response lists the obligations of every paragraph in text order.",
       "type": [
         "array",
         "null"
@@ -50,7 +50,7 @@
       }
     },
     "kinds": {
-      "description": "The kinds of obligation that the response lists: one kind or more, each named once. Without this field, or with `null`, the response lists each kind.",
+      "description": "The kinds of obligation to list: at least one, each named once. If the field is absent or `null`, the response lists every kind.",
       "type": [
         "array",
         "null"

@@ -51,7 +51,7 @@ def test_fixture_files_are_the_cases_of_the_oracle(key: tuple[str, str]) -> None
 
 
 def test_oracle_describes_the_worked_example() -> None:
-    """The worked example has the 34 words of appendix C, and 29 of them are not punctuation."""
+    """The worked example has 34 words, and 29 of them are not punctuation."""
     _, response = CASES["doc_open", "worked-example"]
     words = response["records"]["p01.words"]["words"]
     assert len(words) == 34  # noqa: PLR2004
@@ -277,7 +277,7 @@ def test_oracle_gives_short_sentences_two_reactions() -> None:
     assert [item["severity"] for item in of_check(owner, "STY-P01")] == ["note", "note"]
 
 
-def test_oracle_cuts_tokens_by_the_rules_of_the_specification() -> None:
+def test_oracle_cuts_tokens_by_the_rules_of_the_tokenizer() -> None:
     """A token is a run of letters and digits with its joiners, a run of `-` or `.`, or one mark."""
 
     def forms(text: str) -> list[str]:
@@ -443,7 +443,7 @@ def test_oracle_runs_the_packs_that_a_request_names() -> None:
     _, one = CASES["doc_open", "one-pack"]
     assert {item["check"][:5] for item in one["findings"]} == {"STY-E"}
     assert one["text"].splitlines()[2] == "Style: 4 findings from 4 rules."
-    # Each rule of the pack `clarity` in this build needs the syntax layer or a reading.
+    # Each rule of the pack `clarity` needs the syntax layer or a reading.
     _, clarity = CASES["style_check", "pack-that-needs-syntax"]
     assert {rule["status"] for rule in clarity["rules"]} == {"not-run"}
     assert clarity["findings"] == []

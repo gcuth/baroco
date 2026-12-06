@@ -1,11 +1,12 @@
-"""The acceptance of milestone M3: uptake.
+"""Acceptance tests for uptake (tier T2).
 
-The specification, section 18, gives two conditions. The first is the
-threshold of M3 on the evaluation set E3. Its readers are model sessions, so
-the owner measures it (`eval/README.md`). The second is that a blind reader
-started from the kit completes a document of 1,000 words without seeing any
-file. These tests are for the second condition, and for the time of the
-checks of the tier on a draft of 5,000 words.
+Uptake has two acceptance conditions. The first is the uptake threshold on
+the evaluation set E3: reference and attribution defects are detected at a
+rate of at least 0.60. Its readers are model sessions, so the owner measures
+it (`eval/README.md`). The second is that a blind reader started from the
+kit completes a document of 1,000 words without seeing any file. These
+tests are for the second condition, and for the time of the checks of the
+tier on a draft of 5,000 words.
 
 A test cannot start a model. The blind reader of the test is a program that
 has what a subagent of the kit has: the handle of the document, and the five
@@ -48,7 +49,7 @@ Ask = Callable[[str, Json], Awaitable[str]]
 is the text of the result of the tool, and nothing else."""
 
 SECONDS = 2.0
-"""The time limit of the performance condition: the limit of milestone M1 for `doc_open`."""
+"""The time limit of the performance condition: the same limit as for `doc_open`."""
 
 LENGTH = 1000
 """The number of words of the document of the condition."""

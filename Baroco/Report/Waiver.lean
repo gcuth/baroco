@@ -1,22 +1,21 @@
 import Baroco.Report.Source
 
 /-!
-# Waivers in the source
+# Source waivers
 
-An author can waive a rule for one block in the source. The waiver is an HTML
-comment on lines of its own before the block:
+An author can waive a rule for one block in the source, with an HTML comment
+on lines of its own before the block:
 
     <!-- baroco: allow STY-F01 because the dashes are in a quoted title -->
 
-The waiver is for the next block of text. The rule leaves out its hits in
-this block: they are no findings, and they do not count for a budget. Each
+The waiver applies to the next block of text. The rule drops its hits in that
+block: they produce no findings and do not count towards a budget. Every
 report lists the waivers, so a waiver cannot be silent.
 
-A comment that starts with `baroco:` and is no waiver in effect gives the
-finding `SRC-WAIVER`: the form is wrong, the comment is inside a block of
-text, no rule has the id, or no block of text follows the comment. An author
-who wrote such a comment expects a waiver, so the report says that there is
-none.
+A comment that starts with `baroco:` but is not a waiver in effect raises
+`SRC-WAIVER`: the form is wrong, the comment is inside a block of text, no
+rule has the id, or no block of text follows. An author who wrote such a
+comment expects a waiver, so the report says that there is none.
 -/
 
 namespace Baroco.Report
@@ -25,7 +24,7 @@ open Baroco.Source
 
 /-- A waiver in the source. -/
 structure SourceWaiver where
-  /-- The id of the rule that the waiver is for. -/
+  /-- Id of the rule that the waiver applies to. -/
   rule : String
   /-- The reason. -/
   reason : String
@@ -39,12 +38,12 @@ inductive Directive where
   | none
   /-- The comment is a waiver for the rule `rule` with the reason `reason`. -/
   | waiver (rule reason : String)
-  /-- The comment is for the checker and has not the form of a waiver. -/
+  /-- The comment is for the checker but does not have the form of a waiver. -/
   | malformed
   deriving DecidableEq, Repr
 
-/-- The words of a text: its runs of characters that are not whitespace. `word` holds the
-characters of the current word, last character first. -/
+/-- Words of a text: its runs of non-whitespace characters. `word` holds the characters of
+the current word, last character first. -/
 private def wordsFrom (word : List Char) : List Char → List String
   | [] => if word.isEmpty then [] else [String.ofList word.reverse]
   | c :: rest =>
@@ -52,8 +51,8 @@ private def wordsFrom (word : List Char) : List Char → List String
       (if word.isEmpty then [] else [String.ofList word.reverse]) ++ wordsFrom [] rest
     else wordsFrom (c :: word) rest
 
-/-- What the HTML comment with the text `comment` says to the checker. The words of a waiver
-are `baroco:`, `allow`, the id of a rule, `because`, and a reason of one word or more. -/
+/-- What the HTML comment `comment` says to the checker. The words of a waiver are `baroco:`,
+`allow`, a rule id, `because`, and a reason of at least one word. -/
 def directive (comment : List Char) : Directive :=
   let opened := (indexOfRun "<!--".toList comment).map fun before => comment.drop (before + 4)
   let inner := opened.bind fun text => (indexOfRun "-->".toList text).map text.take
@@ -63,29 +62,29 @@ def directive (comment : List Char) : Directive :=
   | "baroco:" :: _ => .malformed
   | _ => .none
 
-/-- Where a comment is in the source. -/
+/-- Where a comment sits in the source. -/
 inductive CommentPlace where
   /-- Inside a block of text. -/
   | inBlock
-  /-- On lines of its own. The next block of text is `block`. -/
+  /-- On lines of its own, before the block of text `block`. -/
   | before (block : ParaId)
   /-- On lines of its own, with no block of text after it. -/
   | atEnd
   deriving DecidableEq, Repr
 
-/-- A comment of the source. -/
+/-- A comment in the source. -/
 structure Comment where
-  /-- The text of the comment, with its marks `<!--` and `-->`. -/
+  /-- Text of the comment, including its marks `<!--` and `-->`. -/
   text : List Char
-  /-- The offset of the first byte in the source. -/
+  /-- Byte offset of the start, within the source. -/
   start : Nat
-  /-- The offset after the last byte in the source. -/
+  /-- Byte offset just past the end, within the source. -/
   stop : Nat
-  /-- Where the comment is. -/
+  /-- Where the comment sits. -/
   place : CommentPlace
   deriving DecidableEq, Repr
 
-/-- The comments inside a block of text, in source order. -/
+/-- Comments inside a block of text, in source order. -/
 private def inlineComments (block : Block) : List Comment :=
   block.marks.filterMap fun mark =>
     match mark.kind with
@@ -94,7 +93,7 @@ private def inlineComments (block : Block) : List Comment :=
           place := .inBlock }
     | _ => none
 
-/-- The comments of some blocks in source order, and the first block of text of the blocks. -/
+/-- Comments of some blocks in source order, and the first block of text among them. -/
 private def commentsFrom : List Part → List Comment × Option ParaId
   | [] => ([], none)
   | .text block :: rest => (inlineComments block ++ (commentsFrom rest).1, some block.id)
@@ -105,10 +104,10 @@ private def commentsFrom : List Part → List Comment × Option ParaId
          place := next.elim .atEnd .before } :: found, next)
     else (found, next)
 
-/-- The comments of a source with the blocks `parts`, in source order. -/
+/-- Comments of a source with the blocks `parts`, in source order. -/
 def comments (parts : List Part) : List Comment := (commentsFrom parts).1
 
-/-- The form of a waiver, for the text of a finding. -/
+/-- Form of a waiver, for the text of a finding. -/
 def waiverForm : String := "<!-- baroco: allow <rule-id> because <reason> -->"
 
 /-- What a comment is to the checker. -/
@@ -117,12 +116,12 @@ inductive Verdict where
   | ignored
   /-- The comment is a waiver in effect. -/
   | waives (waiver : SourceWaiver)
-  /-- The comment is for the checker and waives nothing. `name` is the name of the fault.
-  `message` says what the fault is: it completes a sentence about the comment. -/
+  /-- The comment is for the checker but waives nothing. `name` names the fault; `message`
+  describes it and completes a sentence about the comment. -/
   | fault (name message : String)
   deriving DecidableEq, Repr
 
-/-- What a comment is to the checker. `known` holds the ids of the rules. -/
+/-- What a comment is to the checker. `known` holds the rule ids. -/
 def verdict (known : List String) (comment : Comment) : Verdict :=
   match directive comment.text with
   | .none => .ignored
@@ -139,14 +138,14 @@ def verdict (known : List String) (comment : Comment) : Verdict :=
     | .before target, true => .waives { rule, reason, target }
 
 /--
-The findings for the comments that are for the checker and waive nothing.
-Each comment has the name and the message of its fault. `earlier` holds the
-first line and the fault of each such comment before them.
+Findings for the comments that are for the checker but waive nothing, each
+given with the name and message of its fault. `earlier` holds the first line
+and fault of every such comment already seen.
 
-The evidence of a finding has the first line of the comment, the name of the
-fault, and the number of the comment among the comments with this first line
-and this fault. It has no byte offset, so the finding keeps its key when the
-text before it changes.
+A finding's evidence holds the comment's first line, the fault's name, and the
+comment's occurrence number among comments with the same first line and
+fault. It holds no byte offset, so the finding keeps its key when earlier text
+changes.
 -/
 private def faultFindings (earlier : List (String × String)) :
     List (Comment × String × String) → List Finding
@@ -163,9 +162,9 @@ private def faultFindings (earlier : List (String × String)) :
       repairs := ["Correct the comment, or remove it."] } ::
     faultFindings ((first, name) :: earlier) rest
 
-/-- The waivers in the source with the blocks `parts`, and the findings for the comments
-that are for the checker and waive nothing, each in source order. `known` holds the ids of
-the rules. A waiver is for the next block of text after its comment. -/
+/-- Waivers in the source with the blocks `parts`, and findings for the comments that are for
+the checker but waive nothing, both in source order. `known` holds the rule ids. A waiver
+applies to the next block of text after its comment. -/
 def sourceWaivers (known : List String) (parts : List Part) : List SourceWaiver × List Finding :=
   let verdicts := (comments parts).map fun comment => (comment, verdict known comment)
   (verdicts.filterMap fun

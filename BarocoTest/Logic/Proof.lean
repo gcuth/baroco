@@ -4,7 +4,7 @@ import Baroco.Logic.Proof
 # Tests for `Baroco.Logic.Proof`
 
 The files of `fixtures/proofs` are the proof files of two steps of the worked
-example of the specification. The tests of the proof runner run Lean on them.
+example. The tests of the proof runner run Lean on them.
 -/
 
 namespace BarocoTest.Logic.Proof

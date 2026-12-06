@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:intent",
   "title": "An intent sheet",
-  "description": "The record of the intent sheet of a version (the specification, section 9.3): the statement of the author of what the text is to say. The executable writes this record, and the workspace keeps it as the file `intent.json` of the version. A blind reader never sees it.",
+  "description": "The stored intent sheet of a version: the author's own statement of what the text is meant to say. The executable writes this record, and the workspace keeps it as the version's `intent.json`. A blind reader never sees it.",
   "type": "object",
   "required": [
     "schema",
@@ -18,7 +18,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "paras": {
-      "description": "The stamp of each paragraph whose words the sheet names: the SHA-256 of the text of the paragraph when the executable wrote the record. The sheet names the words of the place of the thesis, of a claim and of a referent, and the word of the obligation of a referent.",
+      "description": "The stamp of every paragraph whose words the sheet names: the SHA-256 of the paragraph's text when the executable wrote the record. The sheet names words through the places of the thesis, the claims and the referents, and through the word in each referent's obligation id.",
       "type": "object",
       "propertyNames": {
         "$ref": "urn:baroco:schema:common#/$defs/paraId"
@@ -60,12 +60,12 @@
       "additionalProperties": false,
       "properties": {
         "gloss": {
-          "description": "A text with one character or more that is no space.",
+          "description": "The thesis in the author's words, with at least one non-whitespace character.",
           "type": "string",
           "pattern": "[^ \\t\\r\\n]"
         },
         "at": {
-          "description": "The words of the text that say it, if the author names them. A record has no field for a place that the author did not give.",
+          "description": "The words of the text that state the thesis, if the author names them. A record omits the field when the author gave no place.",
           "oneOf": [
             {
               "$ref": "urn:baroco:schema:reading#/$defs/place"
@@ -87,15 +87,15 @@
       "properties": {
         "id": {
           "$ref": "urn:baroco:schema:reading#/$defs/id",
-          "description": "The id of the claim. Another claim names it as its support."
+          "description": "The claim's id, by which another claim names it in `supported_by`."
         },
         "gloss": {
-          "description": "A text with one character or more that is no space.",
+          "description": "The claim in the author's words, with at least one non-whitespace character.",
           "type": "string",
           "pattern": "[^ \\t\\r\\n]"
         },
         "at": {
-          "description": "The words of the text that say it, if the author names them. A record has no field for a place that the author did not give.",
+          "description": "The words of the text that make the claim, if the author names them. A record omits the field when the author gave no place.",
           "oneOf": [
             {
               "$ref": "urn:baroco:schema:reading#/$defs/place"
@@ -106,7 +106,7 @@
           ]
         },
         "supported_by": {
-          "description": "The ids of the claims of the sheet that support this claim.",
+          "description": "Ids of the claims in the sheet that support this claim.",
           "type": "array",
           "items": {
             "$ref": "urn:baroco:schema:reading#/$defs/id"
@@ -115,14 +115,14 @@
       }
     },
     "claims": {
-      "description": "The claims, in the order of the author.",
+      "description": "The claims, in the author's order.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/claim"
       }
     },
     "referents": {
-      "description": "What some words refer to: for the id of an obligation of the kind `REF`, the words of the antecedent.",
+      "description": "What some words refer to, mapping the id of a `REF` obligation to the words of the antecedent.",
       "type": "object",
       "additionalProperties": false,
       "patternProperties": {
@@ -132,7 +132,7 @@
       }
     },
     "opponent": {
-      "description": "An opponent: somebody whose view the text gives and does not hold.",
+      "description": "An opponent: someone whose view the text presents but does not hold.",
       "type": "object",
       "required": [
         "id",
@@ -141,7 +141,7 @@
       "additionalProperties": false,
       "properties": {
         "id": {
-          "description": "The id of the opponent, such as `humean`. A word of the closed list of holders is no id of an opponent.",
+          "description": "The opponent's id, such as `humean`. It cannot be one of the fixed holders `author`, `reader`, `hypothetical` and `common`.",
           "allOf": [
             {
               "$ref": "urn:baroco:schema:reading#/$defs/holder"
@@ -157,7 +157,7 @@
           }
         },
         "paras": {
-          "description": "The paragraphs that give the view of the opponent: one paragraph or more.",
+          "description": "The paragraphs that present the opponent's view; at least one.",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -174,12 +174,12 @@
       }
     },
     "terms": {
-      "description": "The senses of terms: for a term, a note of the author. A term is one word or more in lower case, with one space between two words; each word is a form as the lexicon writes it.",
+      "description": "The senses of terms, mapping each term to the author's note on it. A term is one or more lower-case words separated by single spaces; every word is a form written as in the lexicon.",
       "type": "object",
       "additionalProperties": false,
       "patternProperties": {
         "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})( ([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,}))*$": {
-          "description": "A text with one character or more that is no space.",
+          "description": "The author's note on the sense of the term, with at least one non-whitespace character.",
           "type": "string",
           "pattern": "[^ \\t\\r\\n]"
         }

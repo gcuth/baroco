@@ -10,8 +10,7 @@ open Baroco.State
 
 /-! ## Grounds -/
 
--- The sorts of ground, in the order of the specification, section 10.1. A ground that a
--- step gives has the id of the step.
+-- The sorts of ground, in order. A ground that a step gives has the id of the step.
 #guard Ground.names =
   ["background", "defined", "argued", "sourced", "exemplified", "bare", "supposed"]
 #guard [Ground.background, .defined, .argued "s1", .sourced, .exemplified, .bare, .supposed].map

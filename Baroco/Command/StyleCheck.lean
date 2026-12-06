@@ -4,36 +4,33 @@ import Baroco.Wire.Reading
 import Baroco.Wire.Style
 
 /-!
-# The subcommand `style_check`
+# The `style_check` subcommand
 
-`style_check` runs the style rules on a version of a document. The request
-can name the packs that run; with no field `packs`, each pack runs. The
-request can also name paragraphs: then the response lists the findings in
-these paragraphs only, and the rules still read the whole document. The response
-has the findings and the list of rules, each with the fact that it ran or the
-layer that it needs. A finding has its id and its state from the findings log
-of the request; the field `append` of the response holds the records of the
-new findings for the log.
+`style_check` runs the style rules on a version of a document. The request may name the packs to
+run; without a `packs` field, every pack runs. The request may also name paragraphs: the
+response then lists only the findings in those paragraphs, although the rules still read the
+whole document. The response contains the findings and the list of rules, each marked as run or
+with the layer it needs. A finding takes its id and state from the request's findings log, and
+the response's `append` field contains the records of the new findings for the log.
 
-The request can hold the syntax annotations of the version, in the field
-`syntax`. The rules then read the annotation in force for each paragraph, and
-the response has the warnings and the notes of each current annotation.
+The request may carry the version's syntax annotations in `syntax`. The rules then read the
+annotation in force for each paragraph, and the response includes the warnings and notes of
+every current annotation.
 
-The request can hold the readings of the version, in the field `readings`:
-the record of each reader. A rule that a reading refines then reads the
-document as each reader with a well-formed reading reads it. The response
-does not have the findings of the readings themselves: `report` has them.
+The request may carry the version's readings in `readings`, one record per reader. A rule that a
+reading refines then reads the document as each reader with a well-formed reading reads it. The
+response does not include the findings of the readings themselves; `report` does.
 
-The request can hold the registered source texts, in the field `sources`: for
-the citation key of a source, its text. The rule `STY-Q02` then compares the
-quoted words of the document with the text of their source.
+The request may carry the registered source texts in `sources`, mapping each source's citation
+key to its text. The rule `STY-Q02` then compares the document's quoted words with the text of
+their source.
 -/
 
 namespace Baroco.Command
 
 open Lean (Json)
 
-/-- The subcommand `style_check`. -/
+/-- The `style_check` subcommand. -/
 def styleCheck : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     ("lexicon" :: "log" :: "packs" :: "paras" :: "syntax" :: "readings" :: "sources" ::

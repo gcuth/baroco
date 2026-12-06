@@ -1,11 +1,11 @@
-"""The acceptance of milestone M2: syntax and structural style.
+"""Acceptance tests for syntax and structural style.
 
-The specification, section 18, gives the conditions: the fixtures pass, and
-the checks `SYN-*` reject ten malformed files with the right word id. A
-session uses the syntax layer on one document, from the first annotation to
-a certified pack; each rule that needs the layer has fixture cases with an
-annotation; the server rejects each malformed file; and a draft of 5,000
-words with an annotation of each paragraph gets its style check in time.
+The acceptance conditions: the fixtures pass, and the checks `SYN-*` reject
+ten malformed files with the right word id. A session uses the syntax layer
+on one document, from the first annotation to a certified pack; each rule
+that needs the layer has fixture cases with an annotation; the server
+rejects each malformed file; and a draft of 5,000 words with an annotation
+of each paragraph gets its style check in time.
 """
 
 import json
@@ -24,13 +24,13 @@ from tests.helpers import BINARY, REPO, WORDS, annotation_of, long_draft, settin
 pytestmark = pytest.mark.anyio
 
 SECONDS = 2.0
-"""The time limit of the performance condition: the limit of milestone M1 for `doc_open`."""
+"""The time limit of the performance condition: the same limit as for `doc_open`."""
 
 MALFORMED = {
     path.stem: path.read_text(encoding="utf-8")
     for path in (REPO / "fixtures" / "syntax" / "malformed").glob("*.conllu")
 }
-"""The malformed annotations of the milestone: the text of each file, by its name."""
+"""The malformed annotations of the fixtures: the text of each file, by its name."""
 
 RULES = {
     path.stem: json.loads(path.read_text(encoding="utf-8"))
@@ -184,7 +184,7 @@ async def test_the_server_rejects_a_malformed_annotation(name: str, tmp_path: Pa
     assert store.load_annotations(tmp_path, handle) == {}
 
 
-def test_the_milestone_has_ten_malformed_files() -> None:
+def test_there_are_ten_malformed_files_or_more() -> None:
     """The directory of malformed annotations has ten files or more."""
     assert len(MALFORMED) >= 10  # noqa: PLR2004
 

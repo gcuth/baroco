@@ -8,8 +8,8 @@ namespace BarocoTest.Logic.FinModel
 
 open Baroco.Logic
 
-/-- The model of the worked example of the specification: two things, each an event, and
-each caused the other one. The predicate 0 is `Event`, and the predicate 1 is `Causes`. -/
+/-- A model for the worked example: two things, each an event, and each caused the other one.
+The predicate 0 is `Event`, and the predicate 1 is `Causes`. -/
 def twoEvents : FinModel :=
   { n := 1, pred := [(0, [[0], [1]]), (1, [[0, 1], [1, 0]])] }
 

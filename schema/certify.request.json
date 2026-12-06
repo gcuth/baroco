@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:certify.request",
   "title": "Request of certify",
-  "description": "Write the certificate file of a version of a document for the reading of one reader: a Lean file that Lean checks.",
+  "description": "Write the certificate file for one reader's reading of a version of a document: a Lean file that Lean checks.",
   "type": "object",
   "required": [
     "schema",
@@ -19,7 +19,7 @@
     },
     "doc": {
       "$ref": "urn:baroco:schema:common#/$defs/handle",
-      "description": "The handle of the version. The record of the job names it."
+      "description": "The handle of the version. The job record names it."
     },
     "source": {
       "description": "The source text of the version.",
@@ -27,7 +27,7 @@
     },
     "blocks": {
       "$ref": "urn:baroco:schema:blocks",
-      "description": "The record of layer L0 of the version."
+      "description": "The version's layer L0 record."
     },
     "lexicon": {
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
@@ -41,7 +41,7 @@
           "type": "null"
         }
       ],
-      "description": "The syntax annotations of the version. The file has the annotation in force for each paragraph."
+      "description": "The syntax annotations of the version. The certificate file contains the annotation in force for each paragraph."
     },
     "readings": {
       "anyOf": [
@@ -52,14 +52,14 @@
           "type": "null"
         }
       ],
-      "description": "The readings of the version: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version."
+      "description": "The readings of the version, keyed by reader name. The MCP server reads them from `readings/<reader>/reading.json` in the version."
     },
     "reader": {
       "$ref": "urn:baroco:schema:common#/$defs/reader",
-      "description": "The name of the reader whose reading the certificate is for."
+      "description": "The name of the reader whose reading the certificate covers."
     },
     "proofs": {
-      "description": "The runs of proof files that the server has: for the id of a proof file, the record of the run of Lean on it. The id of a proof file is the SHA-256 of its text. Tier T4 reads the run of the proof file of a step that the truth table and the search for a countermodel do not decide. The MCP server reads the files `proofs/<id>.json` of the document.",
+      "description": "The proof-file runs that the server holds, keyed by proof-file id (the SHA-256 of the file's text); each value records a run of Lean on that file. Tier T4 uses the run for a step that neither the truth table nor the countermodel search decides. The MCP server reads them from `proofs/<id>.json` in the document.",
       "type": [
         "object",
         "null"
@@ -72,7 +72,7 @@
       }
     },
     "profiles": {
-      "description": "The documents of the profiles of the assumed readers, each with a name of its own. The certificate file has the findings of the checks of the coherence of the text for the reader of each profile. The MCP server reads the files of the directory `profiles/`.",
+      "description": "Profile documents of assumed readers, each with a different name. The certificate file contains the coherence findings for the assumed reader of each profile. The MCP server reads them from the directory `profiles/`.",
       "type": [
         "array",
         "null"

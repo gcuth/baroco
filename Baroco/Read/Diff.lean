@@ -2,70 +2,69 @@ import Baroco.Read.Reading
 import Baroco.Read.Unit
 
 /-!
-# The comparison of the answers of two readings
+# Comparing two readings
 
-Two readers answer the same obligations. The comparison says where their
-answers agree (the specification, section 9.4):
+Two readers answer the same obligations. The comparison reports where their
+answers agree, by kind:
 
-* `REF`: the two answers give the same type that names no words (`expletive`
-  or `generic`), or the words that the two answers depend on share one word
-  at least. For a chain, these words are the mention of the chain that is
-  nearest before the word of the obligation, or nearest after it for a
-  cataphoric reference. For a bound word they are the antecedent, and for a
-  word that points at the discourse they are that part of the discourse.
-* `CONN`: the two answers give the same relation.
-* `ATTR`: the two answers give the same holder and the same endorsement, and
-  the words that the two extents share are 0.8 of the longer extent at least.
-* `QUEST`: the two answers give the same type: an open question, or a
-  rhetorical one.
-* `SCOPE`: the two answers give the same order of the same items.
-* `MODAL`: the two answers give the same kind of modality.
+* `REF`: both answers give the same type that names no words (`expletive` or
+  `generic`), or the words both answers depend on share at least one word.
+  For a chain, those words are the chain's nearest mention before the
+  obligation's word, or nearest after it for a cataphoric reference. For a
+  bound word they are the antecedent, and for a word that points at the
+  discourse they are that stretch of discourse.
+* `CONN`: both answers give the same relation.
+* `ATTR`: both answers give the same holder and endorsement, and the extents
+  share at least 0.8 of the longer extent.
+* `QUEST`: both answers give the same type: an open question or a rhetorical
+  one.
+* `SCOPE`: both answers give the same order of the same items.
+* `MODAL`: both answers give the same kind of modality.
 
-A reason for no answer agrees with the same reason, and it does not agree with
-an answer. The specification gives no rule for the kinds `STANCE`, `PROM`,
-`BACK`, `QUANT`, `NEGC`, `TERM`, `DEF`, `CMP`, `EX`, `QUOTE`, `CITE` and
-`RANGE`: their answers are not compared.
+A reason for no answer agrees only with the same reason, never with an
+answer. The kinds `STANCE`, `PROM`, `BACK`, `QUANT`, `NEGC`, `TERM`, `DEF`,
+`CMP`, `EX`, `QUOTE`, `CITE` and `RANGE` have no agreement rule, so their
+answers are not compared.
 
-An obligation is contested if the two answers do not agree, or if one of them
-has a live alternative: a reader who names a second reading that a careful
-reader could take says that the text is open at this place.
+An obligation is contested if the answers disagree or either has a live
+alternative: a reader who names a second reading that a careful reader could
+take is saying that the text is open at that place.
 
-The rate of agreement of a kind is the number of obligations with answers
-that agree, of the obligations that the two readers answer.
+The agreement rate for a kind is the number of obligations with agreeing
+answers out of those that both readers answer.
 
-The structure of two readings has rules too:
+The structure of the readings is compared too:
 
-* units: two units align if they share one half of the longer unit at least.
-  Aligned units agree if they have the same force and the same holder. The
-  comparison is for the paragraphs that the two readers read. Two readers can
-  cut a sentence into units in different ways, so a unit with no aligned unit
-  is counted, and it is no disagreement.
-* steps: a unit expresses a proposition, so a step of a reader has its
-  conclusion and its premises at the words of units. Two steps of two
-  readers are a pair if a unit of the conclusion of the one aligns with a
-  unit of the conclusion of the other. They agree if their sets of premises
-  are equal in the same way: each premise of a step has a unit that aligns
-  with a unit of a premise of the other step. A premise that no unit
-  expresses is not in the text, so it aligns with nothing. A step with no
-  such partner is no item of the comparison.
-* thesis: the two thesis units align, or the two readers can name no thesis.
+* Units: two units align if they share at least half of the longer one.
+  Aligned units agree if they have the same force and holder. Only the
+  paragraphs that both readers cover are compared. Readers can cut a sentence
+  into units in different ways, so a unit with no aligned partner is counted
+  but is not a disagreement.
+* Steps: units express propositions, so the conclusion and premises of a step
+  sit at the words of units. Two steps from different readers pair up if a
+  unit of one conclusion aligns with a unit of the other. A pair agrees if
+  their premise sets match the same way: every premise of each step has a
+  unit that aligns with a unit of some premise of the other. A premise that no
+  unit expresses is not in the text, so it aligns with nothing. A step with no
+  partner is left out of the comparison.
+* Thesis: both thesis units align, or neither reader can name a thesis.
 -/
 
 namespace Baroco.Source
 
-/-- The number of words that two spans share. -/
+/-- Number of words two spans share. -/
 def Span.shared (first second : Span) : Nat :=
   min first.stop second.stop - max first.start second.start
 
-/-- The number of words of a span. -/
+/-- Number of words in a span. -/
 def Span.size (span : Span) : Nat := span.stop - span.start
 
-/-- Do two places share a word? -/
+/-- Whether two places share a word. -/
 def Place.sharesWord (first second : Place) : Bool :=
   first.para == second.para && first.span.overlaps second.span
 
-/-- Do two places of one paragraph share `numerator / denominator` of the longer one at
-least? A place with no word shares nothing. -/
+/-- Whether two places in the same paragraph share at least `numerator / denominator` of the
+longer one. An empty place shares nothing. -/
 def Place.sharesPart (numerator denominator : Nat) (first second : Place) : Bool :=
   let longer := max first.span.size second.span.size
   first.para == second.para && longer > 0 &&
@@ -78,31 +77,31 @@ namespace Baroco.Read
 open Baroco.Source
 open Baroco.Oblig
 
-/-- What an answer to an obligation of the kind `REF` says about its word, for a
-comparison. -/
+/-- What an answer to a `REF` obligation says about its word, reduced to what a comparison
+needs. -/
 inductive RefView where
-  /-- The words that the word depends on: an antecedent, a part of the discourse, or the
-  nearest mention of a chain. -/
+  /-- The words the word depends on: an antecedent, a stretch of discourse, or the nearest
+  mention of a chain. -/
   | words (place : Place)
-  /-- A chain with no mention on the side of the word where the antecedent is: the text gives
-  no antecedent. -/
+  /-- A chain with no mention on the antecedent's side of the word, so the text gives no
+  antecedent. -/
   | nothing
   /-- The word refers to nothing. -/
   | expletive
-  /-- The word refers to no one thing. -/
+  /-- The word refers to no single thing. -/
   | generic
   deriving DecidableEq, Repr
 
-/-- Do two views of one word agree: the same type that names no words, or words that share
-one word at least? -/
+/-- Whether two views of one word agree: the same type that names no words, or words that
+share at least one word. -/
 def RefView.agrees : RefView → RefView → Bool
   | .words first, .words second => first.sharesWord second
   | .nothing, .nothing | .expletive, .expletive | .generic, .generic => true
   | _, _ => false
 
-/-- The mention of a chain that is nearest to a word: the last mention that starts before
-the word, or the first mention that starts after it for a cataphoric reference. `order` has
-the paragraphs of the document in text order. -/
+/-- The chain mention nearest to a word: the last mention that starts before the word, or,
+for a cataphoric reference, the first that starts after it. `order` lists the document's
+paragraphs in text order. -/
 def nearestMention (order : List ParaId) (mentions : List Place) (word : Place)
     (cataphoric : Bool) : Option Place :=
   let isNearer (candidate best : Place) : Bool :=
@@ -114,9 +113,8 @@ def nearestMention (order : List ParaId) (mentions : List Place) (word : Place)
     | some found => if isNearer mention found then some mention else some found
     | none => some mention
 
-/-- The view of the body of an answer to an obligation of the kind `REF` at the word `word`.
-A body of another kind, and a body that names a chain that the reading does not have, have
-no view. -/
+/-- The view of the body of an answer to the `REF` obligation at `word`. A body of another
+kind, or one that names a chain the reading lacks, has no view. -/
 def refView (order : List ParaId) (reading : Reading) (word : Place) : Body → Option RefView
   | .reference (.chain id) cataphoric =>
     (reading.chains.find? (·.id == id)).map fun chain =>
@@ -129,27 +127,26 @@ def refView (order : List ParaId) (reading : Reading) (word : Place) : Body → 
   | .reference .generic _ => some .generic
   | _ => none
 
-/-- The relation that the body of an answer to an obligation of the kind `CONN` gives, by
-its name. -/
+/-- Name of the relation that the body of a `CONN` answer gives. -/
 def relationOf : Body → Option String
   | .inference .. => some Link.inference.name
   | .relation link .. => some link.name
   | .unrelated => some Link.unrelated.name
   | _ => none
 
-/-- The type of the body of an answer to an obligation of the kind `QUEST`, by its name. -/
+/-- Name of the question type that the body of a `QUEST` answer gives. -/
 def questionType : Body → Option String
   | .question _ => some "open"
   | .rhetorical _ => some "rhetorical"
   | _ => none
 
-/-- The share of the longer extent that two extents of one attribution have in common, for
-agreement: 0.8 of it. -/
+/-- The share of the longer extent that two attribution extents must have in common to
+agree: 0.8. -/
 def extentShare : Nat × Nat := (4, 5)
 
-/-- The parts in which the bodies of two answers to one obligation differ, by name. There is
-no result for a kind with no rule of agreement, or for a body of another kind than the
-obligation. `first` and `second` are the readings of the two bodies. -/
+/-- Names of the parts in which the bodies of two answers to one obligation differ. Returns
+`none` for a kind with no agreement rule, or for a body that does not match the obligation's
+kind. `first` and `second` are the readings the bodies come from. -/
 def bodyDifferences (order : List ParaId) (first second : Reading) (obligation : Obligation)
     (a b : Body) : Option (List String) :=
   let word : Place := ⟨obligation.para, ⟨obligation.span.start, obligation.span.start + 1⟩⟩
@@ -184,15 +181,15 @@ def bodyDifferences (order : List ParaId) (first second : Reading) (obligation :
   | .unit | .stance | .prom | .back | .quant | .negc | .term | .definite | .cmp | .ex
   | .quote | .cite | .range => none
 
-/-- Has the kind a rule of agreement for its answers? -/
+/-- Whether answers of this kind have an agreement rule. -/
 def hasRule : Kind → Bool
   | .ref | .conn | .attr | .quest | .scope | .modal => true
   | .unit | .stance | .prom | .back | .quant | .negc | .term | .definite | .cmp | .ex
   | .quote | .cite | .range => false
 
-/-- The parts in which two answers to one obligation differ, by name: no part if the answers
-agree. A reason for no answer agrees with the same reason only. There is no result for a kind
-with no rule of agreement. -/
+/-- Names of the parts in which two answers to one obligation differ; empty if they agree. A
+reason for no answer agrees only with the same reason. Returns `none` for a kind with no
+agreement rule. -/
 def answerDifferences (order : List ParaId) (first second : Reading) (obligation : Obligation)
     (a b : Answer) : Option (List String) :=
   if !hasRule obligation.kind then none
@@ -201,44 +198,44 @@ def answerDifferences (order : List ParaId) (first second : Reading) (obligation
     | .na _, .given .. | .given .., .na _ => some ["answer"]
     | .given one _, .given other _ => bodyDifferences order first second obligation one other
 
-/-- Has an answer a live alternative? -/
+/-- Whether an answer has a live alternative. -/
 def Answer.hasLiveAlt (answer : Answer) : Bool := answer.alternatives.any (·.status == .live)
 
-/-- The answers of two readers to one obligation, and how they compare. -/
+/-- Two readers' answers to one obligation, and how they compare. -/
 structure Compared where
   /-- The obligation. -/
   obligation : Obligation
-  /-- The answer of the first reader, if it has one. -/
+  /-- The first reader's answer, if any. -/
   first : Option Answer
-  /-- The answer of the second reader, if it has one. -/
+  /-- The second reader's answer, if any. -/
   second : Option Answer
-  /-- The parts in which the two answers differ: no part if they agree. There is no result
-  if a reader has no answer, or if the kind has no rule of agreement. -/
+  /-- Names of the parts in which the answers differ; empty if they agree. `none` if either
+  reader has no answer, or if the kind has no agreement rule. -/
   differ : Option (List String)
   deriving DecidableEq, Repr
 
 namespace Compared
 
-/-- Do the two readers answer the obligation, with answers that a rule compares? -/
+/-- Whether both readers answer the obligation and a rule compares their answers. -/
 def isCompared (compared : Compared) : Bool := compared.differ.isSome
 
-/-- Do the two answers agree? -/
+/-- Whether the answers agree. -/
 def agrees (compared : Compared) : Bool := compared.differ == some []
 
-/-- Has an answer a live alternative? -/
+/-- Whether either answer has a live alternative. -/
 def isOpen (compared : Compared) : Bool :=
   (compared.first.any (·.hasLiveAlt)) || (compared.second.any (·.hasLiveAlt))
 
-/-- Is the obligation contested: do the answers differ, or has one of them a live
-alternative? -/
+/-- Whether the obligation is contested: the answers differ, or either has a live
+alternative. -/
 def isContested (compared : Compared) : Bool :=
   (compared.isCompared && !compared.agrees) || compared.isOpen
 
 end Compared
 
-/-- The answers of two readings to the obligations `obligations`, each with the comparison:
-one item for each obligation that one of the readings answers at least, in the order of the
-obligations. `order` has the paragraphs of the document in text order. -/
+/-- Compares two readings' answers to `obligations`: one item for every obligation that at
+least one reading answers, in the order of `obligations`. `order` lists the document's
+paragraphs in text order. -/
 def compareAnswers (order : List ParaId) (obligations : List Obligation)
     (first second : Reading) : List Compared :=
   obligations.filterMap fun obligation =>
@@ -251,18 +248,17 @@ def compareAnswers (order : List ParaId) (obligations : List Obligation)
         | some one, some other => answerDifferences order first second obligation one other
         | _, _ => none }
 
-/-- The agreement of two readers for the obligations of one kind. -/
+/-- How far two readers agree on the obligations of one kind. -/
 structure Rate where
   /-- The kind. -/
   kind : Kind
-  /-- The number of obligations that the two readers answer. -/
+  /-- Number of obligations of the kind that both readers answer. -/
   both : Nat
-  /-- The number of them with answers that agree. -/
+  /-- How many of those have agreeing answers. -/
   agreed : Nat
   deriving DecidableEq, Repr
 
-/-- The agreement of two readers for each kind with a rule of agreement, in the order of the
-kinds. -/
+/-- Agreement rates of two readers for every kind with an agreement rule, in kind order. -/
 def rates (compared : List Compared) : List Rate :=
   (Kind.all.filter hasRule).map fun kind =>
     let ofKind := compared.filter fun item => item.obligation.kind == kind && item.isCompared
@@ -270,14 +266,15 @@ def rates (compared : List Compared) : List Rate :=
 
 /-! ## Units -/
 
-/-- The share of the longer of two places that aligned places have in common: one half. -/
+/-- The share of the longer of two places that aligned places must have in common: one
+half. -/
 def unitShare : Nat × Nat := (1, 2)
 
-/-- Do two places align: do they share one half of the longer one at least? -/
+/-- Whether two places align: they share at least half of the longer one. -/
 def aligns (first second : Place) : Bool := first.sharesPart unitShare.1 unitShare.2 second
 
-/-- The unit that aligns best with a place: of the units that align with it, the one that
-shares the most words with it, and the first of them in the order of the list. -/
+/-- The unit that aligns best with a place: among the units that align with it, the one that
+shares the most words with it, taking the earliest in the list on a tie. -/
 def bestAligned (place : Place) (units : List TextUnit) : Option TextUnit :=
   (units.filter fun unit => aligns place unit.place).foldl (init := none) fun best unit =>
     match best with
@@ -286,32 +283,32 @@ def bestAligned (place : Place) (units : List TextUnit) : Option TextUnit :=
       else some found
     | none => some unit
 
-/-- Two aligned units of two readings. -/
+/-- Two aligned units, one from each reading. -/
 structure UnitPair where
-  /-- The unit of the first reading. -/
+  /-- The unit from the first reading. -/
   first : TextUnit
-  /-- The unit of the second reading. -/
+  /-- The unit from the second reading. -/
   second : TextUnit
   deriving DecidableEq, Repr
 
-/-- The parts in which the two units of a pair differ, by name: `force`, `holder`. -/
+/-- Names of the parts in which the units of a pair differ: `force`, `holder`. -/
 def UnitPair.differ (pair : UnitPair) : List String :=
   (if pair.first.force == pair.second.force then [] else ["force"]) ++
   (if pair.first.holder == pair.second.holder then [] else ["holder"])
 
 /-- The comparison of the units of two readings. -/
 structure UnitDiff where
-  /-- The pairs of aligned units, in the order of the units of the first reading. -/
+  /-- Pairs of aligned units: first the pairs found from the first reading, in its unit order,
+  then the other pairs found from the second reading, in its unit order. -/
   pairs : List UnitPair
-  /-- The units of the first reading with no aligned unit of the second one. -/
+  /-- Units of the first reading that align with no unit of the second. -/
   firstOnly : List TextUnit
-  /-- The units of the second reading with no aligned unit of the first one. -/
+  /-- Units of the second reading that align with no unit of the first. -/
   secondOnly : List TextUnit
   deriving DecidableEq, Repr
 
-/-- The comparison of the units of two readings, for the paragraphs that the two readers
-read. Each unit of a reading is in a pair with the unit of the other reading that aligns best
-with it, if one aligns with it. -/
+/-- Compares the units of two readings within the paragraphs that both cover. Each unit is
+paired with the unit of the other reading that aligns best with it, if any does. -/
 def compareUnits (first second : Reading) : UnitDiff :=
   let common := first.scope.filter second.scope.contains
   let mine := first.units.filter fun unit => common.contains unit.place.para
@@ -326,43 +323,42 @@ def compareUnits (first second : Reading) : UnitDiff :=
 
 /-! ## Steps -/
 
-/-- The units of a reading that express the proposition with the id `prop`. -/
+/-- Units of a reading that express the proposition `prop`. -/
 def Reading.expressing (reading : Reading) (prop : String) : List TextUnit :=
   reading.units.filter (·.props.contains prop)
 
-/-- Do a proposition of a first reading and a proposition of a second reading align: does a
-unit that expresses the one align with a unit that expresses the other? A proposition that no
-unit expresses aligns with nothing. -/
+/-- Whether a proposition of the first reading aligns with one of the second: some unit that
+expresses one aligns with some unit that expresses the other. A proposition that no unit
+expresses aligns with nothing. -/
 def propsAlign (first second : Reading) (mine theirs : String) : Bool :=
   (first.expressing mine).any fun unit =>
     (second.expressing theirs).any fun other => aligns unit.place other.place
 
-/-- Are the sets of premises of a step of a first reading and of a step of a second reading
-equal, by the units that express them: has each premise of a step a premise of the other
-step that aligns with it? -/
+/-- Whether a step of the first reading and a step of the second have matching premise sets,
+judged by the units that express them: every premise of each step aligns with some premise
+of the other. -/
 def premisesAgree (first second : Reading) (mine theirs : Arg.Step) : Bool :=
   mine.prems.all (fun prem => theirs.prems.any (propsAlign first second prem ·)) &&
   theirs.prems.all (fun prem => mine.prems.any (propsAlign first second · prem))
 
-/-- Two steps of two readings whose conclusions align. -/
+/-- Two steps, one from each reading, whose conclusions align. -/
 structure StepPair where
-  /-- The step of the first reading. -/
+  /-- The step from the first reading. -/
   first : Arg.Step
-  /-- The step of the second reading. -/
+  /-- The step from the second reading. -/
   second : Arg.Step
   deriving DecidableEq, Repr
 
-/-- The partner of a step among the steps `others` of the other reading: of the steps whose
-conclusion aligns with its conclusion (`sameConcl`), the first one with the same premises
-(`samePrems`), or the first one if no such step has the same premises. -/
+/-- The partner of a step among `others`, the steps of the other reading: of the steps whose
+conclusion aligns with its own (`sameConcl`), the first with matching premises
+(`samePrems`), or else simply the first. -/
 private def partner (sameConcl samePrems : Arg.Step → Bool) (others : List Arg.Step) :
     Option Arg.Step :=
   let candidates := others.filter sameConcl
   candidates.find? samePrems <|> candidates.head?
 
-/-- The comparison of the steps of two readings: each step of a reading is in a pair with
-its partner among the steps of the other reading, if it has one. The pairs of the steps of
-the first reading come first. -/
+/-- Compares the steps of two readings: each step is paired with its partner among the other
+reading's steps, if it has one. Pairs found from the first reading come first. -/
 def compareSteps (first second : Reading) : List StepPair :=
   let sameConcl (mine theirs : Arg.Step) : Bool :=
     propsAlign first second mine.concl theirs.concl
@@ -374,16 +370,16 @@ def compareSteps (first second : Reading) : List StepPair :=
       fun other => { first := other, second := step }
   fromFirst ++ fromSecond.filter (!fromFirst.contains ·)
 
-/-! ## The thesis -/
+/-! ## Thesis -/
 
-/-- What a reading says about the thesis of the text: the words of the unit that states it,
-or no words if the reader can name no thesis. A reading with no gist says nothing. -/
+/-- What a reading says about the text's thesis: the words of the unit that states it, or
+`some none` if the reader can name no thesis. A reading with no gist says nothing (`none`). -/
 def Reading.thesisPlace (reading : Reading) : Option (Option Place) :=
   reading.gist.map fun gist =>
     gist.thesis.bind fun id => (reading.units.find? (·.id == id)).map (·.place)
 
-/-- Do two sides agree about the thesis: do the two places align, or do the two sides name
-no thesis? -/
+/-- Whether two sides agree about the thesis: both places align, or neither side names a
+thesis. -/
 def thesisAgrees : Option Place → Option Place → Bool
   | some first, some second => aligns first second
   | none, none => true

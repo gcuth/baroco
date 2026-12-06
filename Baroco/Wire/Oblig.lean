@@ -2,20 +2,18 @@ import Baroco.Oblig.Discharge
 import Baroco.Wire.Decode
 
 /-!
-# The record of an obligation
+# Obligation record
 
-`schema/obligation.json` describes the format. The record has the fields of
-the specification, section 8.1. The words of an obligation are in the field
-`span`, as the words of a finding are. The field `source` says what raised
-the obligation: a sentence, a clause of a syntax annotation, the subject of
-such a clause, or a trigger of the lexicon. For a trigger, the field `trigger`
-has its text. An obligation of the kind `SCOPE` has the words of each of its
-scope-bearing items in the field `items`. An obligation of the kind `TERM` has
-the source `term`, and the key of its term in the field `term`. If the
-lexicon gives senses to the term, the field `senses` has their ids.
+`schema/obligation.json` describes the format. The words of an obligation are in the field
+`span`, as for a finding. The field `source` says what raised the obligation: a sentence, a
+clause of a syntax annotation, the subject of such a clause, or a lexicon trigger. For a
+trigger, the field `trigger` holds its text. A `SCOPE` obligation lists the words of each of
+its scope-bearing items in the field `items`. A `TERM` obligation has the source `term` and
+the key of its term in the field `term`; if the lexicon gives the term senses, the field
+`senses` holds their ids.
 
-A response does not list the places where a narrow trigger raised nothing: a
-long text has many of them. It gives their number for each trigger.
+A response does not list the places where a narrow trigger raised nothing, since a long text
+has many of them. It reports only how many there are for each trigger.
 -/
 
 namespace Baroco.Wire
@@ -23,7 +21,7 @@ namespace Baroco.Wire
 open Lean (Json)
 open Baroco.Oblig
 
-/-- The record of an obligation. -/
+/-- Encodes an obligation record. -/
 def obligationJson (obligation : Obligation) : Json :=
   let fields : List (String × Json) :=
     [("id", obligation.id), ("kind", obligation.kind.name), ("para", obligation.para.toString),
@@ -45,55 +43,54 @@ def obligationJson (obligation : Obligation) : Json :=
 def obligationLine (obligation : Obligation) : String :=
   s!"{obligation.id} [{obligation.span.start}, {obligation.span.stop}) {obligation.question}"
 
-/-- The numbers of some obligations by kind, as text: `UNIT 4, REF 1`. A kind with no
-obligation is not in the text. -/
+/-- Counts obligations by kind, as text such as `UNIT 4, REF 1`. Kinds with no obligations
+are left out. -/
 def kindCounts (obligations : List Obligation) : String :=
   ", ".intercalate <| Kind.all.filterMap fun kind =>
     let count := (obligations.filter (·.kind == kind)).length
     if count == 0 then none else some s!"{kind.name} {count}"
 
-/-- The line of text that counts some obligations, in all and by kind. -/
+/-- The text line that counts the obligations, in total and by kind. -/
 def obligationsLine (obligations : List Obligation) : String :=
   if obligations.isEmpty then "Obligations: 0."
   else s!"Obligations: {obligations.length} ({kindCounts obligations})."
 
-/-- The numbers of the silent places of the narrow triggers, as a response has them. -/
+/-- The number of silent places of each narrow trigger, as response JSON. -/
 def silentJson (counts : List (Kind × String × Nat)) : Json :=
   Json.arr (counts.map fun (kind, trigger, count) =>
     Json.mkObj [("kind", kind.name), ("trigger", trigger), ("count", count)]).toArray
 
-/-- The line of text that counts the silent places of the narrow triggers, in all and for
-each trigger. -/
+/-- The text line that counts the silent places of the narrow triggers, in total and per
+trigger. -/
 def silentLine (counts : List (Kind × String × Nat)) : String :=
   let total := (counts.map (·.2.2)).sum
   let named := counts.map fun (kind, trigger, count) => s!"{kind.name} {trigger} {count}"
   s!"Places where a narrow form raised no obligation: {total}" ++
   (if counts.isEmpty then "." else s!" ({", ".intercalate named}).")
 
-/-- The number of the obligations of each kind, as a report has them. -/
+/-- The number of obligations of each kind, as report JSON. -/
 def kindCountsJson (obligations : List Obligation) : Json :=
   Json.mkObj <| Kind.all.map fun kind =>
     (kind.name, ((obligations.filter (·.kind == kind)).length : Json))
 
-/-- Some numbers by kind, as text: `REF 1, CONN 3`. A kind with the number 0 is not in the
-text. -/
+/-- Renders counts by kind as text, such as `REF 1, CONN 3`. Zero counts are left out. -/
 def byKind (numbers : List (Kind × Nat)) : String :=
   ", ".intercalate <| numbers.filterMap fun (kind, number) =>
     if number == 0 then none else some s!"{kind.name} {number}"
 
-/-- A number with its parts by kind, as text: `3 (REF 1, CONN 2)`, or `0`. -/
+/-- Renders a total with its breakdown by kind, such as `3 (REF 1, CONN 2)`, or `0`. -/
 def withKinds (numbers : List (Kind × Nat)) : String :=
   let total := (numbers.map (·.2)).sum
   if total == 0 then "0" else s!"{total} ({byKind numbers})"
 
-/-- The numbers of a reading for each kind of obligation, as a response has them. -/
+/-- A reading's tallies for each obligation kind, as response JSON. -/
 def tallyJson (numbers : List Tally) : Json :=
   Json.arr (numbers.map fun item => Json.mkObj
     [("kind", item.kind.name), ("total", item.total), ("na", item.na),
      ("open", item.unanswered)]).toArray
 
-/-- The kinds in the field `kinds` of a request, in the order of the kinds. A request with
-no field `kinds` names each kind. -/
+/-- The kinds named in the request field `kinds`, in the order of `Kind.all`. Without the
+field, every kind is selected. The list must name at least one kind and none twice. -/
 def Fields.kinds (fields : Fields) : Decoded (List Kind) :=
   match fields.optional "kinds" with
   | none => pure Kind.all

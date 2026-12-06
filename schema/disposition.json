@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:disposition",
   "title": "A decision about a finding",
-  "description": "One record of the findings log that says what the owner decided about a finding. A decision is a new record: no record of the log changes.",
+  "description": "A record in the findings log of what the owner decided about a finding. Every decision is appended as a new record; existing records never change.",
   "type": "object",
   "required": [
     "finding",
@@ -17,7 +17,7 @@
       "description": "The id of the finding."
     },
     "status": {
-      "description": "`fixed`: the text was corrected. `reading-error`: the reading was wrong, not the text. `waived`: the owner accepts the finding, with a reason. `open`: no decision.",
+      "description": "`fixed`: the text was corrected. `reading-error`: the reading was wrong, not the text. `waived`: the owner accepts the finding, with a reason. `open`: no decision, or an earlier decision withdrawn. `stale`: the finding no longer comes from the current layers; this is not a decision, and `finding_set` does not accept it.",
       "enum": [
         "open",
         "fixed",
@@ -27,7 +27,7 @@
       ]
     },
     "blame": {
-      "description": "What is at fault.",
+      "description": "What is at fault: the `text`, the `reading`, the `lexicon` or the `tool`; `open` if nothing is blamed yet.",
       "enum": [
         "open",
         "text",
@@ -37,7 +37,7 @@
       ]
     },
     "reason": {
-      "description": "The reason for the decision. A waiver has a reason.",
+      "description": "The reason for the decision. A waiver must have one.",
       "type": "string"
     }
   }

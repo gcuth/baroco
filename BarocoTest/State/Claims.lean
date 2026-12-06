@@ -14,7 +14,7 @@ open Baroco.Report
 open Baroco.State
 open BarocoTest.State.Step (unit reader step worked)
 
-/-- The document of the tests: the text of the worked example of the specification. -/
+/-- The document of the tests: the text of the worked example. -/
 def doc : Doc :=
   Doc.of (segment ("Every event has a cause. So there is something that caused every event. " ++
     "If something caused every event, it existed before anything else. Therefore something " ++
@@ -34,9 +34,8 @@ def shown (finding : Finding) : String × String × String × List (String × Da
 
 /-! ## A claim on the word of the author -/
 
--- The worked example of the specification, appendix C: the two premises rest on the word of
--- the author, and a profile that does not accept this has a warning at each of them. The two
--- conclusions have an argument.
+-- The worked example: the two premises rest on the word of the author, and a profile that
+-- does not accept this has a warning at each of them. The two conclusions have an argument.
 #guard (claimFindings (walk worked)).map shown =
   [("READ-CLAIM-BARE", "warn", "0-5", [("prop", .text "P1")]),
    ("READ-CLAIM-BARE", "warn", "15-26", [("prop", .text "P2")])]

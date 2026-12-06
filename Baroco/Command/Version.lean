@@ -6,15 +6,14 @@ import Baroco.Wire.Style
 import Baroco.Wire.Words
 
 /-!
-# A new version of a document
+# New document versions
 
-`doc_open` makes the first version of a document, and `doc_revise` makes each
-later version. The response of each has the handle of the version, its blocks
-of text with their numbers of words, its layer records for the workspace, and
-the findings of the style rules that need only these layers.
+`doc_open` creates the first version of a document, and `doc_revise` creates every later one.
+Both responses carry the version's handle, its text blocks with their word counts, its layer
+records for the workspace, and the findings of the style rules that need only these layers.
 
-The field `records` of a response holds the layer records. The name of a
-record is the name of its file without `.json`.
+The response's `records` field holds the layer records, each named after its file without the
+`.json` extension.
 -/
 
 namespace Baroco.Command
@@ -22,7 +21,8 @@ namespace Baroco.Command
 open Lean (Json)
 open Baroco.Source
 
-/-- The line of text about the blocks that hold no text for annotation, or no line. -/
+/-- The line that counts the blocks holding no text for annotation, or no line if there are
+none. -/
 private def otherLine (others : List Other) : List String :=
   let count (holds : OtherKind → Bool) : Nat := (others.filter fun block => holds block.kind).length
   let named : List String :=
@@ -31,44 +31,44 @@ private def otherLine (others : List Other) : List String :=
       fun (number, noun) => if number == 0 then none else some (counted number noun)
   if named.isEmpty then [] else [s!"Not read as text: {", ".intercalate named}."]
 
-/-- The numbers of the blocks that hold no text for annotation, by kind. -/
+/-- Counts of the blocks holding no text for annotation, by kind. -/
 private def otherCounts (others : List Other) : Json :=
   let count (name : String) : Nat := (others.filter (·.kind.name == name)).length
   Json.mkObj (["code", "comment", "unsupported"].map fun name => (name, (count name : Json)))
 
-/-- A version of a document that a subcommand makes. -/
+/-- A version of a document that a subcommand creates. -/
 structure NewVersion where
   /-- The handle of the version. -/
   handle : Wire.Handle
   /-- The characters of the source. -/
   source : List Char
-  /-- The blocks. Each block of text has its id. -/
+  /-- The blocks. Every text block carries its id. -/
   parts : List Part
-  /-- The highest paragraph id that the version, or a version before it, uses. -/
+  /-- The highest paragraph id used by this version or any earlier one. -/
   lastId : ParaId
-  /-- What each block of text is to the version before it. A first version has no entry. -/
+  /-- How each text block relates to the previous version. A first version has no entries. -/
   changes : List (ParaId × Change) := []
 
 namespace NewVersion
 
-/-- The blocks of text of the version, each with its number of words. -/
+/-- The version's text blocks, each with its word count. -/
 def counts (version : NewVersion) : List (Block × Nat) :=
   (textBlocks version.parts).map fun block => (block, wordCount block.words)
 
-/-- The number of words of the version. A punctuation mark is not a word here. -/
+/-- Number of words in the version, not counting punctuation marks. -/
 def words (version : NewVersion) : Nat := (version.counts.map (·.2)).sum
 
-/-- The number of blocks of text and the number of words, as a text. -/
+/-- Number of text blocks and number of words, as text. -/
 def size (version : NewVersion) : String :=
   s!"{counted version.counts.length "paragraph"}, {counted version.words "word"}"
 
-/-- What a block of text is to the version before it, if the version has one and the block
-is not unchanged. -/
+/-- How a text block relates to the previous version, if there is one and the block is not
+`unchanged`. -/
 private def changeOf (version : NewVersion) (id : ParaId) : Option Change :=
   (version.changes.lookup id).filter (· != .unchanged)
 
-/-- One line of text for each block of text: its id, its number of words and, in brackets,
-its kind if it is no paragraph and its change if it has one. -/
+/-- One line per text block: its id, its word count and, in brackets, its kind if it is not a
+paragraph and its change if it has one. -/
 def blockLines (version : NewVersion) : List String :=
   version.counts.map fun (block, count) =>
     let notes := (if block.kind == .para then [] else [block.kind.name]) ++
@@ -76,11 +76,12 @@ def blockLines (version : NewVersion) : List String :=
     let noted := if notes.isEmpty then "" else s!" ({", ".intercalate notes})"
     s!"{block.id}{noted}: {counted count "word"}"
 
-/-- The line of text about the blocks that hold no text for annotation, or no line. -/
+/-- The line that counts the blocks holding no text for annotation, or no line if there are
+none. -/
 def otherLines (version : NewVersion) : List String := otherLine (otherBlocks version.parts)
 
-/-- The fields of a response that describe the version. `text` holds the lines of the text
-for a reader. -/
+/-- Response fields that describe the version. `text` holds the lines of the response text,
+written for a reader. -/
 def fields (version : NewVersion) (text : List String) : List (String × Json) :=
   let records : List (String × Json) :=
     ("blocks", Wire.encodeBlocks version.source version.parts version.lastId) ::
@@ -97,7 +98,7 @@ def fields (version : NewVersion) (text : List String) : List (String × Json) :
 
 end NewVersion
 
-/-- The rejection for a text with no block of text. -/
+/-- Rejection for a text without any text block. -/
 def emptyDocument : Wire.Rejection :=
   ⟨"empty-document",
    "The text has no paragraph. Give the text of the draft in the field \"text\"."⟩

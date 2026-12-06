@@ -11,8 +11,7 @@ open Baroco.Source
 
 /-! ## The kinds of obligation -/
 
--- The kinds of this build, in the order of the specification, with their names in an id.
--- The kind `RANGE` is the last one: the specification does not have it.
+-- The kinds, in the order that `rank` follows, with their names as they appear in an id.
 #guard Kind.all.map (·.name) =
   ["UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT",
    "NEGC", "TERM", "DEF", "CMP", "EX", "QUOTE", "CITE", "RANGE"]

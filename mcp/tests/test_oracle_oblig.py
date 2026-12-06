@@ -13,7 +13,7 @@ WORKED = (
     "If something caused every event , it existed before anything else . "
     "Therefore something existed before anything else ."
 )
-"""The words of the worked example of the specification, appendix C."""
+"""The words of the worked example."""
 
 TRIGGERS: dict[str, list[oblig.Trigger]] = {
     "REF": [

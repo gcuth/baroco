@@ -31,7 +31,7 @@ open Baroco.Arg
 #guard Scheme.all.all fun scheme => !scheme.allowed.isEmpty
 -- Each slot is a slot of one scheme at least.
 #guard Slot.all.all fun slot => Scheme.all.any (·.allowed.contains slot)
--- The schemes of the specification, section 11.2, after Walton, Reed and Macagno.
+-- The slots of some schemes, after Walton, Reed and Macagno.
 #guard Scheme.expert.allowed = [.expert, .said, .access]
 #guard Scheme.expert.required = [.expert, .said]
 #guard Scheme.analogy.required = [.source, .target, .similarity]

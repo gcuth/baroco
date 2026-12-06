@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:guide.request",
   "title": "Request of guide",
-  "description": "With no topic, guide lists the topics and the sections of each topic. With a topic, guide gives the text of that topic, or the text of one of its sections.",
+  "description": "Without a topic, guide lists the topics and their sections. With a topic, it returns the text of that topic, or of one of its sections.",
   "type": "object",
   "required": [
     "schema"
@@ -20,7 +20,7 @@
       ]
     },
     "section": {
-      "description": "The name of a section of the topic: the text of a heading of the second level. `null` is the same as no section.",
+      "description": "The name of a section of the topic: the text of a second-level heading. `null` is the same as no section.",
       "type": [
         "string",
         "null"

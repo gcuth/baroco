@@ -2,10 +2,9 @@
 
 The set has short arguments with a known status. These tests make sure of the
 set (its size, its classes and its balance), of the script, and of the two
-conditions that the specification gives for the set: the checks of tier T4
-give no wrong verdict, and they give a verdict to 0.7 of the arguments or more
-(sections 17.2 and 17.3). The test of the conditions runs Lean on the proof
-files of the valid arguments.
+conditions for the set: the checks of tier T4 give no wrong verdict, and they
+give a verdict to 0.7 of the arguments or more. The test of the conditions
+runs Lean on the proof files of the valid arguments.
 """
 
 import json
@@ -40,7 +39,7 @@ def result(name: str, status: str, verdict: str, basis: str, kind: str = "monadi
 
 
 def test_the_set_has_sixty_arguments_or_more_and_one_half_of_them_are_valid() -> None:
-    """The set has no fault: its size, its balance and its classes are those of section 17.2."""
+    """The set has no fault: its size, its balance and its classes are those that it needs."""
     items = e2.load(e2.CORPUS)
     assert e2.faults(items) == []
     assert len(items) >= e2.SMALLEST
@@ -176,29 +175,29 @@ def test_the_measures_count_the_verdicts_and_the_proofs() -> None:
     }
     assert e2.render(results).splitlines() == [
         "E2: 6 arguments, 3 valid and 3 invalid.",
-        "With a verdict: 4 of 6 (0.67). The threshold of milestone M5 is 0.70: not met.",
+        "With a verdict: 4 of 6 (0.67). The threshold is 0.70: not met.",
         "By class: propositional 2 of 2 (1.00); monadic 2 of 3 (0.67); relational 0 of 1 (0.00).",
         "Wrong verdicts: 1 (m03).",
         (
             "Tactic set: a proof for 1 of 2 (0.50) of the valid arguments that the truth table "
-            "does not show. Under 0.70, the specification asks for a tableau prover."
+            "does not show. Under 0.70, the logic needs a tableau prover."
         ),
         "No verdict: m02 (budget), r01 (budget).",
     ]
     assert e2.render([]).splitlines()[1] == (
-        "With a verdict: 0 of 0. The threshold of milestone M5 is 0.70: not met."
+        "With a verdict: 0 of 0. The threshold is 0.70: not met."
     )
 
 
 async def test_the_checks_give_no_wrong_verdict_and_a_verdict_to_most_arguments(
     tmp_path: Path,
 ) -> None:
-    """On the set, tier T4 gives no wrong verdict, and it meets the threshold of M5.
+    """On the set, tier T4 gives no wrong verdict, and it meets the threshold.
 
     A valid argument has the truth table or a proof that Lean checked as its
     certificate, and an invalid argument has a countermodel. The tactic set
     has a proof for 0.7 or more of the valid arguments that need one: under
-    this share, the specification asks for a tableau prover.
+    this share, the logic needs a tableau prover.
     """
     results = await e2.measure(settings(BINARY, tmp_path), e2.CORPUS)
     found = e2.summary(results)
@@ -225,12 +224,12 @@ def test_the_command_measure_prints_the_measures(
     assert e2.main(["measure", str(tmp_path / "home"), "--corpus", str(corpus)]) == 0
     assert capsys.readouterr().out.splitlines() == [
         "E2: 2 arguments, 1 valid and 1 invalid.",
-        "With a verdict: 2 of 2 (1.00). The threshold of milestone M5 is 0.70: met.",
+        "With a verdict: 2 of 2 (1.00). The threshold is 0.70: met.",
         "By class: propositional 1 of 1 (1.00); monadic 1 of 1 (1.00); relational 0 of 0.",
         "Wrong verdicts: 0.",
         (
             "Tactic set: a proof for 0 of 0 of the valid arguments that the truth table does not "
-            "show. Under 0.70, the specification asks for a tableau prover."
+            "show. Under 0.70, the logic needs a tableau prover."
         ),
     ]
     # A text with one sentence less than the argument needs stops the measure.

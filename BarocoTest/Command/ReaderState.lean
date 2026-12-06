@@ -17,7 +17,7 @@ open Baroco
 open Baroco.Source
 open BarocoTest.State.Step (worked)
 
-/-- The text of the worked example of the specification, appendix C. -/
+/-- The text of the worked example. -/
 def text : String :=
   "Every event has a cause. So there is something that caused every event. If something " ++
   "caused every event, it existed before anything else. Therefore something existed before " ++

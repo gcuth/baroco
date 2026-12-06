@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:syntax_put.response",
   "title": "Response of syntax_put",
-  "description": "The result of the validation of a syntax annotation. An annotation with no error is accepted. An annotation with an error is rejected, and the workspace does not store it.",
+  "description": "The result of validating a syntax annotation. An annotation with no errors is accepted; one with an error is rejected, and the workspace does not store it.",
   "oneOf": [
     {
       "title": "accepted",
-      "description": "The annotation has no error. Its warnings and its notes are findings of the document: each has its id and its state from the findings log. The response has the obligations that the annotation adds to the paragraph.",
+      "description": "The annotation has no errors. Its warnings and notes are findings of the document, each with its id and state from the findings log. The response lists the obligations that the annotation adds to the paragraph.",
       "type": "object",
       "required": [
         "schema",
@@ -30,7 +30,7 @@
         },
         "para": {
           "$ref": "urn:baroco:schema:common#/$defs/paraId",
-          "description": "The paragraph of the annotation."
+          "description": "The annotated paragraph."
         },
         "reader": {
           "$ref": "urn:baroco:schema:common#/$defs/reader",
@@ -38,15 +38,15 @@
         },
         "sentences": {
           "$ref": "urn:baroco:schema:common#/$defs/count",
-          "description": "The number of sentences of the annotation."
+          "description": "The number of sentences in the annotation."
         },
         "rows": {
           "$ref": "urn:baroco:schema:common#/$defs/count",
-          "description": "The number of rows of the annotation."
+          "description": "The number of rows in the annotation."
         },
         "findings_total": {
           "$ref": "urn:baroco:schema:common#/$defs/count",
-          "description": "The number of all findings."
+          "description": "The total number of findings."
         },
         "text": {
           "description": "The same data as text for a reader.",
@@ -66,12 +66,12 @@
         },
         "in_force": {
           "$ref": "urn:baroco:schema:common#/$defs/inForce",
-          "description": "The annotation in force for the paragraph after the call: the annotation of the first reader, in the order of the names, who has a correct annotation of its words.",
+          "description": "The annotation in force for the paragraph after the call: that of the reader whose name sorts first among those with a correct annotation of its words.",
           "minItems": 1,
           "maxItems": 1
         },
         "obligations": {
-          "description": "The obligations that the annotation adds: those that the paragraph has with this annotation and does not have, by id, with no annotation. They are the units of the clauses and the obligations of the narrow triggers. The list is empty if the annotation of another reader is in force for the paragraph.",
+          "description": "The obligations that the annotation adds: those whose ids the paragraph has with this annotation but not without any annotation. They are the units of clauses and the obligations of narrow triggers. The list is empty if another reader's annotation is in force for the paragraph.",
           "type": "array",
           "items": {
             "$ref": "urn:baroco:schema:obligation"
@@ -81,7 +81,7 @@
     },
     {
       "title": "rejected",
-      "description": "The annotation has an error of a check. The findings say which rows to correct. They have no id, and the findings log gets no record.",
+      "description": "The annotation fails a check. The findings say which rows to correct. They have no id, and nothing is added to the findings log.",
       "type": "object",
       "required": [
         "schema",
@@ -102,7 +102,7 @@
         },
         "para": {
           "$ref": "urn:baroco:schema:common#/$defs/paraId",
-          "description": "The paragraph of the annotation."
+          "description": "The annotated paragraph."
         },
         "reader": {
           "$ref": "urn:baroco:schema:common#/$defs/reader",
@@ -110,15 +110,15 @@
         },
         "sentences": {
           "$ref": "urn:baroco:schema:common#/$defs/count",
-          "description": "The number of sentences of the annotation."
+          "description": "The number of sentences in the annotation."
         },
         "rows": {
           "$ref": "urn:baroco:schema:common#/$defs/count",
-          "description": "The number of rows of the annotation."
+          "description": "The number of rows in the annotation."
         },
         "findings_total": {
           "$ref": "urn:baroco:schema:common#/$defs/count",
-          "description": "The number of all findings."
+          "description": "The total number of findings."
         },
         "text": {
           "description": "The same data as text for a reader.",
@@ -128,7 +128,7 @@
           "const": false
         },
         "findings": {
-          "description": "The first 30 errors, in the order of the checks. The field `findings_total` counts all errors.",
+          "description": "The first 30 errors, in check order. `findings_total` counts all of them.",
           "type": "array",
           "minItems": 1,
           "maxItems": 30,
@@ -151,7 +151,7 @@
           }
         },
         "append": {
-          "description": "No record: the findings log does not change.",
+          "description": "Always empty: the findings log does not change.",
           "type": "array",
           "maxItems": 0
         }

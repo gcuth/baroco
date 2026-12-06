@@ -14,7 +14,7 @@ open Lean (Json)
 open Baroco
 open Baroco.Source
 
-/-- The paragraph of the worked example of the specification, appendix C. -/
+/-- The paragraph of the worked example. -/
 def worked : String :=
   "Every event has a cause. So there is something that caused every event. " ++
   "If something caused every event, it existed before anything else. " ++

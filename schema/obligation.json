@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:obligation",
   "title": "An obligation",
-  "description": "A question that the server puts to the reader of a text, at some words of a paragraph (the specification, section 8.1). The server computes the obligations from the words, the triggers of the lexicon and the syntax annotation in force. A reading answers each one.",
+  "description": "A question that the server puts to a reader at particular words of a paragraph. The server computes the obligations from the words, the lexicon's triggers and the syntax annotation in force. A reading answers every one.",
   "type": "object",
   "required": [
     "id",
@@ -16,7 +16,7 @@
   "additionalProperties": false,
   "properties": {
     "id": {
-      "description": "The id: `O:<paragraph>:<KIND>:<first word>`. The id does not change when other paragraphs change.",
+      "description": "The id: `O:<paragraph>:<KIND>:<first word>`. It does not change when other paragraphs change.",
       "type": "string"
     },
     "kind": {
@@ -27,15 +27,15 @@
     },
     "span": {
       "$ref": "urn:baroco:schema:common#/$defs/span",
-      "description": "The words that raise the question: the words of a sentence, the head of a clause, the words that a trigger matches, the words from a negation to its correction form, the words from the start form of a range to its end form, or the word that is the first use of a technical term. The specification names this field `at`."
+      "description": "The words that raise the question: a sentence, the head of a clause, a bare plural subject, a noun phrase, a comparative, a quotation, the words a trigger matches, the words from a negation to its correction form, the words from the start form of a range to its end form, or the word that uses a technical term."
     },
     "question": {
-      "description": "The question, as text for a reader. The question of a trigger and of a clause quotes the words of the text, and the question of the kind `SCOPE` names each item of the sentence with the number of its first word.",
+      "description": "The question, as text for a reader. A question raised by a trigger or a clause quotes the words of the text; a `SCOPE` question numbers every item of the sentence by its first word.",
       "type": "string",
       "minLength": 1
     },
     "answer_type": {
-      "description": "The form of the answer that discharges the obligation. Each kind has one form.",
+      "description": "The type of answer that discharges the obligation. Every kind has exactly one answer type.",
       "enum": [
         "units",
         "reference",
@@ -59,7 +59,7 @@
       ]
     },
     "source": {
-      "description": "What raised the obligation: a sentence, the head of a clause of the syntax annotation in force, a bare plural subject of a clause of this annotation, a word with the comparative degree in this annotation, a noun phrase of this annotation, a quotation, the citations of a sentence, a trigger of the lexicon, or a word with the register `technical` in the lexicon.",
+      "description": "What raised the obligation. `sentence`: a sentence. `clause`: the head of a clause in the syntax annotation in force. `subject`: a bare plural subject of a clause in that annotation. `comparative`: a word with comparative degree in that annotation. `phrase`: a noun phrase in that annotation. `quotation`: a quotation. `citation`: the citations of a sentence. `trigger`: a lexicon trigger. `term`: a word with the register `technical` in the lexicon.",
       "enum": [
         "sentence",
         "clause",
@@ -73,12 +73,12 @@
       ]
     },
     "trigger": {
-      "description": "The text of the trigger of the lexicon that raised the obligation. For the kind `NEGC`, it is the text of the negation. For the kind `RANGE`, it is the text of the start form. For the kind `CMP`, it is the text of the comparative.",
+      "description": "The text of the lexicon trigger that raised the obligation: for `NEGC` the negation, for `RANGE` the start form, and for `CMP` the comparative.",
       "type": "string",
       "minLength": 1
     },
     "items": {
-      "description": "For the kind `SCOPE`: the words of each scope-bearing item of the sentence, in the order of the text. An answer names an item by the number of its first word.",
+      "description": "For `SCOPE` only: the words of every scope-bearing item in the sentence, in text order. An answer names an item by the number of its first word.",
       "type": "array",
       "minItems": 2,
       "items": {
@@ -86,12 +86,12 @@
       }
     },
     "term": {
-      "description": "For the kind `TERM`: the key of the technical term, which is the word of the lexicon that has the register. It is the lemma of the word, if the syntax annotation in force gives the word a lemma with the register.",
+      "description": "For `TERM` only: the key of the technical term, which is the lexicon word that has the register. If the syntax annotation in force gives the word a lemma that has the register, the key is that lemma.",
       "type": "string",
       "minLength": 1
     },
     "senses": {
-      "description": "For the kind `TERM`: the ids of the senses that the lexicon gives to the term, if the text uses the term in more than one sense. An answer can name one of them.",
+      "description": "For `TERM` only: the ids of the senses the lexicon gives the term, present if the text uses the term in more than one sense. An answer can name one of them.",
       "type": "array",
       "minItems": 2,
       "uniqueItems": true,

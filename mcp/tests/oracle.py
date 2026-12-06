@@ -122,8 +122,8 @@ JOINER = r"(?:['\u2019\u2010\u2011-]|(?<=[0-9])[.,](?=[0-9]))"
 """A character that joins two runs of word characters into one token: an apostrophe or a
 hyphen, and a full stop or a comma between two digits."""
 TOKEN = re.compile(rf"{WORD_CHAR}+(?:{JOINER}{WORD_CHAR}+)*|-+|\.+|[^\w\s]|_")
-"""A token (the specification, section 7.2): a run of letters and digits with its joiners, a
-run of `-`, a run of `.`, or one other character that is no whitespace."""
+"""A token: a run of letters and digits with its joiners, a run of `-`, a run of `.`, or one
+other character that is no whitespace."""
 LEXICAL = re.compile(r"[^\W_]")
 """A letter or a digit. A word with none is a punctuation mark."""
 LOWER = str.maketrans({chr(code): chr(code + 32) for code in range(ord("A"), ord("Z") + 1)})
@@ -161,11 +161,11 @@ PACKET_WORDS = 500
 PACKET_SHOWS = {"words": ("text", "words"), "syntax": ("text", "words", "syntax")}
 """What a blind packet of each level shows to its reader."""
 SEEN = ("text", "words", "syntax", "intent", "readings", "findings", "versions", "files")
-"""Each thing that a reader can have seen, in the order of the specification."""
+"""Each thing that a reader can have seen, in its fixed order."""
 READ_BLIND = (GOLDEN.parents[1] / "kit" / "protocols" / "read-blind.md").read_text(encoding="utf-8")
 """The protocol text of a blind reader."""
 PACKS = ("tropes", "clarity", "format", "estimative", "scholarly")
-"""The packs, in the order of the specification."""
+"""The packs, in their fixed order."""
 PACK_OF = {"W": "tropes", "S": "tropes", "P": "tropes", "T": "tropes", "C": "tropes"} | {
     "F": "format",
     "E": "estimative",
@@ -689,7 +689,7 @@ def triggers_of(lexicon: Json) -> Json:
     """Return the triggers of a lexicon: for each kind, for each trigger, its properties.
 
     A later document replaces a trigger of the same kind with the same forms.
-    The kinds are in the order of the specification.
+    The kinds are in the order of `oblig.LEXICON_KINDS`.
     """
     merged: dict[str, Json] = {}
     for document in documents_of(lexicon):
@@ -804,13 +804,14 @@ def rules_of(
     """Return the rules of some packs as a response lists them, with the settings applied.
 
     A rule that ran names, in the field `without`, each layer that refines it
-    and that it ran without. A rule ran without the syntax layer if this build
-    does not read the layer for the rule, or if a paragraph of `records` with
-    a word has no annotation in force. `sources` are the well-formed readings
-    of the version. A rule ran without the layer of the readings if this build
-    reads no reading for the rule, if the version has no well-formed reading,
-    or if no such reading reads a paragraph with a word. A rule names the
-    blocks for which the source waives it in the field `waived`.
+    and that it ran without. A rule ran without the syntax layer if the
+    executable does not read the layer for the rule, or if a paragraph of
+    `records` with a word has no annotation in force. `sources` are the
+    well-formed readings of the version. A rule ran without the layer of the
+    readings if the executable reads no reading for the rule, if the version
+    has no well-formed reading, or if no such reading reads a paragraph with a
+    word. A rule names the blocks for which the source waives it in the field
+    `waived`.
     """
     has_layer = {
         "syntax": is_covered(records),
@@ -3043,14 +3044,14 @@ SENTENCE_RULES = (
     "STY-E03",
     "STY-Q03",
 )
-"""The rules that read the sentences. For them, this build reads the syntax layer: with a
+"""The rules that read the sentences. For them, the executable reads the syntax layer: with a
 syntax annotation in force, the sentences are those of the annotation."""
 
 
 def catalogue() -> list[Json]:
     """Return the style rules of the executable, each with its pack, in the order of the packs.
 
-    The field `built` of a rule holds the refining layers that this build reads for it.
+    The field `built` of a rule holds the refining layers that the executable reads for it.
     """
     return [
         {"pack": pack_of(rule["id"])}
@@ -3061,7 +3062,7 @@ def catalogue() -> list[Json]:
 
 
 def pack_of(rule: str) -> str:
-    """Return the pack of a rule, by its id (the specification, appendix A).
+    """Return the pack of a rule, by its id.
 
     The pack `clarity` holds the rules `STY-S10` and later, and `STY-P04` and
     later. Each other rule is in the pack of its letter.
@@ -3071,20 +3072,20 @@ def pack_of(rule: str) -> str:
 
 
 def reads(rule: Json, layer: str) -> bool:
-    """Say whether this build reads a layer for a rule.
+    """Say whether the executable reads a layer for a rule.
 
-    The rule needs the layer, or the layer refines it and this build reads it.
+    The rule needs the layer, or the layer refines it and the executable reads it.
     """
     return layer in rule.get("built", []) or layer in needed_by(rule)
 
 
 def reads_syntax(rule: Json) -> bool:
-    """Say whether this build reads the syntax layer for a rule."""
+    """Say whether the executable reads the syntax layer for a rule."""
     return reads(rule, "syntax")
 
 
 def reads_reading(rule: Json) -> bool:
-    """Say whether this build reads a reading for a rule."""
+    """Say whether the executable reads a reading for a rule."""
     return reads(rule, "reading")
 
 
@@ -3947,8 +3948,8 @@ def state_lines(
 
     One line names the rules of each state. A layer that the version has for
     some paragraphs of `records` and not for others has two lines: one for
-    the rules that do not read the layer in this build, and one, with the
-    paragraphs that do not have the layer, for the rules that read it. A
+    the rules for which the executable does not read the layer, and one, with
+    the paragraphs that do not have the layer, for the rules that read it. A
     paragraph has the syntax layer if it has an annotation in force. It has
     the layer of the readings if one of the well-formed readings `sources`
     reads it.
@@ -10110,7 +10111,7 @@ SPACED = "\n".join(["1 It it PRON _ _ 0 root _ _"] * 12)
 
 
 # The lexicon of the cases of `obligations`: no class, and the triggers document of the
-# repository, which has the starting triggers of the specification, appendix B.
+# repository, which has the starting triggers.
 STARTING: Json = lexicon_of() | {
     "triggers": json.loads(
         (GOLDEN.parents[1] / "lexicon" / "triggers.json").read_text(encoding="utf-8")
@@ -10343,7 +10344,7 @@ PLURALS_ROWS = conllu(
 )
 
 
-# The reading of the worked example by the reader `b1`: the layers L3 and L4 of appendix C.
+# The reading of the worked example by the reader `b1`: the layers L3 and L4.
 WORKED_UNITS = [
     unit_at("u1", 0, 5),
     unit_at("u2", 7, 14),
@@ -10358,8 +10359,8 @@ WORKED_CHAINS: list[Json] = [
         "mentions": [place_at(16, 17), place_at(21, 22)],
     }
 ]
-# The orders of scope are those of the specification, appendix C: in the first sentence the
-# reader gives the order of the words, and the other order as a live alternative.
+# The orders of scope: in the first sentence the reader gives the order of the words, and the
+# other order as a live alternative.
 WORKED_ANSWERS: Json = {
     "O:p01:SCOPE:0": {
         "order": [0, 3],
@@ -10388,9 +10389,8 @@ WORKED_ANSWERS: Json = {
     "O:p01:SCOPE:27": {"order": [28, 31]},
 }
 WORKED_GIST: Json = {"thesis": "u4", "supports": ["u1", "u3"], "unargued": ["u1", "u3"]}
-# The argument map of the worked example (the specification, appendix C): the connective `So`
-# signals the first step, and the connective `Therefore` signals the second one. The first
-# proposition has no kind in the call.
+# The argument map of the worked example: the connective `So` signals the first step, and the
+# connective `Therefore` signals the second one. The first proposition has no kind in the call.
 WORKED_MAP: Json = {
     "props": {
         "P1": {"gloss": "Each event has some cause."},
@@ -10443,9 +10443,8 @@ WORKED_MAP_MORE: Json = {
     ],
     "attacks": [{"id": "a1", "src": "s3", "tgt": "s2", "how": "undermine", "on": "P2"}],
 }
-# The forms of the worked example (the specification, appendix C). The first proposition has
-# a second form that is live. The lexical map of each form has its words in the unit that
-# expresses the proposition.
+# The forms of the worked example. The first proposition has a second form that is live. The
+# lexical map of each form has its words in the unit that expresses the proposition.
 WORKED_SIGNATURE: Json = {
     "preds": {
         "Event": {"arity": 1, "say": "{0} is an event"},
@@ -11802,9 +11801,9 @@ def unmarked_step(name: str, prems: Sequence[str], concl: str) -> Json:
 def validity_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return the cases of tier T4 in `check`: the verdicts of the steps of a reading.
 
-    The reading is that of the worked example of the specification, appendix
-    C, with its map and its forms. Its first step is not valid, and its second
-    step needs a proof that Lean checks.
+    The reading is that of the worked example, with its map and its forms. Its
+    first step is not valid, and its second step needs a proof that Lean
+    checks.
     """
     mapped: Json = WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
     with_map: Json = reading_put(WORKED_DRAFT, STARTING, mapped)["reading"]
@@ -12397,8 +12396,7 @@ def modal_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return the cases of the modal steps: modalities in a signature, and their verdicts.
 
     A modal step goes to the verdict procedure as a first-order step, with the
-    frame condition of each of its modalities as a premise (the specification,
-    section 11.9).
+    frame condition of each of its modalities as a premise.
     """
     stored = worked_stored()
     # What the author knows is so: valid for the frame condition S5, by a proof.
@@ -12412,7 +12410,7 @@ def modal_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     # A thing that the author knows, and that is not so: no Kripke model for S5.
     clash: Json = {"b1": modal_reading("box Rain & ~Rain", "Wet")}
     # A modal operator around a quantifier, and a modal premise with a conclusion that has a
-    # quantifier: this build has no check.
+    # quantifier: these steps have no check.
     quantified: Json = {"b1": modal_reading("box (all e. Event(e))", "Rain")}
     mixed: Json = {"b1": modal_reading("box Rain", "ex e. Event(e)")}
     # Bridge premises of a modal step: the step itself, a premise that needs a proof, and a
@@ -13190,8 +13188,8 @@ def pointer_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
 
 def claim_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return the cases of the checks of the claims."""
-    # The reading of the worked example with its map (the specification, appendix C). A second
-    # reading has a claim with no role in the map, and a third one names no thesis.
+    # The reading of the worked example with its map. A second reading has a claim with no role
+    # in the map, and a third one names no thesis.
     worked: Json = {
         "b1": reading_put(
             WORKED_DRAFT, STARTING, WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
@@ -15304,7 +15302,7 @@ LIBERTIES = (
     "or-as-exclusive",
     "modal-dropped",
 )
-"""The liberties with no note, in the order of the specification."""
+"""The liberties with no note, in the order of the reading schema."""
 
 
 def denial_cases() -> dict[tuple[str, str], tuple[Json, Json]]:

@@ -4,55 +4,54 @@ import Baroco.Read.Place
 import Baroco.Read.Reading
 
 /-!
-# The form of a reading: the checks `READ-WF-*`
+# Reading well-formedness (`READ-WF-*`)
 
-A reading names things by id, and it names words by place. These checks make
-sure that each name names something (the specification, section 7.4):
+A reading names things by id and words by place. These checks make sure that
+every name refers to something:
 
-* `READ-WF-ID`: each id names one chain, one unit or one item of the map;
-* `READ-WF-RESOLVE`: a context, an answer and the gist name units and
-  chains that the reading has. A unit, a step, an attack and the thesis name
-  propositions and steps that the map has. The marker of a step names an
-  obligation that the reading answers with an inference: this is one
-  direction of the two-way grounding of the specification, section 8.3. A
-  slot of a step is the slot of one of its premises, and a critical question
-  that a step raises is a question of its scheme;
-* `READ-WF-SPAN`: the words of a chain, of a unit and of an answer are words
-  of a paragraph of the document;
-* `READ-WF-CTX`: the context of a unit is the root, or a supposition that
-  starts before the unit, so the contexts are a tree. The context of a step
-  is the root or a supposition;
-* `READ-WF-ATTACK`: an attack has the form of its way, after ASPIC+. An
-  attack that undermines names the premise that it denies: a premise of its
-  target that no step argues for. No other attack names a premise;
-* `READ-WF-READER`: a reader with the independence `fresh` saw only what a
-  blind packet holds;
-* `READ-WF-SIG`: a symbol of the signature of the forms is a predicate or a
-  constant, and not the two. The template of a predicate has a place for
-  each argument of the predicate, and no other place;
-* `READ-WF-FORM`: the text of a form is a form of the language for the
-  signature of the reading: it parses, each of its names is a variable of a
-  quantifier around it or a constant, and each predicate has its number of
-  arguments. So the form is closed;
-* `READ-WF-LEX`: each symbol of a form has an entry in the lexical map of
-  its proposition. The words of an entry are in a unit that expresses the
-  proposition, or the entry is implicit.
+* `READ-WF-ID`: each id names exactly one chain, unit or map item.
+* `READ-WF-RESOLVE`: contexts, answers and the gist name units and chains
+  that the reading has. Units, steps, attacks and the thesis name
+  propositions and steps that the map has. A step's marker names an
+  obligation that the reading answers with an inference; `READ-INFER-NOSTEP`
+  checks the converse. A step's slots belong to its premises, and every
+  critical question a step raises belongs to its scheme. A review concerns
+  another reader's form.
+* `READ-WF-SPAN`: the words of every chain, unit and answer lie in a
+  paragraph of the document.
+* `READ-WF-CTX`: a unit's context is the root or a supposition that starts
+  before the unit, so the contexts form a tree. A step's context is the root
+  or a supposition.
+* `READ-WF-ATTACK`: an attack has the shape its way requires, following
+  ASPIC+. An undermining attack names the premise it denies, which must be a
+  premise of its target that no step argues for. No other attack names a
+  premise.
+* `READ-WF-READER`: a `fresh` reader saw only what a blind packet holds.
+* `READ-WF-SIG`: each symbol of the signature is a predicate or a constant,
+  not both. A predicate's template has a place for each argument and no
+  other place; a modality's templates have the place `{0}` and no other.
+* `READ-WF-FORM`: the text of a form is a formula of the language for the
+  reading's signature: it parses, every name in it is either a variable bound
+  by an enclosing quantifier or a constant, and every predicate has the right
+  number of arguments. The form is therefore closed.
+* `READ-WF-LEX`: every symbol of a form has an entry in its proposition's
+  lexical map. An entry's words lie in a unit that expresses the
+  proposition, unless the entry is implicit.
 
-The checks of the names and of the spans read the forms too: a form is the
-form of a proposition of the map, an entry of a lexical map names a symbol of
-the signature, and its words are words of the document. The bridge premises
-of a step are those of a step of the map, and each of them is a form of the
-language.
+The name and span checks cover the forms too: each form belongs to a
+proposition of the map, each lexical-map entry names a symbol of the
+signature, and its words lie in the document. Bridge premises belong to a
+step of the map, and each one is a formula of the language.
 
-Each finding is an error and names the reader. A reading with no finding is
-well-formed: only such a reading takes part in the other checks, in a
-comparison and in the view of a document for a style rule. The checks
-do not read the obligations of the document. An answer to an obligation that
-the document does not have is a matter of the discharge of the obligations.
+Every finding is an error and names the reader. A reading with no finding is
+well-formed, and only well-formed readings take part in the other checks, in
+comparisons, and in the document view that a style rule sees. These checks
+do not look at the document's obligations: an answer to an obligation the
+document lacks is a matter for discharge.
 
-A finding points at words where the fault has words: at a unit, or at the
-first word of the obligation of an answer. A fault of a span has no words, so
-its finding has no place.
+A finding points at words when the fault has words: a unit, the first word of
+an answer's obligation, or the first word of a step's marker. A span fault has
+no valid words, so its finding has no place.
 -/
 
 namespace Baroco.Read
@@ -61,19 +60,19 @@ open Baroco.Source
 open Baroco.Report
 open Baroco.Oblig
 
-/-- A finding of a check of the form of a reading. -/
+/-- A finding of one of the form checks of a reading. -/
 private def fault (reading : Reading) (check : String) (place : Option Place) (message : String)
     (evidence : List (String × Datum)) (repair : String) : Finding :=
   { check, severity := .error, place, message, evidence, repairs := [repair]
     readers := [reading.reader.id] }
 
-/-- The first word of the obligation of a key, as a place. -/
+/-- The first word of the obligation with this key, as a place. -/
 private def wordOf (key : Key) : Place := ⟨key.para, ⟨key.word, key.word + 1⟩⟩
 
 /-! ## Ids -/
 
-/-- The findings of `READ-WF-ID`: an id that names more than one chain, unit or item of the
-map. The finding points at the first unit with the id. -/
+/-- Reports `READ-WF-ID` for every id shared by more than one chain, unit or map item. The
+finding points at the first unit with that id. -/
 private def idFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
   let ids := reading.ids
   (ids.filter fun id => ids.count id > 1).eraseDups.map fun id =>
@@ -86,13 +85,13 @@ private def idFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List
 
 /-! ## Names that name nothing -/
 
-/-- The repair for the name of a unit that the reading does not have. -/
+/-- Repair for a name of a unit that the reading lacks. -/
 private def unitRepair : String := "Give the unit in the field units, or correct the id."
 
-/-- The repair for the name of a chain that the reading does not have. -/
+/-- Repair for a name of a chain that the reading lacks. -/
 private def chainRepair : String := "Give the chain in the field chains, or correct the id."
 
-/-- The repair for the name of a proposition that the map does not have. -/
+/-- Repair for a name of a proposition that the map lacks. -/
 private def propRepair : String :=
   "Give the proposition in the field map.props, or correct the id."
 
@@ -100,10 +99,10 @@ private def propRepair : String :=
 private def stepPlace (sizes : List (ParaId × Nat)) (step : Arg.Step) : Option Place :=
   step.marker.bind fun key => shownPlace sizes (wordOf key)
 
-/-- The findings of `READ-WF-RESOLVE` for the map: a unit, a step, an attack or the thesis
-that names a proposition or a step that the map does not have; a step whose context is no
-unit of the reading; a step whose marker is no obligation that the reading answers with an
-inference; and a step that gives a slot to a proposition that is no premise of it. -/
+/-- Reports `READ-WF-RESOLVE` for the map: a unit, step, attack or thesis that names a
+proposition or step the map lacks; a step whose context is not a unit of the reading; a step
+whose marker is not an obligation that the reading answers with an inference; and a step
+that gives a slot to a proposition that is not one of its premises. -/
 private def mapFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
   let map := reading.map
   let hasProp (id : String) : Bool := map.props.any (·.id == id)
@@ -161,9 +160,8 @@ private def mapFindings (sizes : List (ParaId × Nat)) (reading : Reading) : Lis
       [("thesis", .text id)] propRepair
   ofUnits ++ ofSteps ++ ofAttacks ++ ofThesis
 
-/-- The findings of `READ-WF-RESOLVE` for the critical questions that the steps raise: a
-step with a question and with no scheme, and a number that is no number of a question of the
-scheme. -/
+/-- Reports `READ-WF-RESOLVE` for the critical questions that steps raise: a step that raises
+a question but has no scheme, and a question number that its scheme does not have. -/
 private def questionFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
   reading.map.steps.flatMap fun step =>
     let place := stepPlace sizes step
@@ -185,11 +183,11 @@ private def questionFindings (sizes : List (ParaId × Nat)) (reading : Reading) 
           [("step", .text step.id), ("question", .count number)]
           "Give the number of a critical question of the scheme of the step."
 
-/-- The findings of `READ-WF-ATTACK`: an attack that undermines and names no premise, or a
-premise that its target does not have, or a premise that a step argues for; and an attack
-that names a premise and does not undermine. An attack on a premise with an argument is an
-attack on the step of the argument. A target or a premise that the map does not have is a
-finding of `READ-WF-RESOLVE`, and no finding of this check. -/
+/-- Reports `READ-WF-ATTACK` for an undermining attack that names no premise, a premise its
+target lacks, or a premise that some step argues for; and for a non-undermining attack that
+names a premise. An attack on a premise that has an argument is an attack on the step of that
+argument. A target or premise that the map lacks is reported by `READ-WF-RESOLVE`, not by
+this check. -/
 private def attackFindings (reading : Reading) : List Finding :=
   let map := reading.map
   map.attacks.flatMap fun attack =>
@@ -232,8 +230,8 @@ private def attackFindings (reading : Reading) : List Finding :=
               (s!"Give the attack the target {arguer.id}, with the way {Arg.How.rebut.name} " ++
                "and with no field on.")
 
-/-- The findings of `READ-WF-RESOLVE`: a context, an answer or the gist that names a unit or
-a chain that the reading does not have, and the names of the map that name nothing. -/
+/-- Reports `READ-WF-RESOLVE` for a context, answer or gist that names a unit or chain the
+reading lacks, together with the map's names that refer to nothing. -/
 private def resolveFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
   let hasUnit (id : String) : Bool := reading.units.any (·.id == id)
   let hasChain (id : String) : Bool := reading.chains.any (·.id == id)
@@ -268,16 +266,16 @@ private def resolveFindings (sizes : List (ParaId × Nat)) (reading : Reading) :
 
 /-! ## Spans -/
 
-/-- The finding of `READ-WF-SPAN` for a place of the thing `subject`, if the place is no place
-of the document. `named` is the evidence that names the thing. -/
+/-- Reports `READ-WF-SPAN` if the place of `subject` lies outside the document. `named` is the
+evidence that identifies the subject. -/
 private def spanFinding (sizes : List (ParaId × Nat)) (reading : Reading) (subject : String)
     (named : String × Datum) (place : Place) : Option Finding :=
   (placeProblem sizes place).map fun text =>
     fault reading "READ-WF-SPAN" none s!"{subject} has {text}" (named :: placeEvidence place)
       placeRepair
 
-/-- The findings of `READ-WF-SPAN`: the words of a chain, of a unit or of an answer that are
-no words of a paragraph of the document. -/
+/-- Reports `READ-WF-SPAN` for a chain, unit or answer whose words do not lie in a paragraph
+of the document. -/
 private def spanFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
   (reading.chains.flatMap fun chain => chain.mentions.eraseDups.filterMap
     (spanFinding sizes reading s!"The chain \"{chain.id}\"" ("chain", .text chain.id))) ++
@@ -290,9 +288,9 @@ private def spanFindings (sizes : List (ParaId × Nat)) (reading : Reading) : Li
 
 /-! ## Contexts -/
 
-/-- The findings of `READ-WF-CTX`: a unit whose context is a unit that is no supposition, or
-a supposition that does not start before the unit. A supposition opens a context for the
-units after it, so the contexts are a tree. The context of a step is a supposition too. -/
+/-- Reports `READ-WF-CTX` for a unit whose context is a unit that is not a supposition, or a
+supposition that does not start before it. A supposition opens a context for the units after
+it, so the contexts form a tree. A step's context must also be a supposition. -/
 private def ctxFindings (blocks : List Block) (sizes : List (ParaId × Nat)) (reading : Reading) :
     List Finding :=
   let order := blocks.map (·.id)
@@ -325,10 +323,10 @@ private def ctxFindings (blocks : List Block) (sizes : List (ParaId × Nat)) (re
           fault reading "READ-WF-CTX" (shownPlace sizes unit.place) (start ++ text)
             [("unit", .text unit.id), ("ctx", .text id)] repair
 
-/-! ## The record of the reader -/
+/-! ## The reader's record -/
 
-/-- The finding of `READ-WF-READER`: a record with the independence `fresh` that names
-something that a blind packet does not hold. -/
+/-- Reports `READ-WF-READER` for a `fresh` record that lists something a blind packet does
+not hold. -/
 private def readerFindings (reading : Reading) : List Finding :=
   let reader := reading.reader
   if reader.keepsFresh then []
@@ -342,8 +340,8 @@ private def readerFindings (reading : Reading) : List Finding :=
       [("saw", .texts seen)]
       "Give the independence shared, or correct the field saw."]
 
-/-- The findings of `READ-WF-RESOLVE` for the reviews: a review of a form of the reader of
-the reading. A review is the answer of a reader who did not write the form. -/
+/-- Reports `READ-WF-RESOLVE` for every review in which the reader reviews their own form: a
+review answers a form that another reader wrote. -/
 private def reviewFindings (reading : Reading) : List Finding :=
   (reading.reviews.filter (·.reader == reading.reader.id)).map fun review =>
     fault reading "READ-WF-RESOLVE" none
@@ -355,10 +353,10 @@ private def reviewFindings (reading : Reading) : List Finding :=
 
 /-! ## Forms -/
 
-/-- The findings of `READ-WF-SIG`: a symbol that the signature has as a predicate and as a
-constant, a template of a predicate that does not have a place for each argument of the
-predicate, or that has another place, and a template of a modality that does not have the
-place `{0}` for the thing that is necessary or possible, or that has another place. -/
+/-- Reports `READ-WF-SIG` for a symbol declared both as a predicate and as a constant; a
+predicate template that lacks a place for some argument or has an extra place; and a
+modality template that lacks the place `{0}` for what is necessary or possible, or has
+another place. -/
 private def signatureFindings (reading : Reading) : List Finding :=
   let sig := reading.forms.sig
   ((sig.preds.filter fun pred => sig.consts.any (·.name == pred.name)).map fun pred =>
@@ -392,15 +390,15 @@ private def signatureFindings (reading : Reading) : List Finding :=
           [("modality", .text modality.name), ("field", .text field)]
           "Correct the template."
 
-/-- Are the words of a place in a unit of the reading that expresses a proposition? -/
+/-- Whether a place lies inside a unit of the reading that expresses the proposition. -/
 private def isExpressedAt (reading : Reading) (prop : String) (place : Place) : Bool :=
   reading.units.any fun unit =>
     unit.props.contains prop && unit.place.para == place.para &&
       unit.place.span.start ≤ place.span.start && place.span.stop ≤ unit.place.span.stop
 
-/-- The findings of `READ-WF-FORM` for the forms of a proposition: a text that is no form of
-the language for the signature of the reading. `parsed` has each text of the forms with its
-form or its fault: the form of the proposition, and then its alternatives. -/
+/-- Reports `READ-WF-FORM` for each form text of a proposition that does not parse against
+the reading's signature. `parsed` pairs each text with its parsed form or its fault: the
+proposition's own form first, then its alternatives. -/
 private def textFindings (reading : Reading) (place : Option Place) (form : PropForm)
     (parsed : List (String × Except Logic.Fault Logic.Form)) : List Finding :=
   parsed.zipIdx.filterMap fun ((text, result), index) =>
@@ -417,12 +415,11 @@ private def textFindings (reading : Reading) (place : Option Place) (form : Prop
          (if index == 0 then [] else [("alt", .count index)]))
         "Correct the text of the form, or the signature."
 
-/-- The findings of the lexical map of the forms of a proposition, whose forms have the
-symbols `symbols`. `READ-WF-RESOLVE`: an entry with a symbol that the signature does not
-have. `READ-WF-SPAN`: words that are no words of the document. `READ-WF-LEX`: a symbol of a
-form with no entry, and an entry whose words are in no unit that expresses the
-proposition. A proposition that the map does not have has no finding of the last sort: no
-unit expresses it, and the finding of its name says so. -/
+/-- Checks the lexical map of a proposition whose forms use `symbols`. `READ-WF-RESOLVE`: an
+entry whose symbol the signature lacks. `READ-WF-SPAN`: words outside the document.
+`READ-WF-LEX`: a symbol of a form with no entry, and an entry whose words lie in no unit that
+expresses the proposition. A proposition missing from the map gets no finding of the last
+sort: no unit can express it, and the finding about its name already says so. -/
 private def lexFindings (sizes : List (ParaId × Nat)) (reading : Reading) (place : Option Place)
     (form : PropForm) (symbols : List String) : List Finding :=
   let named : String × Datum := ("prop", .text form.prop)
@@ -453,10 +450,10 @@ private def lexFindings (sizes : List (ParaId × Nat)) (reading : Reading) (plac
            "propositions that it expresses in its field props. Or give the symbol with " ++
            "\"implicit\": true.")
 
-/-- The findings of the forms of the propositions. `READ-WF-RESOLVE`: a form of a
-proposition that the map does not have. Then the findings of the texts of the forms
-(`textFindings`) and of the lexical map (`lexFindings`). A finding about the forms of a
-proposition is at the first unit that expresses the proposition. -/
+/-- Checks the forms of the propositions. `READ-WF-RESOLVE`: a form of a proposition that the
+map lacks. Then the findings for the form texts (`textFindings`) and for the lexical map
+(`lexFindings`). A finding about a proposition's forms points at the first unit that
+expresses the proposition. -/
 private def formFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
   reading.forms.props.flatMap fun form =>
     let place := (reading.units.find? (·.props.contains form.prop)).bind fun unit =>
@@ -471,11 +468,11 @@ private def formFindings (sizes : List (ParaId × Nat)) (reading : Reading) : Li
         [("id", .text form.prop)] propRepair]) ++
     textFindings reading place form parsed ++ lexFindings sizes reading place form symbols
 
-/-- The findings of the bridge premises of the steps. `READ-WF-RESOLVE`: bridge premises of
-a step that the map does not have. `READ-WF-FORM`: a text that is no form of the language
-for the signature of the reading. A finding about a bridge premise is at the first word of
-the marker of its step. A bridge premise is a premise that the text does not state, so its
-symbols need no entry of a lexical map. -/
+/-- Checks the bridge premises of the steps. `READ-WF-RESOLVE`: bridge premises for a step
+that the map lacks. `READ-WF-FORM`: a text that does not parse against the reading's
+signature. A finding about a bridge premise points at the first word of its step's marker.
+A bridge premise is a premise that the text does not state, so its symbols need no
+lexical-map entry. -/
 private def bridgeFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
   reading.forms.bridges.flatMap fun (id, texts) =>
     let step := reading.map.step? id
@@ -497,8 +494,8 @@ private def bridgeFindings (sizes : List (ParaId × Nat)) (reading : Reading) : 
            ("bridge", .count (index + 1))]
           "Correct the text of the form, or the signature."
 
-/-- The findings of the checks `READ-WF-*` for a reading of a document with the blocks
-`blocks`. A reading with no finding is well-formed. -/
+/-- Runs the `READ-WF-*` checks on a reading of the document made of `blocks`. A reading with
+no finding is well-formed. -/
 def validate (blocks : List Block) (reading : Reading) : List Finding :=
   let sizes := sizesOf blocks
   idFindings sizes reading ++ resolveFindings sizes reading ++ spanFindings sizes reading ++
@@ -506,8 +503,8 @@ def validate (blocks : List Block) (reading : Reading) : List Finding :=
     reviewFindings reading ++ signatureFindings reading ++ formFindings sizes reading ++
     bridgeFindings sizes reading
 
-/-- The readings that are well-formed. Only such a reading takes part in a comparison, only
-its live alternatives are findings, and a style rule reads only such a reading. -/
+/-- Keeps the well-formed readings. Only these take part in comparisons, only their live
+alternatives become findings, and only they are seen by style rules. -/
 def wellFormed (blocks : List Block) (readings : List Reading) : List Reading :=
   readings.filter fun reading => (validate blocks reading).isEmpty
 

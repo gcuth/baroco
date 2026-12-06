@@ -83,7 +83,7 @@ def ofKind (kind : Kind) (document : Doc) : List (Nat × Nat × String) :=
   ((gen document).obligations.filter (·.kind == kind)).map fun obligation =>
     (obligation.span.start, obligation.span.stop, obligation.question)
 
-/-- The paragraph of the worked example of the specification, appendix C. -/
+/-- The paragraph of the worked example. -/
 def worked : String :=
   "Every event has a cause. So there is something that caused every event. " ++
   "If something caused every event, it existed before anything else. " ++
@@ -93,9 +93,8 @@ def worked : String :=
 
 -- Each of the four sentences raises a unit. The connectives `So`, `If` and `Therefore` raise
 -- a relation, the pronoun `it` raises a reference, and each word `every` raises a quantity.
--- Each sentence has two scope-bearing items or more, so each raises an order of scope. These
--- are the 15 obligations of the specification, appendix C. The obligations are in text
--- order, and at one word in the order of the kinds.
+-- Each sentence has two scope-bearing items or more, so each raises an order of scope. That
+-- makes 15 obligations, in text order, and at one word in the order of the kinds.
 #guard ids (doc worked) =
   ["O:p01:UNIT:0", "O:p01:SCOPE:0", "O:p01:QUANT:0", "O:p01:UNIT:6", "O:p01:CONN:6",
    "O:p01:SCOPE:6", "O:p01:QUANT:12", "O:p01:UNIT:15", "O:p01:CONN:15", "O:p01:SCOPE:15",
@@ -845,7 +844,7 @@ def modal : String := "A few rules must change, and almost all of us have to agr
 -- The kinds do not hide each other, and at one word they are in the order of the kinds.
 #guard ids (doc "It must hold for every case.") =
   ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:SCOPE:0", "O:p01:MODAL:1", "O:p01:QUANT:4"]
--- The three quantifiers of the worked example (the specification, appendix C).
+-- The three quantifiers of the worked example.
 #guard (ofKind .quant (doc worked)).map (·.1) = [0, 12, 18]
 
 /-! ## The kernel evaluates the generator -/

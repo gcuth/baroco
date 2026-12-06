@@ -6,29 +6,26 @@ import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
 
 /-!
-# The subcommand `lexicon`
+# The `lexicon` subcommand
 
-`lexicon` shows the lexicon of a request and compares a document with it. The
-field `op` names the operation.
+`lexicon` shows the lexicon of a request and compares a document with it. The `op` field names
+the operation.
 
-`get` gives the merged lexicon: the members of each class, the register of
-each word that has one, the senses of each term that has them, the drops, and
-the triggers. With the name of a class in the field `cls`, it gives this
-class only.
+`get` returns the merged lexicon: the members of every class, the register of every word that
+has one, the senses of every term that has them, the drops, and the triggers. Given a class name
+in `cls`, the `classes` field and the text show only that class; the other fields are the same.
 
-`audit` lists the words of a version of a document that nobody classified: a
-word that is not in the list of common words, has no register and is in no
-class. The request holds the list of common words in the field `common`. With
-the syntax annotations of the version in the field `syntax`, the audit reads
-lemmas, and it also lists the verbs with no decision on the class `animate`
-and the nouns that look like nominalisations with no decision on the class
-`nominal`. `Baroco/Lexicon/Audit.lean` describes the audit.
+`audit` lists the words of a version of a document that nobody has classified: words that are
+not in the list of common words, have no register and belong to no class. The request carries
+the list of common words in `common`. Given the version's syntax annotations in `syntax`, the
+audit reads lemmas, and also lists the verbs without a decision on the class `animate` and the
+nouns that look like nominalisations without a decision on the class `nominal`.
+`Baroco/Lexicon/Audit.lean` describes the audit.
 
-`put` records decisions of a reader about words: the register of a word, a
-member of a class, or the senses of a technical term. The response has the
-new local document in the field `local`, with each decision and the name of
-the reader. The MCP server stores this document as the local lexicon of the
-workspace.
+`put` records a reader's decisions about words: the register of a word, a member of a class, or
+the senses of a technical term. The response carries the new local document in `local`, which
+records the reader's name with every register and every new member of a class, but not with
+senses. The MCP server stores this document as the workspace's local lexicon.
 -/
 
 namespace Baroco.Command
@@ -36,16 +33,16 @@ namespace Baroco.Command
 open Lean (Json)
 open Baroco.Source
 
-/-- The names of the classes of a lexicon, in the order of the names. -/
+/-- Class names of a lexicon, sorted. -/
 private def classNames (lexicon : Lexicon) : List String :=
   sortBy (· < ·) (lexicon.classes.map (·.1))
 
-/-- The classes of a response: for each of the classes `names`, its members. -/
+/-- The `classes` field of a response: the members of every class in `names`. -/
 private def classesJson (lexicon : Lexicon) (names : List String) : Json :=
   Json.mkObj <| names.map fun name =>
     (name, Json.arr ((lexicon.entries name).map Wire.memberJson).toArray)
 
-/-- The operation `get`: the merged lexicon, or one class of it. -/
+/-- The `get` operation: the merged lexicon, or one of its classes. -/
 private def get (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List (String × Json)) := do
   let names := classNames lexicon
   let registers := sortBy (fun first second => first.1 < second.1) lexicon.register
@@ -89,8 +86,8 @@ private def get (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List 
     ("triggers", Wire.triggersJson lexicon.triggers),
     ("text", "\n".intercalate text)]
 
-/-- The lines of text for the words of a list of an audit: one line for each word, for
-`Wire.findingLimit` words at most. -/
+/-- Text lines for the words of one audit list: one line per word, for at most
+`Wire.findingLimit` words. -/
 private def wordLines (words : List Undecided) : List String :=
   let rest := words.length - Wire.findingLimit
   ((words.take Wire.findingLimit).map fun word =>
@@ -99,13 +96,13 @@ private def wordLines (words : List Undecided) : List String :=
   (if rest == 0 then [] else
     [s!"... and {counted rest "more word"}. The structured content has each word."])
 
-/-- The lines of text for a list of an audit that needs the syntax layer. `all` says that
-each word has a decision, `some` names the words with no decision, and `advice` says what to
-do with them. -/
+/-- Text lines for an audit list that needs the syntax layer. `all` is the line for when every
+word has a decision, `some` introduces the words without one, and `advice` says what to do with
+them. -/
 private def classLines (words : List Undecided) (all some advice : String) : List String :=
   if words.isEmpty then [all] else [s!"{some}: {words.length}."] ++ wordLines words ++ [advice]
 
-/-- The operation `audit`: the words of a version of a document that nobody classified. -/
+/-- The `audit` operation: the words of a version of a document that nobody has classified. -/
 private def auditOp (fields : Wire.Fields) (lexicon : Lexicon) :
     Wire.Decoded (List (String × Json)) := do
   let docCursor ← fields.required "doc"
@@ -153,15 +150,14 @@ private def auditOp (fields : Wire.Fields) (lexicon : Lexicon) :
     ("in_force", Wire.inForceJson inForce),
     ("text", "\n".intercalate (words ++ classes))]
 
-/-- The field of an object of JSON, or an object with no field if the object has no such
-field. -/
+/-- Field `name` of a JSON object, or an empty object if there is no such field. -/
 private def objectAt (value : Json) (name : String) : Json :=
   ((value.getObjVal? name).toOption).getD (Json.mkObj [])
 
-/-- The members that a request adds to classes, in the field `cls` of its entries. A member
-is a form, or a lemma with a part of speech. A member that a lexicon document drops from its
-class stays out of the class, so a request with such a member is rejected with the code
-`dropped-member`. Each member is in the result once. -/
+/-- Parses the members that a request adds to classes, in the `cls` field of its entries. A
+member is a form, or a lemma with a part of speech. A member that a lexicon document drops from
+its class must stay out of it, so a request that adds one is rejected with the code
+`dropped-member`. The result lists each member once. -/
 private def additions (lexicon : Lexicon) (cursor : Wire.Cursor) :
     Wire.Decoded (List (String × List Member)) := do
   let classes ← cursor.classes
@@ -179,16 +175,14 @@ private def additions (lexicon : Lexicon) (cursor : Wire.Cursor) :
   pure (classes.map fun (name, members) => (name, members.eraseDups))
 
 /--
-The operation `put`: the decisions of a reader, in the local document.
+The `put` operation: records a reader's decisions in the local document.
 
-A decision is the register of a word, in the field `register` of the entries,
-a member of a class, in the field `cls`, or the senses of a technical term, in
-the field `sense`. The new local document has each register, and each member
-that its class does not have in the lexicon, with the name of the reader. A
-member that the class has is no new member: the document does not change for
-it. The document has the senses of each term of the request. Only a technical
-term has senses: a request with senses for another word is rejected with the
-code `not-a-term`.
+A decision is the register of a word (in the `register` field of the entries), a member of a
+class (in `cls`), or the senses of a technical term (in `sense`). The new local document records
+every register, and every member that its class does not already have in the lexicon, with the
+reader's name. A member that the class already has is not new, and the document does not change
+for it. The document records the senses of every term in the request. Only a technical term has
+senses: a request with senses for any other word is rejected with the code `not-a-term`.
 -/
 private def put (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List (String × Json)) := do
   let reader ← (← fields.required "reader").reader
@@ -271,7 +265,7 @@ private def put (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List 
          | earlier => [("before", Json.arr (earlier.map Json.str).toArray)])),
     ("text", "\n".intercalate text)]
 
-/-- The subcommand `lexicon`. -/
+/-- The `lexicon` subcommand. -/
 def lexicon : Wire.Handler := fun request => do
   let top := Wire.Cursor.top request
   let opCursor ← (← top.anyObject).required "op"

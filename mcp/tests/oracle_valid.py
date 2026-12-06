@@ -1,11 +1,10 @@
 """An independent model of tier T4: the verdicts of the steps of a reading.
 
 Tier T4 reads the steps of the argument map that the text presents as
-necessary, and the forms of their propositions (the specification, section
-11.6). `results_of` gives what the tier knows of each such step, with the
-verdict procedure of `oracle_logic`. `faults_of` gives the findings of the
-checks about one step, and `circle_faults` gives the findings for the valid
-steps that form a circle.
+necessary, and the forms of their propositions. `results_of` gives what the
+tier knows of each such step, with the verdict procedure of `oracle_logic`.
+`faults_of` gives the findings of the checks about one step, and
+`circle_faults` gives the findings for the valid steps that form a circle.
 """
 
 from collections.abc import Mapping, Sequence
@@ -648,7 +647,7 @@ def commitments_of(
     Only a commitment to a proposition with a form is read. Modal forms with
     letters only are read for Kripke models, with the frame conditions of
     their modalities. A modal form with a term, an equality or a quantifier
-    has no check in this build.
+    has no check.
     """
     signature = reading.forms_of(source)["sig"]
     formal = [(claim, form_of(source, claim[0])) for claim in claims]

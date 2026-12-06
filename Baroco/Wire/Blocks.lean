@@ -4,20 +4,19 @@ import Baroco.Wire.Envelope
 import Baroco.Wire.Sha256
 
 /-!
-# The record of layer L0
+# Layer L0 record
 
-The record lists the blocks of one version of a source. `schema/blocks.json`
-describes the format.
+The L0 record lists the blocks of one version of a source. `schema/blocks.json` describes the
+format.
 
-The decoder does not trust the record for the structure of the source: it
-cuts the source again and takes only the paragraph ids from the record. Each
-block of the record must be the block that the encoder writes for the block
-of the source with this id. A record that has the right form and does not
-describe the source is rejected with the code `bad-blocks`.
+The decoder does not trust the record for the structure of the source. It segments the source
+again and takes only the paragraph ids from the record. Every block in the record must equal
+what the encoder writes for the source block at the same position, given the record's id. A
+well-formed record that does not describe the source is rejected with the code `bad-blocks`.
 
-A paragraph id does not change between the versions of a document, and no id
-is used for two paragraphs. So the record also holds the highest id that a
-version of the document used up to this version.
+A paragraph keeps its id across the versions of a document, and no id is ever used for two
+paragraphs. The record therefore also stores the highest id that any version up to this one
+has used.
 -/
 
 namespace Baroco.Wire
@@ -25,7 +24,7 @@ namespace Baroco.Wire
 open Lean (Json)
 open Baroco.Source
 
-/-- One stretch of markup of a block. A link also has the offset of the end of its text. -/
+/-- Encodes one markup span of a block. A link also records where its text ends. -/
 private def markJson (mark : Mark) : Json :=
   Json.mkObj <|
     [("type", (mark.kind.name : Json)), ("start", mark.start), ("end", mark.stop)] ++
@@ -33,7 +32,7 @@ private def markJson (mark : Mark) : Json :=
      | .link textEnd => [("text_end", (textEnd : Json))]
      | _ => [])
 
-/-- One block of the record. -/
+/-- Encodes one block of the record. -/
 private def partJson : Part → Json
   | .text block => Json.mkObj <|
       [("kind", (block.kind.name : Json)), ("id", block.id.toString), ("start", block.start),
@@ -47,14 +46,14 @@ private def partJson : Part → Json
        | .unsupported what => [("what", (what : Json))]
        | _ => [])
 
-/-- The highest paragraph id of some blocks. For the blocks of a first version, it is the id
-of the last block of text. -/
+/-- The highest paragraph id among the blocks. For a first version, this is the id of the last
+text block. -/
 def lastId (parts : List Part) : ParaId :=
   ⟨((textBlocks parts).map (·.id.number)).foldl max 0⟩
 
-/-- The record of layer L0 for a source and its blocks. The stamp is the SHA-256 of the
-source. `last` is the highest paragraph id that this version, or a version before it, uses:
-a later version does not give this id, or a lower id, to a new paragraph. -/
+/-- The L0 record for a source and its blocks. The stamp is the SHA-256 of the source. `last`
+is the highest paragraph id used by this version or any earlier one: a later version never
+gives this id, or a lower one, to a new paragraph. -/
 def encodeBlocks (source : List Char) (parts : List Part) (last : ParaId) : Json :=
   Json.mkObj [
     ("schema", schemaId),
@@ -68,32 +67,31 @@ def Cursor.paraId (cursor : Cursor) : Decoded ParaId := do
     | cursor.mustBe "a paragraph id such as \"p01\""
   pure id
 
-/-- The rejection for a record of layer L0 that has the right form and does not describe the
-source. -/
+/-- Rejection for a well-formed L0 record that does not describe the source. -/
 private def badBlocks (message : String) : Rejection := ⟨"bad-blocks", message⟩
 
-/-- The kinds of a block that holds text, by their names on the wire. -/
+/-- Wire names of the block kinds that hold text. -/
 private def textKinds : List String := ["para", "heading", "item", "quote", "footnote"]
 
-/-- The kinds of a block that holds no text for annotation. -/
+/-- Wire names of the block kinds that hold no text to annotate. -/
 private def otherKinds : List String := ["code", "comment", "unsupported"]
 
-/-- The kinds of markup. -/
+/-- Wire names of the markup kinds. -/
 private def markKinds : List String :=
   ["marker", "emph", "strong", "link", "code", "cite", "note", "math", "comment"]
 
-/-- A block of a record before it is compared with the source. -/
+/-- A record block, before it is compared with the source. -/
 private structure Stored where
-  /-- The place of the block in the record. -/
+  /-- Position of the block in the record. -/
   place : Cursor
-  /-- The id of the block, if the block holds text. -/
+  /-- Paragraph id, if the block holds text. -/
   id : Option ParaId
-  /-- The first byte of the block. -/
+  /-- Offset of the first byte of the block. -/
   start : Nat
-  /-- The byte after the last byte of the block. -/
+  /-- Offset just past the last byte of the block. -/
   stop : Nat
 
-/-- Check the form of one stretch of markup of a record. Only a link has the field
+/-- Checks the shape of one markup span in a record. Only a link has the field
 `text_end`. -/
 private def storedMark (cursor : Cursor) : Decoded Unit := do
   let kindCursor ← (← cursor.anyObject).required "type"
@@ -106,7 +104,7 @@ private def storedMark (cursor : Cursor) : Decoded Unit := do
   if kind == "link" then
     let _ ← (← fields.required "text_end").nat
 
-/-- Read one block of a record, and check its form: the fields that its kind has. -/
+/-- Reads one record block and checks that it has the fields its kind requires. -/
 private def stored (cursor : Cursor) : Decoded Stored := do
   let kindCursor ← (← cursor.anyObject).required "kind"
   let kind ← kindCursor.string
@@ -130,8 +128,8 @@ private def stored (cursor : Cursor) : Decoded Stored := do
     start := ← (← fields.required "start").nat
     stop := ← (← fields.required "end").nat }
 
-/-- Give the blocks of the source the ids of the record, and check that the record
-describes these blocks. `seen` holds the ids of the earlier blocks. -/
+/-- Assigns the record's ids to the blocks of the source and checks that the record describes
+those blocks. `seen` holds the ids of the earlier blocks, so that a repeated id is rejected. -/
 private def reconcile (seen : List ParaId) : Nat → List Stored → List Part → Decoded (List Part)
   | _, [], _ | _, _, [] => pure []
   | index, record :: records, part :: parts => do
@@ -153,8 +151,8 @@ private def reconcile (seen : List ParaId) : Nat → List Stored → List Part �
     let rest ← reconcile (record.id.toList ++ seen) (index + 1) records parts
     pure (named :: rest)
 
-/-- The blocks of `source`, with the paragraph ids of the record at `cursor`, and the last
-id of the record. -/
+/-- Decodes the record at `cursor` against `source`. Returns the blocks of the source with the
+record's paragraph ids, and the record's last id. -/
 def decodeBlocks (source : List Char) (cursor : Cursor) : Decoded (List Part × ParaId) := do
   let fields ← cursor.object ["schema", "sha", "last_id", "blocks"]
   let schema ← fields.required "schema"

@@ -93,7 +93,8 @@ def known : Reading :=
   let subject := premise "box Rain"
   { subject with forms := { subject.forms with sig := modalSig } }
 
--- A form with a modal operator: this build has no check of the commitments.
+-- A form with a modal operator among forms with quantifiers: the checks do not read the
+-- commitments, so their consistency is unknown.
 #guard (commitmentForms doc found known).any (·.isModal)
 #guard named (commitmentsOf noRun {} doc found known) = "unknown"
 #guard (commitmentsOf noRun {} doc found known).awaited modalSig = none

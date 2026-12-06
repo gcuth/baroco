@@ -179,8 +179,8 @@ def test_the_skill_has_known_fields_and_names_what_exists() -> None:
     assert 0 < len(listing) <= LISTING_LIMIT
     assert len(SKILL.read_text(encoding="utf-8").splitlines()) < SKILL_LINES
     named = code_names(body)
-    # Each tier of this build, the order of the calls, the independence rule and the order
-    # of the decisions (the specification, section 15.3).
+    # The tiers, the order of the calls, the independence rule and the order of the
+    # decisions.
     assert {"T0", "T1", "T2"} <= set(re.findall(r"\bT\d\b", body))
     headings = re.findall(r"^## (.+)$", body, flags=re.MULTILINE)
     assert headings == [

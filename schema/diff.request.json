@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:diff.request",
   "title": "Request of diff",
-  "description": "Compare two sides of a version: the readings of two readers, or the intent sheet and the reading of a reader.",
+  "description": "Compare two sides of a version: the readings of two readers, or the intent sheet and one reader's reading.",
   "type": "object",
   "required": [
     "schema",
@@ -37,7 +37,7 @@
     },
     "blocks": {
       "$ref": "urn:baroco:schema:blocks",
-      "description": "The record of layer L0 of the version."
+      "description": "The version's layer L0 record."
     },
     "lexicon": {
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
@@ -72,10 +72,10 @@
           "type": "null"
         }
       ],
-      "description": "The readings of the version: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version."
+      "description": "The readings of the version, keyed by reader name. The MCP server reads them from `readings/<reader>/reading.json` in the version."
     },
     "intent": {
-      "description": "The record of the intent sheet of the version, if the workspace has one. The MCP server reads the file `intent.json` of the version.",
+      "description": "The record of the version's intent sheet, if the workspace has one. The MCP server reads it from `intent.json` in the version.",
       "oneOf": [
         {
           "$ref": "urn:baroco:schema:intent"
@@ -92,7 +92,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/side"
     },
     "kinds": {
-      "description": "The kinds of items of the comparison: one kind or more, each named once. `REF`, `CONN`, `ATTR`, `QUEST`, `SCOPE` and `MODAL` are the answers with a rule of agreement, `UNIT` is the units, `STEP` is the steps of the argument maps, and `THESIS` is the thesis. `STANCE`, `PROM`, `BACK`, `QUANT`, `NEGC`, `TERM`, `DEF`, `CMP`, `EX`, `QUOTE`, `CITE` and `RANGE` have no rule: an item of these kinds is an answer with a live alternative. Without this field, or with `null`, the comparison has each kind.",
+      "description": "The kinds of item to compare: at least one, each named once. `REF`, `CONN`, `ATTR`, `QUEST`, `SCOPE` and `MODAL` are answers with an agreement rule, `UNIT` covers the units, `STEP` the steps of the argument maps, and `THESIS` the thesis. `STANCE`, `PROM`, `BACK`, `QUANT`, `NEGC`, `TERM`, `DEF`, `CMP`, `EX`, `QUOTE`, `CITE` and `RANGE` have no rule: an item of these kinds is an answer with a live alternative. If the field is absent or `null`, the comparison covers every kind.",
       "type": [
         "array",
         "null"

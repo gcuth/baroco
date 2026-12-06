@@ -3,8 +3,8 @@
 The model works on the JSON form of a reading. It does not read a source: the
 caller gives the paragraphs of the document in the order of the text, the
 number of words of each, and the obligations of the document. So the model
-has the rules of the specification, sections 7.4, 8.3 and 6.5, and no rule
-about tokens, sentences or triggers.
+has the rules for readings, discharge and stamps, and no rule about tokens,
+sentences or triggers.
 
 The rules: the merge of the sections of a call into a stored reading by id;
 the checks of the form of a reading (`READ-WF-*`); units that overlap
@@ -280,9 +280,9 @@ QUESTIONS: dict[str, tuple[tuple[str, str], ...]] = {
     ),
     "rule": (),
 }
-"""The critical questions of each scheme (the specification, section 11.2): each question,
-and the way of the attack that it brings. A reading names a question by its number, and the
-first question of a scheme has the number 1."""
+"""The critical questions of each scheme: each question, and the way of the attack that it
+brings. A reading names a question by its number, and the first question of a scheme has the
+number 1."""
 
 
 def map_of(reading: Json) -> Json:

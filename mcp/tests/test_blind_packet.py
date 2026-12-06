@@ -1,12 +1,12 @@
 """The blind packet, with the server and the real executable.
 
 A blind reader gets what it may see of a document from `blind_packet`, and
-nothing else (the specification, section 9.2). These tests show that a reader
-can make a reading from a packet, that a packet of a long document is a part
-of the document, that each new reader gets a new name, and that a packet
-holds nothing of the drafting session: no intent sheet, no reading of
-another reader, no finding, no decision, no earlier version, no comment of
-the author and no path.
+nothing else. These tests show that a reader can make a reading from a
+packet, that a packet of a long document is a part of the document, that
+each new reader gets a new name, and that a packet holds nothing of the
+drafting session: no intent sheet, no reading of another reader, no
+finding, no decision, no earlier version, no comment of the author and no
+path.
 """
 
 import json

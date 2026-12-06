@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:doc_status.response",
   "title": "Response of doc_status",
-  "description": "The state of the work on a version of a document: the layers of each paragraph, the findings of each tier, and the call to make next.",
+  "description": "How far work on a version of a document has got: the layers of every paragraph, the findings in each tier, and the call to make next.",
   "type": "object",
   "required": [
     "schema",
@@ -23,7 +23,7 @@
       "description": "The handle of the version."
     },
     "paras": {
-      "description": "The blocks of text of the version, in text order, each with its id, its kind, its number of words and the state of each of its layers.",
+      "description": "The text blocks of the version in text order, each with its id, kind, word count and the state of each layer.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -56,7 +56,7 @@
             "additionalProperties": false,
             "properties": {
               "words": {
-                "description": "`current`: the record has the stamp of the text of the paragraph. `stale`: the record has another stamp, so it is the record of another text and takes no part in a check. `absent`: the version has no such record.",
+                "description": "`current`: the words record carries the stamp of the paragraph's text. `stale`: it carries another stamp, so it describes another text and takes no part in any check. `absent`: the version has no such record.",
                 "enum": [
                   "current",
                   "stale",
@@ -64,7 +64,7 @@
                 ]
               },
               "syntax": {
-                "description": "The state of the syntax annotation of the paragraph for each reader who gave an annotation of a paragraph of the version, by the name of the reader. `current`: the annotation is a correct annotation of the words of the paragraph. `stale`: it is not, so it takes no part in a check. `absent`: the reader gave no annotation of this paragraph. A paragraph with no word has no annotation, so its object is empty.",
+                "description": "The state of the paragraph's syntax annotation, by reader name, for every reader who annotated any paragraph of the version. `current`: the annotation is a correct annotation of the paragraph's words. `stale`: it is not, so it takes no part in any check. `absent`: the reader did not annotate this paragraph. A paragraph with no words has no annotation, so its object is empty.",
                 "type": "object",
                 "propertyNames": {
                   "$ref": "urn:baroco:schema:common#/$defs/reader"
@@ -78,7 +78,7 @@
                 }
               },
               "reading": {
-                "description": "The state of the reading of each reader for the paragraph, by the name of the reader. `current`: the reading reads the paragraph and answers each of its obligations. `open`: the reading reads the paragraph, and an obligation of the paragraph has no answer. `stale`: the stored reading read another text of the paragraph, so its items for the paragraph take no part in a check. `absent`: the reading has no unit and no answer in the paragraph, which is no fault: a reader can read a part of a document. A paragraph with no word has no obligation, so its object is empty.",
+                "description": "The state of each reader's reading for the paragraph, by reader name. `current`: the reading reads the paragraph and answers all its obligations. `open`: the reading reads the paragraph, but at least one of its obligations has no answer. `stale`: the stored reading read a different text of the paragraph, so its items there take no part in any check. `absent`: the reading has no unit or answer in the paragraph; this is not a fault, since a reader may read only part of a document. A paragraph with no words has no obligations, so its object is empty.",
                 "type": "object",
                 "propertyNames": {
                   "$ref": "urn:baroco:schema:common#/$defs/reader"
@@ -98,7 +98,7 @@
       }
     },
     "tiers": {
-      "description": "The tiers of checks that ran, each with the number of its current findings and the number of them that are open. Tier T0 has the findings that need no annotation. Tier T1 has the findings of the validation of the syntax annotations and of the rules that need the syntax layer; the list has this tier if the version has a current annotation. Tier T2 has the findings of the readings; the list has this tier if the version has a reading. Tier T3 has the findings of the checks of the coherence of the text for the profile of the request; the list has this tier if the request has a profile and the version has a reading.",
+      "description": "The tiers of checks that ran, each with its number of current findings and how many of them are open. T0 holds the findings that need no annotation. T1 holds the findings from validating the syntax annotations and those of the rules that need the syntax layer; it is listed if the version has a current annotation. T2 holds the findings of the readings and those of the style rules that need a reading; it is listed if the version has a reading. T3 holds the coherence findings for the request's profile; it is listed if the request has a profile and the version has a reading. T4 holds the validity findings; it is listed if a well-formed reading has forms.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -131,7 +131,7 @@
       }
     },
     "next": {
-      "description": "The tool to call next, if there is one. `doc_revise`: a record of the words is stale or absent, and the next version has a current record for each paragraph. `syntax_put`: an annotation of a reader is stale or absent. `reading_put`: a paragraph is stale or open for the reading of a reader. `check`: an answer of tier T4 waits for the run of a proof file, and `check` with the tier T4 runs it. `report`: a finding is open.",
+      "description": "The tool to call next, if any: the first of these whose condition holds. `doc_revise`: a words record is stale or absent, and the next version would have a current record for every paragraph. `syntax_put`: a reader's annotation is stale or absent. `reading_put`: a paragraph is stale or open for a reader's reading. `check`: a tier T4 result waits for the run of a proof file, which `check` with tier T4 runs. `report`: a finding is open.",
       "enum": [
         "doc_revise",
         "syntax_put",
@@ -145,7 +145,7 @@
       "type": "string"
     },
     "open_obligations": {
-      "description": "The readings of the version, in the order of the names of the readers: for each, the number of obligations with no answer in the paragraphs that the reading reads.",
+      "description": "Every reading of the version, in reader-name order, with the number of unanswered obligations in the paragraphs it reads.",
       "type": "array",
       "items": {
         "type": "object",
@@ -168,7 +168,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/sheetState"
     },
     "profile": {
-      "description": "The name of the profile of the request, if the request has one.",
+      "description": "The name of the request's profile, if it has one.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$"
     }

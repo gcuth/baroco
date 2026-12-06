@@ -51,7 +51,7 @@ def last (subject : Frame) : RState := ((trace subject).getLast?.map (·.2)).get
 
 /-! ## The worked example -/
 
-/-- The reading of the worked example of the specification, appendix C, with its map. -/
+/-- The reading of the worked example, with its map. -/
 def worked : Reading :=
   { reader
     chains := [{ id := "e1", label := "the first cause", kind := .abstract

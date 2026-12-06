@@ -4,86 +4,87 @@ import Baroco.Logic.Prop
 import Baroco.Logic.Search
 
 /-!
-# The verdict of a step
+# Step verdicts
 
-A step has premises `Γ` and a conclusion `φ`. `resultOf` gives what the
-checks know of such a step (the specification, section 11.6, steps 2 and 3):
-the consistency of the premises, and the verdict.
+A step has premises `Γ` and a conclusion `φ`. `resultOf` computes what the
+checks know about the step: whether its premises are consistent, and its
+verdict. It works in this order:
 
-* Step 2, consistency. The search looks for a finite model of the premises.
-  A model shows that they are consistent. With no model, the truth table and
-  then a run of the tactic set show that the premises entail the form that
-  is never true: then they are inconsistent, and the step is valid for a
-  trivial reason (`Verdict.trivial`).
-* Step 3a. The truth table shows that the step is valid (`propValid`).
-* Step 3b. The search finds a countermodel: a finite model in which each
-  premise is true and the conclusion is false. The step is not valid. A
-  countermodel is a model of the premises, so the premises are consistent.
-* Step 3c. Lean accepted the proof file of the step (`proofFile`), with
-  permitted axioms only: the step is valid.
-* Step 3d. If not, the step has no verdict (`Unknown`).
+* Consistency. The search looks for a finite model of the premises; a model
+  shows that they are consistent. Without one, the truth table and then a run
+  of the tactic set try to show that the premises entail falsehood. If they
+  do, the premises are inconsistent and the step is trivially valid
+  (`Verdict.trivial`).
+* Truth table. If `propValid` holds, the step is valid.
+* Countermodel. If the search finds a finite model where every premise is
+  true and the conclusion is false, the step is invalid. A countermodel is
+  also a model of the premises, so they are consistent.
+* Proof. If Lean accepted the step's proof file (`proofFile`) using only
+  permitted axioms, the step is valid.
+* Otherwise the step has no verdict (`Unknown`).
 
-The procedure runs no process. Lean runs on a proof file in the server, and
-the procedure reads the record of this run (`Runs`). If the server has no
-run of a file that the procedure needs, the result is unknown and
-`Result.awaits` names the file. The procedure asks for one file at a time
-for a step: first for the proof that the premises are inconsistent, if the
-search found no model of them, and then for the proof of the step. So the
-server does not run the proof of a step that is valid for a trivial reason.
+The procedure starts no process. The server runs Lean on proof files, and the
+procedure reads the records of those runs (`Runs`). If a run it needs is
+missing, the result is unknown and `Result.awaits` names the file. For each
+step the procedure asks for one file at a time: first the proof that the
+premises are inconsistent, if the search found no model of them, then the
+proof of the step. So the server does not run the proof of a step that is
+trivially valid.
 
-For a valid step, `needOf` says if the conclusion needs one of the premises
-(step 4): the truth table, the search for a countermodel and a run of Lean
-say if the other premises entail the conclusion.
+For a valid step, `needOf` decides whether the conclusion needs a given
+premise: the truth table, the countermodel search and a Lean run check
+whether the other premises entail the conclusion.
 
-A verdict that needs no run of Lean is proved sound here: a step with a
-countermodel is not valid, a step that the truth table shows is valid, and
-premises with a model are consistent (`resultOf_invalid`, `resultOf_table`,
-`resultOf_consistent`, `resultOf_inconsistent`). The same holds for the need
-for a premise (`needOf_idle`, `needOf_needed`). A verdict from a run rests on
-this run: Lean checked the proof.
+Verdicts that need no Lean run are proved sound here: a step with a
+countermodel is invalid (`resultOf_invalid`), a step the truth table
+validates is valid (`resultOf_table`), premises with a model are consistent
+(`resultOf_consistent`), and premises the truth table shows inconsistent make
+the step valid (`resultOf_inconsistent`). The same holds for the need for a
+premise (`needOf_idle`, `needOf_needed`). A verdict from a run rests on that
+run: Lean checked the proof.
 
-The procedure reads forms with no modal operator. A modal step with letters
-only comes to it as a first-order step (`Signature.pose`): the functions
+The procedure itself works on forms without modal operators. A modal step
+over letters reaches it as its first-order translation (`Signature.pose`):
 `Signature.resultOf`, `Signature.consistencyOf`, `Signature.needOf` and
-`Signature.awaits` pose a step for the forms of a signature, and then ask
-the procedure. So a proof file and its run are those of the posed step. A
-modal form with a term, an equality or a quantifier has no check in this
-build: a step with such a form has no verdict (`Unknown.modal`).
+`Signature.awaits` pose a step over the signature's forms and then call the
+procedure, so proof files and their runs belong to the posed step. There is
+no check for a modal form with terms, equality or quantifiers; a step with
+such a form gets no verdict (`Unknown.modal`).
 -/
 
 namespace Baroco.Logic
 
-/-- The runs of proof files that the server has: the run of the proof file of the step with
-some premises and a conclusion (`proofFile`), if the server has one. -/
+/-- The proof-file runs the server holds: for given premises and conclusion, the run of their
+proof file (`proofFile`), if there is one. -/
 abbrev Runs := List Form → Form → Option Run
 
-/-- How the checks know that some premises entail a form. -/
+/-- How the checks know that premises entail a form. -/
 inductive Proof where
-  /-- By propositional reasoning: the truth table has no row with true premises and a false
-  conclusion (`propValid`). -/
+  /-- By propositional reasoning: no truth-table row makes the premises true and the
+  conclusion false (`propValid`). -/
   | table
-  /-- By a run of Lean that accepted the proof of the tactic set, with permitted axioms
-  only. -/
+  /-- By a Lean run that accepted the tactic-set proof, using only permitted axioms. -/
   | script
   deriving DecidableEq, Repr
 
-/-- Why the checks have no answer to a question about a step. -/
+/-- Why the checks cannot answer a question about a step. -/
 inductive Unknown where
-  /-- A form of the step has a modal operator, and the step is no modal step of this build
-  (`isModalStep`): a form of it has a term, an equality or a quantifier. -/
+  /-- A form of the step has a modal operator, but the step is not a modal step
+  (`isModalStep`) because some form has terms, equality or quantifiers. -/
   | modal
-  /-- The server has no run of the proof file. `exhausted` says if the search read each
-  domain to its end and found no model: if not, the search used its budget. -/
+  /-- The server has no run of the proof file yet. `exhausted` records whether the search
+  covered every domain without finding a model; otherwise it ran out of budget. -/
   | pending (exhausted : Bool)
-  /-- The run of the proof file gave no proof. `stopped` says if the run used its time. -/
+  /-- The run of the proof file found no proof. `stopped` records whether the run hit its
+  time limit. -/
   | unproved (exhausted stopped : Bool)
   deriving DecidableEq, Repr
 
-/-- What the checks know of the consistency of the premises of a step. -/
+/-- What the checks know about whether a step's premises are consistent. -/
 inductive Consistency where
-  /-- Each premise is true in the model. -/
+  /-- Every premise is true in the model. -/
   | consistent (model : FinModel)
-  /-- The premises entail the form that is never true. -/
+  /-- The premises entail falsehood. -/
   | inconsistent (how : Proof)
   /-- The checks do not know. -/
   | unknown (why : Unknown)
@@ -93,42 +94,44 @@ inductive Consistency where
 inductive Verdict where
   /-- The premises entail the conclusion. -/
   | valid (how : Proof)
-  /-- The premises are inconsistent, so they entail each form: the step is valid for a
-  trivial reason. -/
+  /-- The premises are inconsistent, so they entail every form: the step is trivially
+  valid. -/
   | trivial
-  /-- The premises do not entail the conclusion: each premise is true in the model, and the
-  conclusion is false in it. -/
+  /-- The premises do not entail the conclusion: every premise is true in the model, and the
+  conclusion is false. -/
   | invalid (model : FinModel)
   /-- The checks have no verdict. -/
   | unknown (why : Unknown)
   deriving DecidableEq, Repr
 
-/-- Is the step valid: do its premises entail its conclusion? -/
+/-- Whether the verdict says the step is valid: its premises entail its conclusion. -/
 def Verdict.isValid : Verdict → Bool
   | .valid _ | .trivial => true
   | .invalid _ | .unknown _ => false
 
-/-- What the checks know of a step: the consistency of its premises, and its verdict. -/
+/-- What the checks know about a step: whether its premises are consistent, and its
+verdict. -/
 structure Result where
-  /-- The consistency of the premises. -/
+  /-- Consistency of the premises. -/
   consistency : Consistency
   /-- The verdict. -/
   verdict : Verdict
   deriving DecidableEq, Repr
 
-/-- Step 3c for some premises and a form: the run of the proof file. `exhausted` says if a
-search read each domain and found no model: an answer of the kind `Unknown` has it. -/
+/-- Looks up the run of the proof file for the premises and a form. `exhausted` records
+whether a search covered every domain without finding a model; an `Unknown` answer carries
+it. -/
 def scriptOf (runs : Runs) (exhausted : Bool) (Γ : List Form) (φ : Form) : Except Unknown Proof :=
   match runs Γ φ with
   | some run => if run.proves then .ok .script else .error (.unproved exhausted run.stopped)
   | none => .error (.pending exhausted)
 
-/-- Steps 3a and 3c for some premises and a form: the truth table, and then the run of the
-proof file. -/
+/-- Tries to prove that the premises entail a form: first by the truth table, then by the run
+of the proof file. -/
 def proofOf (runs : Runs) (exhausted : Bool) (Γ : List Form) (φ : Form) : Except Unknown Proof :=
   if propValid Γ φ then .ok .table else scriptOf runs exhausted Γ φ
 
-/-- Step 2: the consistency of some premises with no modal operator. -/
+/-- Decides the consistency of premises without modal operators. -/
 def consistencyOf (runs : Runs) (limits : Search.Limits) (Γ : List Form) : Consistency :=
   match Search.satisfy Γ limits with
   | .found model => .consistent model
@@ -137,8 +140,8 @@ def consistencyOf (runs : Runs) (limits : Search.Limits) (Γ : List Form) : Cons
     | .ok how => .inconsistent how
     | .error why => .unknown why
 
-/-- What the checks know of the step with the premises `Γ` and the conclusion `φ`, with the
-runs of proof files that the server has. -/
+/-- What the checks know about the step with premises `Γ` and conclusion `φ`, given the
+proof-file runs the server holds. -/
 def resultOf (runs : Runs) (Γ : List Form) (φ : Form) (limits : Search.Limits := {}) : Result :=
   if Γ.any (·.isModal) || φ.isModal then
     { consistency := .unknown .modal, verdict := .unknown .modal }
@@ -164,20 +167,20 @@ def resultOf (runs : Runs) (Γ : List Form) (φ : Form) (limits : Search.Limits 
                 | .ok how => .valid how
                 | .error why => .unknown why }
 
-/-- The proof file that the result of a step waits for, as the premises and the conclusion
-of the file: the file that says that the premises are inconsistent, or the file of the
-step. A result with each answer waits for none. -/
+/-- The proof file that a step's result waits for, as the file's premises and conclusion:
+the file that would show the premises inconsistent, or the step's own file. It is `none`
+unless the result is pending on a run. -/
 def Result.awaits (Γ : List Form) (φ : Form) (result : Result) : Option (List Form × Form) :=
   match result.consistency, result.verdict with
   | .unknown (.pending _), _ => some (Γ, .fls)
   | _, .unknown (.pending _) => some (Γ, φ)
   | _, _ => none
 
-/-- What the checks know of the need for one premise of a valid step: do the other premises
-of the step entail its conclusion? -/
+/-- What the checks know about whether a valid step needs one of its premises: whether the
+other premises entail its conclusion. -/
 inductive Need where
-  /-- The conclusion needs the premise: each other premise is true in the model, and the
-  conclusion is false in it. -/
+  /-- The conclusion needs the premise: every other premise is true in the model, and the
+  conclusion is false. -/
   | needed (model : FinModel)
   /-- The conclusion does not need the premise: the other premises entail it. -/
   | idle (how : Proof)
@@ -185,10 +188,10 @@ inductive Need where
   | unknown (why : Unknown)
   deriving DecidableEq, Repr
 
-/-- Step 4 for one premise of a valid step: `rest` has the other premises, and `φ` is the
-conclusion. The truth table comes first. Then the search looks for a countermodel: with one,
-the conclusion needs the premise, and no run of Lean is necessary. With none, the run of the
-proof file says if the other premises entail the conclusion. -/
+/-- Decides whether a valid step needs one premise; `rest` holds the other premises and `φ`
+is the conclusion. The truth table comes first. Then the search looks for a countermodel: if
+it finds one, the conclusion needs the premise and no Lean run is necessary. Otherwise the
+run of the proof file decides whether the other premises entail the conclusion. -/
 def needOf (runs : Runs) (rest : List Form) (φ : Form) (limits : Search.Limits := {}) : Need :=
   if propValid rest φ then .idle .table
   else
@@ -199,49 +202,50 @@ def needOf (runs : Runs) (rest : List Form) (φ : Form) (limits : Search.Limits 
       | .ok how => .idle how
       | .error why => .unknown why
 
-/-- The proof file that the answer about a premise waits for, as the premises and the
-conclusion of the file. -/
+/-- The proof file that the answer about a premise waits for, as the file's premises and
+conclusion. -/
 def Need.awaits (rest : List Form) (φ : Form) : Need → Option (List Form × Form)
   | .unknown (.pending _) => some (rest, φ)
   | _ => none
 
-/-! ## The steps of a signature
+/-! ## Steps over a signature
 
-A step with the forms of a signature goes to the procedure as the signature poses it. -/
+A step over a signature's forms reaches the procedure in the shape that `Signature.pose`
+gives it. -/
 
 namespace Signature
 
-/-- What the checks know of the step with the premises `Γ` and the conclusion `φ`, which are
-forms of the signature. -/
+/-- What the checks know about the step with premises `Γ` and conclusion `φ`, which are forms
+over the signature. -/
 def resultOf (sig : Signature) (runs : Runs) (Γ : List Form) (φ : Form)
     (limits : Search.Limits := {}) : Result :=
   let (premises, conclusion) := sig.pose Γ φ
   Logic.resultOf runs premises conclusion limits
 
-/-- What the checks know of the consistency of some forms of the signature. Forms with a
-modal operator that are no modal forms of this build have no answer. -/
+/-- What the checks know about the consistency of forms over the signature. Modal forms with
+terms, equality or quantifiers get no answer. -/
 def consistencyOf (sig : Signature) (runs : Runs) (limits : Search.Limits) (Γ : List Form) :
     Consistency :=
   let premises := (sig.pose Γ .fls).1
   if premises.any (·.isModal) then .unknown .modal
   else Logic.consistencyOf runs limits premises
 
-/-- What the checks know of the need for one premise of a valid step with forms of the
-signature: do the other premises `rest` entail the conclusion `φ`? -/
+/-- What the checks know about whether a valid step over the signature needs one premise:
+whether the other premises `rest` entail the conclusion `φ`. -/
 def needOf (sig : Signature) (runs : Runs) (rest : List Form) (φ : Form)
     (limits : Search.Limits := {}) : Need :=
   let (premises, conclusion) := sig.pose rest φ
   Logic.needOf runs premises conclusion limits
 
-/-- The proof file that the result of a step with forms of the signature waits for
+/-- The proof file that the result of a step over the signature waits for
 (`Result.awaits`). -/
 def awaits (sig : Signature) (Γ : List Form) (φ : Form) (result : Result) :
     Option (List Form × Form) :=
   let (premises, conclusion) := sig.pose Γ φ
   result.awaits premises conclusion
 
-/-- The proof file that the answer about a premise of a step with forms of the signature
-waits for (`Need.awaits`). -/
+/-- The proof file that the answer about a premise of a step over the signature waits for
+(`Need.awaits`). -/
 def needAwaits (sig : Signature) (rest : List Form) (φ : Form) (need : Need) :
     Option (List Form × Form) :=
   let (premises, conclusion) := sig.pose rest φ
@@ -249,9 +253,9 @@ def needAwaits (sig : Signature) (rest : List Form) (φ : Form) (need : Need) :
 
 end Signature
 
-/-! ## The verdicts that need no run of Lean are sound -/
+/-! ## Soundness of the verdicts that need no Lean run -/
 
-/-- A run of a proof file is no truth table. -/
+/-- `scriptOf` never answers `table`. -/
 theorem scriptOf_ne_table {runs : Runs} {exhausted : Bool} {Γ : List Form} {φ : Form} :
     scriptOf runs exhausted Γ φ ≠ .ok .table := by
   unfold scriptOf
@@ -259,7 +263,7 @@ theorem scriptOf_ne_table {runs : Runs} {exhausted : Bool} {Γ : List Form} {φ 
   · split <;> simp
   · simp
 
-/-- The answer `table` of steps 3a and 3c is the answer of the truth table. -/
+/-- If `proofOf` answers `table`, the truth table validates the step. -/
 theorem proofOf_table {runs : Runs} {exhausted : Bool} {Γ : List Form} {φ : Form}
     (shown : proofOf runs exhausted Γ φ = .ok .table) : propValid Γ φ = true := by
   unfold proofOf at shown
@@ -267,7 +271,7 @@ theorem proofOf_table {runs : Runs} {exhausted : Bool} {Γ : List Form} {φ : Fo
   · assumption
   · exact absurd shown scriptOf_ne_table
 
-/-- Each premise is true in the model of premises that step 2 finds consistent. -/
+/-- If `consistencyOf` finds the premises consistent, every premise is true in its model. -/
 theorem consistencyOf_consistent {runs : Runs} {limits : Search.Limits} {Γ : List Form}
     {model : FinModel} (known : consistencyOf runs limits Γ = .consistent model) :
     Γ.all (·.evalFin model []) = true := by
@@ -279,8 +283,8 @@ theorem consistencyOf_consistent {runs : Runs} {limits : Search.Limits} {Γ : Li
     exact Search.satisfy_sound found
   · split at known <;> simp at known
 
-/-- Premises that step 2 finds inconsistent by the truth table entail the form that is never
-true. -/
+/-- If `consistencyOf` finds the premises inconsistent by the truth table, they entail
+falsehood. -/
 theorem consistencyOf_inconsistent {runs : Runs} {limits : Search.Limits} {Γ : List Form}
     (known : consistencyOf runs limits Γ = .inconsistent .table) : Entails Γ .fls := by
   unfold consistencyOf at known
@@ -315,7 +319,7 @@ theorem resultOf_invalid {runs : Runs} {Γ : List Form} {φ : Form} {limits : Se
           · simp at known
           · split at known <;> simp at known
 
-/-- A step with the verdict `valid` by the truth table is valid: its premises entail its
+/-- A step that the truth table judges `valid` is valid: its premises entail its
 conclusion. -/
 theorem resultOf_table {runs : Runs} {Γ : List Form} {φ : Form} {limits : Search.Limits}
     (known : (resultOf runs Γ φ limits).verdict = .valid .table) : Entails Γ φ := by
@@ -338,8 +342,8 @@ theorem resultOf_table {runs : Runs} {Γ : List Form} {φ : Form} {limits : Sear
               exact absurd proved scriptOf_ne_table
             · simp at known
 
-/-- The premises of a step that the result finds consistent are consistent: they do not
-entail the form that is never true. -/
+/-- Premises that the result finds consistent are consistent: they do not entail
+falsehood. -/
 theorem resultOf_consistent {runs : Runs} {Γ : List Form} {φ : Form} {limits : Search.Limits}
     {model : FinModel} (known : (resultOf runs Γ φ limits).consistency = .consistent model) :
     ¬ Entails Γ .fls := by
@@ -370,8 +374,8 @@ theorem resultOf_consistent {runs : Runs} {Γ : List Form} {φ : Form} {limits :
           exact isFound.1
         · simp at known
 
-/-- The premises of a step that the result finds inconsistent by the truth table are
-inconsistent, so the step is valid for a trivial reason. -/
+/-- Premises that the result finds inconsistent by the truth table are inconsistent, so the
+step is trivially valid. -/
 theorem resultOf_inconsistent {runs : Runs} {Γ : List Form} {φ : Form} {limits : Search.Limits}
     (known : (resultOf runs Γ φ limits).consistency = .inconsistent .table) : Entails Γ φ := by
   refine Entails.of_fls ?_
@@ -412,8 +416,8 @@ theorem needOf_idle {runs : Runs} {rest : List Form} {φ : Form} {limits : Searc
         exact absurd proved scriptOf_ne_table
       · simp at known
 
-/-- The conclusion needs a premise that the procedure finds necessary: the other premises do
-not entail the conclusion. -/
+/-- A premise that `needOf` finds needed is needed: the other premises do not entail the
+conclusion. -/
 theorem needOf_needed {runs : Runs} {rest : List Form} {φ : Form} {limits : Search.Limits}
     {model : FinModel} (known : needOf runs rest φ limits = .needed model) :
     ¬ Entails rest φ := by

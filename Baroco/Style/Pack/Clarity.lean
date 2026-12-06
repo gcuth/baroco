@@ -2,16 +2,15 @@ import Baroco.Style.Reading
 import Baroco.Style.Structural
 
 /-!
-# The pack `clarity`
+# Clarity pack
 
-The rules of the pack `clarity` of the specification, appendix A. Each rule
-`STY-S` of the pack needs a syntax annotation, and one of them needs a
-reading too. The rules `STY-P` of the pack need a reading.
+Every `STY-S` rule in this pack needs a syntax annotation, and one of them also needs a
+reading. The `STY-P` rules need a reading.
 -/
 
 namespace Baroco.Style.Pack
 
-/-- A rule that needs the syntax layer and gives a warning for what a detector finds. -/
+/-- A rule that needs the syntax layer and warns about every hit of a detector. -/
 private def onTree (id title repair : String) (detect : Doc → List Hit) : Rule :=
   { id, title, detect
     needs := [.words, .syntax]
@@ -29,8 +28,8 @@ def styS11 : Rule :=
   onTree "STY-S11" "Action hidden in a noun" "Use a verb for the action: say who does what."
     hiddenActions
 
-/-- `STY-S12`: an inanimate actor. The rule needs a reading too: the reader says what the
-subject of a verb is about. -/
+/-- `STY-S12`: an inanimate actor. The rule also needs a reading, because the reader says what
+the subject of a verb is about. -/
 def styS12 : Rule :=
   { onTree "STY-S12" "Inanimate actor"
       "Name the person who does the action, or use a verb for what the thing does."
@@ -71,8 +70,8 @@ def styS18 : Rule :=
     "Use a modifier before the noun in the place of the clause, or let the clause say more."
     bareRelatives
 
-/-- A rule that needs a reading, reads the sentences, and gives a warning for what a detector
-finds. With a syntax annotation in force, the sentences are those of the annotation. -/
+/-- A rule that needs a reading, reads sentences, and warns about every hit of a detector.
+Where a syntax annotation is in force, the sentences are those of the annotation. -/
 private def onReading (id title repair : String) (detect : Doc → List Hit) : Rule :=
   onSentences { id, title, detect
                 needs := [.words, .reading]

@@ -1,6 +1,6 @@
 [project]
 name = "baroco-mcp"
-version = "0.162.0"
+version = "0.162.1"
 description = "MCP server for baroco, a local checker for argumentative prose."
 license = "MIT"
 authors = [{ name = "Galen Cuthbertson" }]
@@ -64,12 +64,12 @@ extraPaths = ["../eval"]
 [tool.coverage.run]
 branch = true
 source = ["baroco_mcp"]
-# A test starts the server as a child process; its lines count too.
+# Some tests start the server as a child process; coverage counts its lines too.
 patch = ["subprocess"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# The scripts of `eval/` are modules for the tests.
+# The tests import the scripts in `eval/` as modules.
 pythonpath = ["../eval"]
 xfail_strict = true
 filterwarnings = ["error"]

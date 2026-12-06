@@ -2,34 +2,29 @@ import Baroco.State.Step
 import Baroco.Validity.Steps
 
 /-!
-# Two units that say one thing
+# Restatements and drift
 
-A text says some things two times: its thesis is in the introduction and in
-the conclusion, and a sentence can say an earlier sentence again. The second
-place can say more than the first one, or less, or another thing. `driftsOf`
-finds the pairs of units of a reading that are held to say one thing, and
-tests with the forms of the reading if they do (the specification, section
-11.7, `LOG-DRIFT`).
+A text says some things twice: its thesis appears in the introduction and again in the
+conclusion, and a sentence can restate an earlier one. The second place can say more than the
+first, less, or something else. `driftsOf` finds the pairs of units in a reading that are held
+to say the same thing, and uses the reading's forms to test whether they do (`LOG-DRIFT`).
 
-Two units of a reading are a pair in two cases:
+Two units of a reading form a pair in two cases:
 
-* the reading marks one as a restatement of the other: its answer to a
-  connective has the relation `restatement` from the first unit to the
-  second one;
-* another reader gives one proposition to the units at the two places. The
-  pair is then the two units of the reading at the places of the first unit
-  of the other reader that expresses the proposition, and of each later one.
+* the reading marks one as a restatement of the other: its answer to a connective has the
+  relation `restatement` from the first unit to the second;
+* another reader gives the units at both places one proposition. The pairs are then the
+  reading's units at the place of the other reader's first unit that expresses the
+  proposition, and at the place of each later one.
 
-The content of a unit is the forms of its propositions. The tier gives the
-two directions to the verdict procedure (`Baroco.Logic.resultOf`): the first
-unit entails the second one, and the second one entails the first one. A
-pair of units with the same propositions has no test, and a unit with a
-proposition that has no form has none.
+The content of a unit is the forms of its propositions. The tier passes both directions to the
+verdict procedure (`Baroco.Logic.resultOf`): the first unit entails the second, and the second
+entails the first. A pair of units with the same propositions is not tested, and neither is a
+pair where a unit has a proposition without a form.
 
-A pair with modal forms goes to the procedure as the signature of the
-reading poses it (`Baroco.Logic.Signature.pose`; the specification, section
-11.9). The frame conditions of the modalities of its forms are the
-assumptions of its two results (`Drift.frames`).
+A pair with modal forms goes to the procedure as the reading's signature poses it
+(`Baroco.Logic.Signature.pose`). The frame conditions of the modalities in its forms are the
+assumptions of both results (`Drift.frames`).
 -/
 
 namespace Baroco.Validity
@@ -37,24 +32,24 @@ namespace Baroco.Validity
 open Baroco.Read
 open Baroco.Logic (Form Runs Result)
 
-/-- What the two directions say of a pair of units. -/
+/-- What both directions together say about a pair of units. -/
 inductive Relation where
-  /-- Each unit entails the other one. -/
+  /-- Each unit entails the other. -/
   | same
-  /-- The second unit entails the first one, and the first one does not entail it: the
-  second unit says more. -/
+  /-- The second unit entails the first, but not the other way round: the second unit says
+  more. -/
   | stronger
-  /-- The first unit entails the second one, and the second one does not entail it: the
-  second unit says less. -/
+  /-- The first unit entails the second, but not the other way round: the second unit says
+  less. -/
   | weaker
-  /-- No unit entails the other one. -/
+  /-- Neither unit entails the other. -/
   | unrelated
-  /-- The checks do not know: a direction has no verdict, or the forms of a unit are
+  /-- The checks cannot tell: a direction has no verdict, or a unit's forms are
   inconsistent. -/
   | unknown
   deriving DecidableEq, Repr
 
-/-- The name of a relation on the wire. -/
+/-- The wire name of a relation. -/
 def Relation.name : Relation → String
   | .same => "same"
   | .stronger => "stronger"
@@ -62,39 +57,39 @@ def Relation.name : Relation → String
   | .unrelated => "unrelated"
   | .unknown => "unknown"
 
-/-- The forms of a list as one form: the conjunction of the forms. -/
+/-- Joins a list of forms into one conjunction; the empty list becomes `Form.tru`. -/
 def conjOf : List Form → Form
   | [] => Form.tru
   | [only] => only
   | first :: rest => .and first (conjOf rest)
 
-/-- A pair of units of a reading that are held to say one thing, with what tier T4 knows of
-the two directions. -/
+/-- A pair of units in a reading that are held to say the same thing, with what tier T4 knows
+of both directions. -/
 structure Drift where
-  /-- The first unit: the unit that the second one says again. -/
+  /-- The first unit: the one that the second restates. -/
   first : TextUnit
   /-- The second unit: the restatement. -/
   second : TextUnit
-  /-- Does the reading mark the second unit as a restatement of the first one? -/
+  /-- Whether the reading marks the second unit as a restatement of the first. -/
   marked : Bool
-  /-- The other readers who give one proposition to the two places. -/
+  /-- The other readers who give both places one proposition. -/
   readers : List String
-  /-- The forms of the propositions of the first unit. -/
+  /-- The forms of the first unit's propositions. -/
   firstForms : List Form
-  /-- The forms of the propositions of the second unit. -/
+  /-- The forms of the second unit's propositions. -/
   secondForms : List Form
-  /-- The result for the step from the first unit to the second one. -/
+  /-- The result for the step from the first unit to the second. -/
   forward : Result
-  /-- The result for the step from the second unit to the first one. -/
+  /-- The result for the step from the second unit to the first. -/
   backward : Result
-  /-- For forms with a modal operator that the checks read: the assumptions of the two
-  results. They are the name and the frame condition of each modality of the forms. -/
+  /-- For forms with a modal operator that the checks read: the assumptions of both results,
+  namely the name and frame condition of every modality in the forms. -/
   frames : List (String × Logic.Frame) := []
   deriving DecidableEq, Repr
 
 namespace Drift
 
-/-- What the two directions say of the pair. -/
+/-- What both directions together say about the pair. -/
 def relation (drift : Drift) : Relation :=
   match drift.forward.verdict, drift.backward.verdict with
   | .valid _, .valid _ => .same
@@ -103,18 +98,17 @@ def relation (drift : Drift) : Relation :=
   | .invalid _, .invalid _ => .unrelated
   | _, _ => .unknown
 
-/-- The proof files that the pair waits for, each as the premises and the conclusion of the
-file. `sig` is the signature of the reading: a file has the forms as the signature poses
-them. -/
+/-- The proof files that the pair waits for, each given as its premises and conclusion. `sig`
+is the reading's signature; a file holds the forms as the signature poses them. -/
 def awaited (sig : Logic.Signature) (drift : Drift) : List (List Form × Form) :=
   (sig.awaits drift.firstForms (conjOf drift.secondForms) drift.forward).toList ++
     (sig.awaits drift.secondForms (conjOf drift.firstForms) drift.backward).toList
 
 end Drift
 
-/-- The pairs of units that a reading marks: for each answer with the relation
-`restatement`, each unit of its first side with the unit of its second side. A side that is
-some words, and a unit that the reading does not have, give no pair. -/
+/-- The pairs of units that a reading marks: for every answer with the relation
+`restatement`, each unit on its first side paired with the unit on its second side. A side
+given as words, or a unit that the reading lacks, yields no pair. -/
 def markedPairs (reading : Reading) : List (TextUnit × TextUnit) :=
   let unitOf (id : String) : Option TextUnit := reading.units.find? (·.id == id)
   reading.answers.flatMap fun (_, answer) =>
@@ -126,9 +120,9 @@ def markedPairs (reading : Reading) : List (TextUnit × TextUnit) :=
           | .words _ => none
     | _ => []
 
-/-- The pairs of units of `reading` to whose places the reading `other` gives one
-proposition: for each proposition of `other`, the first unit that expresses it in the order
-of the text with each later one, as the units of `reading` at these places. -/
+/-- The pairs of units in `reading` whose places the reading `other` gives one proposition:
+for every proposition of `other`, the first unit that expresses it (in text order) paired
+with each later one, taken as the units of `reading` at those places. -/
 def sharedPairs (doc : Doc) (reading other : Reading) : List (TextUnit × TextUnit) :=
   let frame : State.Frame := { reading := other, obligations := [], order := doc.blocks.map (·.id) }
   let unitAt (place : Source.Place) : Option TextUnit := reading.units.find? (·.place == place)
@@ -141,10 +135,10 @@ def sharedPairs (doc : Doc) (reading other : Reading) : List (TextUnit × TextUn
         pure (one, two)
     | [] => []
 
-/-- The pairs of units of a reading that are held to say one thing, each with what tier T4
-knows of its two directions, with the runs of proof files that the server has. `others` has
-the readings of the other readers. The pairs that the reading marks come first, and each
-pair is in the list one time. -/
+/-- The pairs of units in a reading that are held to say the same thing, each with what tier
+T4 knows of both directions, given the runs of proof files that the server holds. `others`
+holds the other readers' readings. Pairs that the reading marks come first, and no pair
+appears twice. -/
 def driftsOf (runs : Runs) (limits : Logic.Search.Limits) (doc : Doc) (reading : Reading)
     (others : List Reading) : List Drift :=
   let own := markedPairs reading

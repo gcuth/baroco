@@ -21,32 +21,32 @@ import Baroco.Command.SyntaxPut
 import Baroco.Command.Words
 
 /-!
-# The subcommands of `baroco`
+# Subcommands of `baroco`
 
-Each tool of the MCP server is one subcommand with the same name.
+Every tool of the MCP server is a subcommand of the same name.
 -/
 
 namespace Baroco
 
-/-- The texts of `kit/` that the executable has. -/
+/-- Texts of `kit/` that the executable carries. -/
 structure Kit where
   /-- The usage text. -/
   usage : String
-  /-- The protocol text of a blind reader. -/
+  /-- Protocol for a blind reader. -/
   readBlind : String
-  /-- The protocol text of a syntax reader. -/
+  /-- Protocol for a syntax reader. -/
   annotateSyntax : String
-  /-- The protocol text of a reader who gives the forms of the propositions. -/
+  /-- Protocol for a reader who writes the forms of the propositions. -/
   formalise : String
-  /-- The protocol text of a reader who reviews the forms of another reader. -/
+  /-- Protocol for a reader who reviews another reader's forms. -/
   reviewForms : String
-  /-- The protocol text of the decisions about the findings. -/
+  /-- Protocol for deciding what to do about findings. -/
   triage : String
-  /-- The protocol text of a revision. -/
+  /-- Protocol for revising a document. -/
   revise : String
 
-/-- The texts that `guide` serves, in the order of its list: the usage text, and then the
-protocol texts in the order of the work on a document. -/
+/-- Topics that `guide` serves, in the order it lists them: the usage text first, then the
+protocols in the order that work on a document follows. -/
 def Kit.topics (kit : Kit) : List Command.Topic :=
   [{ name := "usage", text := kit.usage },
    { name := "read-blind", text := kit.readBlind },
@@ -57,9 +57,10 @@ def Kit.topics (kit : Kit) : List Command.Topic :=
    { name := "revise", text := kit.revise }]
 
 /--
-The subcommands, in the order that `--help` and the MCP server list them.
+The subcommands and their handlers, in the order that `--help` and the MCP
+server list them.
 
-`kit` has the texts of `kit/`, and `version` is the version of the executable.
+`kit` holds the texts of `kit/`, and `version` is the version of the executable.
 -/
 def commands (kit : Kit) (version : String) : List (String × Wire.Handler) :=
   [("guide", Command.guide kit.topics),

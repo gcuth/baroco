@@ -2,11 +2,10 @@ import Baroco.Style.Lexical
 import Baroco.Style.Markup
 
 /-!
-# The pack `format`
+# Format pack
 
-The rules of the pack `format` of the specification, appendix A. They are
-about the characters and the layout of the document, so they also read the
-inside of a quotation.
+These rules are about the characters and layout of the document, so they also read inside
+quotations.
 -/
 
 namespace Baroco.Style.Pack
@@ -44,8 +43,8 @@ def styF03 : Rule :=
     inQuotations := true
     detect := characters "decor" }
 
-/-- `STY-F04`: a paragraph that starts with emphasis or with strong emphasis. Such words
-are a heading in the form of a paragraph. -/
+/-- `STY-F04`: a paragraph that starts with emphasis or strong emphasis. Such words are a
+heading disguised as a paragraph. -/
 def styF04 : Rule :=
   { id := "STY-F04"
     title := "Emphasis as structure"
@@ -58,8 +57,8 @@ def styF04 : Rule :=
         some s!"{if strong then "strong emphasis" else "emphasis"} at the start of a paragraph"
       else none }
 
-/-- `STY-F05`: a heading. The rule is off by default: a setting of the owner turns it on,
-for a text that must have no heading. -/
+/-- `STY-F05`: a heading. The rule is off by default; the owner can turn it on for a text
+that must have no headings. -/
 def styF05 : Rule :=
   { id := "STY-F05"
     title := "Heading"

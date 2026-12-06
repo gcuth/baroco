@@ -1,20 +1,19 @@
 import Baroco.Validity.Check
 
 /-!
-# What tier T4 knows of a reading, as text
+# Tier T4 as text
 
-A response of `check` with the tier T4 and a report say what the tier knows
-of a reading in some lines of text (`Known.lines`): the verdict of each step
-that the text presents as necessary, the consistency of the commitments of
-the author, the pairs of units that are held to say one thing, and the
-number of the proof files that the answers wait for.
+A `check` response for tier T4, and a report, describe what the tier knows of a reading in a
+few lines of text (`Known.lines`): the verdict of every step that the text presents as
+necessary, the consistency of the author's commitments, the pairs of units held to say the
+same thing, and the number of proof files that the answers wait for.
 -/
 
 namespace Baroco.Validity
 
-/-- The verdict of a step as a part of a line of text, with what the verdict rests on, and
-with each live alternative that changes the verdict. The verdict of a modal step has the
-frame conditions that it assumes: `know as S5`. -/
+/-- Renders a step's verdict as part of a line of text, with what the verdict rests on and
+every live alternative that changes it. A modal step's verdict also lists the frame
+conditions it assumes, as in `know as S5`. -/
 def verdictText (result : StepResult) : String :=
   let basis :=
     match result.certificate?, result.stage? with
@@ -41,9 +40,9 @@ def verdictText (result : StepResult) : String :=
   s!"{result.step.id} {result.verdictName} " ++
   s!"({basis}{"".intercalate frames}{"".intercalate changes})"
 
-/-- The line of the commitments of the author: the number of the commitments with a form,
-and what the checks know of the consistency of these forms. For forms with a modal operator,
-the line has the frame conditions that the answer assumes: `know as S5`. -/
+/-- The line about the author's commitments: how many of them have a form, and what the
+checks know of the consistency of those forms. For forms with a modal operator, the line
+lists the frame conditions that the answer assumes, as in `know as S5`. -/
 def commitmentsLine (known : Commitments) : String :=
   let frames := "".intercalate <| known.frames.map fun (name, frame) => s!"; {name} as {frame.name}"
   let basis :=
@@ -59,8 +58,8 @@ def commitmentsLine (known : Commitments) : String :=
   if known.claims.isEmpty then "Commitments of the author: none with a form."
   else s!"Commitments of the author: {known.claims.length} with a form; {basis}."
 
-/-- What the forms say of a pair of units that are held to say one thing, as a part of a
-line of text. -/
+/-- What the forms say about a pair of units held to say the same thing, as part of a line
+of text. -/
 def driftText (drift : Drift) : String :=
   let (first, second) := (drift.first.id, drift.second.id)
   match drift.relation with
@@ -70,10 +69,11 @@ def driftText (drift : Drift) : String :=
   | .unrelated => s!"{second} and {first} say two things"
   | .unknown => s!"{second} and {first} have no answer"
 
-/-- The lines of tier T4 about what it knows of a reading: the verdict of each step that the
-text presents as necessary, the consistency of the commitments of the author, the pairs of
-units that are held to say one thing, and the number of the proof files that the answers
-wait for. A reading with no such pair has no line for them. -/
+/-- The lines in which tier T4 reports what it knows of a reading: the verdict of every step
+that the text presents as necessary, the consistency of the author's commitments, the pairs
+of units held to say the same thing, and the number of proof files that the answers wait
+for. The line about pairs is left out when there are none, and so is the line about proof
+files when no file is awaited. -/
 def Known.lines (known : Known) : List String :=
   let awaited := known.awaited.eraseDups.length
   [if known.steps.isEmpty then "Verdicts: no step of the map has the mode deductive."

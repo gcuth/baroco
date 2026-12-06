@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:cert_run",
   "title": "The end of a run of Lean on a certificate file",
-  "description": "What the server read of a run of Lean on a certificate file, when the run ended. The server keeps it in the file `cert/run.json` of the version, and sends it to the subcommand `job`.",
+  "description": "What the server read from a Lean run on a certificate file when the run ended. The server keeps it in the version's `cert/run.json` and sends it to the subcommand `job`.",
   "type": "object",
   "required": [
     "elaborated",
@@ -14,15 +14,15 @@
   "additionalProperties": false,
   "properties": {
     "elaborated": {
-      "description": "Did Lean accept the file: did the run end with no error?",
+      "description": "Whether Lean accepted the file, that is, the run ended without an error.",
       "type": "boolean"
     },
     "stopped": {
-      "description": "Did the run use its time, so that the server stopped it?",
+      "description": "Whether the run hit its time limit, so the server stopped it. A stopped run is never `elaborated`.",
       "type": "boolean"
     },
     "axioms": {
-      "description": "The axioms that Lean printed: for the name of a theorem as Lean prints it, such as `Certificate.cover_ok`, the axioms of its proof.",
+      "description": "The axioms that Lean printed, mapping each theorem name as Lean prints it, such as `Certificate.cover_ok`, to the axioms its proof uses.",
       "type": "object",
       "additionalProperties": {
         "type": "array",
@@ -33,16 +33,16 @@
       }
     },
     "seconds": {
-      "description": "The duration of the run.",
+      "description": "Duration of the run, in seconds.",
       "type": "number",
       "minimum": 0
     },
     "output": {
-      "description": "The start of the output of Lean, without the lines of the axioms: the errors of a file that Lean did not accept.",
+      "description": "The start of Lean's output, without the axiom lines; for a file that Lean did not accept, its errors.",
       "type": "string"
     },
     "replay": {
-      "description": "The replay of the certificate file by the kernel checker of the toolchain, for a file that Lean accepted. The checker replays each declaration of the file, and of each module that it imports, through the kernel. A run with no replay has `null`.",
+      "description": "The replay of the certificate file by the toolchain's kernel checker, for a file that Lean accepted. The checker replays every declaration of the file, and of every module it imports, through the kernel. `null` for a run with no replay.",
       "anyOf": [
         {
           "type": "null"
@@ -57,7 +57,7 @@
           "additionalProperties": false,
           "properties": {
             "status": {
-              "description": "`passed`: the checker accepted the replay. `failed`: it did not. `stopped`: it used its time. `absent`: the toolchain has no kernel checker.",
+              "description": "`passed`: the checker accepted the replay. `failed`: it did not. `stopped`: it hit its time limit. `absent`: the toolchain has no kernel checker.",
               "enum": [
                 "passed",
                 "failed",
@@ -66,12 +66,12 @@
               ]
             },
             "seconds": {
-              "description": "The duration of the replay.",
+              "description": "Duration of the replay, in seconds.",
               "type": "number",
               "minimum": 0
             },
             "output": {
-              "description": "The start of the output of the checker.",
+              "description": "The start of the checker's output.",
               "type": "string"
             }
           }

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:report.response",
   "title": "Response of report",
-  "description": "The report as Markdown in the field `text`, or as JSON in the field `report`.",
+  "description": "The report, as Markdown in `text` or as JSON in `report`; or, for the format `argdown`, the argument maps as Argdown in `text`.",
   "oneOf": [
     {
       "title": "Markdown",
@@ -103,7 +103,7 @@
             },
             "words": {
               "$ref": "urn:baroco:schema:common#/$defs/count",
-              "description": "The number of words. A punctuation mark is not a word here."
+              "description": "The number of words, not counting punctuation marks."
             },
             "counts": {
               "type": "object",
@@ -122,7 +122,7 @@
                 },
                 "hidden": {
                   "$ref": "urn:baroco:schema:common#/$defs/count",
-                  "description": "The findings below the lowest severity, which the report does not show."
+                  "description": "The number of findings below `min_severity`, which the report does not show."
                 },
                 "error": {
                   "$ref": "urn:baroco:schema:common#/$defs/count"
@@ -135,7 +135,7 @@
                 },
                 "open": {
                   "$ref": "urn:baroco:schema:common#/$defs/count",
-                  "description": "The shown findings with no decision."
+                  "description": "The number of shown findings with no decision."
                 }
               }
             },
@@ -181,7 +181,7 @@
               "$ref": "urn:baroco:schema:common#/$defs/rules"
             },
             "waivers": {
-              "description": "Each waiver. A waiver by the tool is a finding with the status `waived`, also one that the report does not show. A waiver in the source is a comment before a block of text: the rule leaves out its hits in the block.",
+              "description": "Every waiver. A waiver by the tool is a finding with the status `waived`, including one that the report does not show. A waiver in the source is a comment before a text block, and its rule ignores its hits in that block.",
               "type": "array",
               "items": {
                 "oneOf": [
@@ -234,7 +234,7 @@
                         "minLength": 1
                       },
                       "hits": {
-                        "description": "The number of hits that the waiver leaves out. A waiver for a rule that did not run leaves out no hit.",
+                        "description": "The number of hits that the waiver hides. A waiver for a rule that did not run hides none.",
                         "type": "integer",
                         "minimum": 0
                       }
@@ -248,13 +248,13 @@
             },
             "inactive_entries": {
               "$ref": "urn:baroco:schema:common#/$defs/count",
-              "description": "The number of lexicon members with a part of speech. They do not apply without a syntax annotation."
+              "description": "The number of lexicon members tagged with a part of speech that did not apply everywhere, because a tagged member matches only where a syntax annotation is in force. It is 0 if every paragraph with words has an annotation in force, and otherwise counts every tagged member."
             },
             "packs": {
               "$ref": "urn:baroco:schema:common#/$defs/packs"
             },
             "registers": {
-              "description": "The words of the document that have a register in the lexicon, in the order of their first places. A register that a reader decided has the name of the reader; a register with no name is in a lexicon file.",
+              "description": "The words of the document that have a register in the lexicon, in order of first occurrence. A register that a reader decided carries the reader's name; one without a name comes from a lexicon file.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -265,7 +265,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "word": {
-                    "description": "The key of the form of the word.",
+                    "description": "The key of the word's form.",
                     "type": "string"
                   },
                   "register": {
@@ -286,7 +286,7 @@
               "$ref": "urn:baroco:schema:common#/$defs/inForce"
             },
             "syntax": {
-              "description": "The stored syntax annotations of the version, in the order of the names of the readers and then of the paragraphs. An annotation is `current` if it is a correct annotation of the words of its paragraph, and `stale` if it is not: no check reads a stale annotation.",
+              "description": "The stored syntax annotations of the version, ordered by reader name and then by paragraph. An annotation is `current` if it is a correct annotation of its paragraph's words, and `stale` otherwise; no check reads a stale annotation.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -313,7 +313,7 @@
               }
             },
             "added": {
-              "description": "The members that readers added to classes of the lexicon, those of the later documents first.",
+              "description": "The members that readers added to lexicon classes, with those from later documents first.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -339,7 +339,7 @@
               }
             },
             "audit": {
-              "description": "The lists of the lexicon audit that the pack `clarity` needs. They read the paragraphs with a syntax annotation in force.",
+              "description": "The lists of the lexicon audit that the `clarity` pack needs. They cover only the paragraphs with a syntax annotation in force.",
               "type": "object",
               "required": [
                 "verbs",
@@ -355,7 +355,7 @@
                   }
                 },
                 "nouns": {
-                  "description": "The nouns that look like nominalisations, with no decision on the class `nominal`.",
+                  "description": "The nouns that look like nominalisations and have no decision on the class `nominal`.",
                   "type": "array",
                   "items": {
                     "$ref": "urn:baroco:schema:common#/$defs/undecided"
@@ -364,7 +364,7 @@
               }
             },
             "certified": {
-              "description": "The packs that are certified for the document. The pack `clarity` is certified if each paragraph with a word has a syntax annotation in force, and the lists of `audit` are empty.",
+              "description": "The packs certified for the document. The `clarity` pack is certified if every paragraph with words has a syntax annotation in force and both `audit` lists are empty.",
               "type": "array",
               "uniqueItems": true,
               "items": {
@@ -374,7 +374,7 @@
               }
             },
             "obligations": {
-              "description": "The obligations of the document: the questions that a reader of the text answers.",
+              "description": "The obligations of the document: the questions that a reader of the text must answer.",
               "type": "object",
               "required": [
                 "counts",
@@ -473,14 +473,14 @@
               }
             },
             "readers": {
-              "description": "The record of each reader with a reading of the version, in the order of the names. The caller declared each record, and the server cannot check it.",
+              "description": "The record of every reader with a reading of the version, in name order. The caller declares each record, and the server cannot check it.",
               "type": "array",
               "items": {
                 "$ref": "urn:baroco:schema:reading#/$defs/reader"
               }
             },
             "readings": {
-              "description": "The readings of the version, in the order of the names of the readers.",
+              "description": "The readings of the version, in reader-name order.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -496,14 +496,14 @@
                     "$ref": "urn:baroco:schema:common#/$defs/reader"
                   },
                   "scope": {
-                    "description": "The paragraphs that the reading reads, in text order: those in which it has a unit or the answer to an obligation.",
+                    "description": "The paragraphs the reading reads, in text order: those in which it has a unit or an answer to an obligation.",
                     "type": "array",
                     "items": {
                       "$ref": "urn:baroco:schema:common#/$defs/paraId"
                     }
                   },
                   "stale": {
-                    "description": "The paragraphs that are stale for the stored reading: no check reads its items for them.",
+                    "description": "The paragraphs that are stale for the stored reading; no check reads its items in them.",
                     "type": "array",
                     "items": {
                       "$ref": "urn:baroco:schema:common#/$defs/paraId"
@@ -511,7 +511,7 @@
                   },
                   "obligations": {
                     "$ref": "urn:baroco:schema:common#/$defs/tally",
-                    "description": "The numbers of the reading for the obligations of the paragraphs that it reads."
+                    "description": "The reading's counts, by kind, for the obligations in the paragraphs it reads."
                   }
                 }
               }
@@ -520,7 +520,7 @@
               "$ref": "urn:baroco:schema:common#/$defs/sheetState"
             },
             "comparisons": {
-              "description": "The comparisons of the version: the intent sheet with each reading, and then each two readings, in the order of the names of the readers. A reading that is not well-formed takes no part in a comparison.",
+              "description": "The comparisons of the version: the intent sheet against each reading, then every pair of readings, in reader-name order. A malformed reading takes no part in a comparison.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -548,7 +548,7 @@
               }
             },
             "coherence": {
-              "description": "What tier T3 knows of the version: the profile of the request, and for each reader with a well-formed reading the paragraphs that an open obligation blocks. `null`: the request has no profile, and the tier did not run.",
+              "description": "What tier T3 knows about the version: the request's profile and, for every reader with a well-formed reading, the paragraphs that an open obligation blocks. `null` if the request has no profile, in which case the tier did not run.",
               "oneOf": [
                 {
                   "type": "null"
@@ -567,7 +567,7 @@
                       "pattern": "^[a-z][a-z0-9-]*$"
                     },
                     "readings": {
-                      "description": "The readings that the tier reads, in the order of the names of their readers.",
+                      "description": "The readings that the tier reads, in reader-name order.",
                       "type": "array",
                       "items": {
                         "type": "object",
@@ -581,7 +581,7 @@
                             "$ref": "urn:baroco:schema:common#/$defs/reader"
                           },
                           "blocked": {
-                            "description": "The paragraphs that the tier does not read for this reading, in the order of the text: a paragraph that the reading reads, with an obligation that has no answer.",
+                            "description": "The paragraphs that the tier skips for this reading, in text order: those the reading reads that have at least one unanswered obligation.",
                             "type": "array",
                             "items": {
                               "type": "object",
@@ -595,7 +595,7 @@
                                   "$ref": "urn:baroco:schema:common#/$defs/paraId"
                                 },
                                 "open": {
-                                  "description": "The number of the obligations of the paragraph with no answer.",
+                                  "description": "The number of unanswered obligations in the paragraph.",
                                   "type": "integer",
                                   "minimum": 1
                                 }
@@ -610,7 +610,7 @@
               ]
             },
             "validity": {
-              "description": "What tier T4 knows of each well-formed reading with forms, with the runs of proof files of the request: the verdict of each step that the text presents as necessary, the consistency of the commitments of the author, and the pairs of units that are held to say one thing. The tier runs no proof file for a report.",
+              "description": "What tier T4 knows about each well-formed reading with forms, using the proof-file runs in the request: the verdict of every step that the text presents as necessary, the consistency of the author's commitments, and the pairs of units taken to say the same thing. A report never runs a proof file.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -630,7 +630,7 @@
                     "minLength": 1
                   },
                   "blocked": {
-                    "description": "The paragraphs that the tier does not read for this reading, in the order of the text: a paragraph that the reading reads, with an obligation that has no answer.",
+                    "description": "The paragraphs that the tier skips for this reading, in text order: those the reading reads that have at least one unanswered obligation.",
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -644,7 +644,7 @@
                           "$ref": "urn:baroco:schema:common#/$defs/paraId"
                         },
                         "open": {
-                          "description": "The number of the obligations of the paragraph with no answer.",
+                          "description": "The number of unanswered obligations in the paragraph.",
                           "type": "integer",
                           "minimum": 1
                         }
@@ -652,7 +652,7 @@
                     }
                   },
                   "steps": {
-                    "description": "The steps that the text presents as necessary, in the order of the map.",
+                    "description": "The steps that the text presents as necessary, in map order.",
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -671,7 +671,7 @@
                             "invalid",
                             "unknown"
                           ],
-                          "description": "The verdict of tier T4. `valid`: the premises of the step entail its conclusion. `invalid`: a finite model makes each premise true and the conclusion false. `unknown`: the checks have no verdict."
+                          "description": "The tier T4 verdict. `valid`: the step's premises entail its conclusion. `invalid`: a finite model makes every premise true and the conclusion false. `unknown`: the checks reached no verdict."
                         },
                         "certificate": {
                           "enum": [
@@ -680,7 +680,7 @@
                             "trivial",
                             "model"
                           ],
-                          "description": "What a verdict rests on. For `valid`: `table` (the truth table of propositional reasoning), `script` (a proof of the tactic set that Lean checked) or `trivial` (the premises are inconsistent). For `invalid`: `model` (a countermodel)."
+                          "description": "What the verdict rests on. For `valid`: `table` (a propositional truth table), `script` (a proof by the tactic set that Lean checked) or `trivial` (the premises are inconsistent). For `invalid`: `model` (a countermodel)."
                         },
                         "stage": {
                           "enum": [
@@ -689,7 +689,7 @@
                             "pending",
                             "budget"
                           ],
-                          "description": "For the verdict `unknown`, the stage at which the procedure stopped. `unformalised`: a proposition of the step has no form. `unsupported`: the step has a modal operator, and a form of the step has a term, an equality or a quantifier. `pending`: the proof file of the step has no run. `budget`: the search found no countermodel, and the run of the proof file gave no proof."
+                          "description": "For the verdict `unknown`: the stage at which the procedure stopped. `unformalised`: a proposition of the step has no form. `unsupported`: the step has a modal operator, and one of its forms has a term, an equality or a quantifier. `pending`: the step's proof file has no run. `budget`: the search found no countermodel, and the run of the proof file found no proof."
                         },
                         "consistency": {
                           "enum": [
@@ -697,10 +697,10 @@
                             "inconsistent",
                             "unknown"
                           ],
-                          "description": "What the checks know of the premises of a step with a form of each proposition. `consistent`: a finite model makes each premise true. `inconsistent`: the premises entail a contradiction."
+                          "description": "For a step whose propositions all have a form: what the checks know about the consistency of its premises. `consistent`: a finite model makes every premise true. `inconsistent`: the premises entail a contradiction."
                         },
                         "frames": {
-                          "description": "For a modal step that the checks read: the frame condition of each modality of the forms of the step, for the name of the modality. The conditions are assumptions of the verdict. Each other step has no such field.",
+                          "description": "For a modal step that the checks evaluate: the frame condition of each modality in its forms, keyed by modality name. The verdict assumes these conditions. Other steps have no such field.",
                           "type": "object",
                           "minProperties": 1,
                           "propertyNames": {
@@ -717,14 +717,14 @@
                           }
                         },
                         "idle": {
-                          "description": "For a step that the truth table or a proof shows to be valid: the premises that the conclusion does not need, in the order of the step. For such a premise, the other premises of the step entail the conclusion. A step whose conclusion repeats one of its premises has none: the checks do not ask.",
+                          "description": "For a step shown valid by truth table or proof: the premises that the conclusion does not need, in step order. Without such a premise, the step's other premises still entail the conclusion. A step whose conclusion repeats one of its premises lists none, because the checks do not test it.",
                           "type": "array",
                           "items": {
                             "$ref": "urn:baroco:schema:reading#/$defs/id"
                           }
                         },
                         "alternatives": {
-                          "description": "For a step with a form of each proposition: the live alternatives of these forms, in the order of the step, each with the verdict of the step if the proposition has this alternative and each other proposition has its first form. A step with no live alternative has no such field.",
+                          "description": "For a step whose propositions all have a form: the live alternatives of those forms, in step order, each with the step's verdict when that proposition takes the alternative and every other proposition keeps its first form. A step with no live alternative has no such field.",
                           "type": "array",
                           "minItems": 1,
                           "items": {
@@ -738,10 +738,10 @@
                             "properties": {
                               "prop": {
                                 "$ref": "urn:baroco:schema:reading#/$defs/id",
-                                "description": "The proposition of the alternative."
+                                "description": "The proposition that has the alternative."
                               },
                               "alt": {
-                                "description": "The number of the alternative among the alternatives of the form of the proposition, from 1.",
+                                "description": "The alternative's position among the proposition's alternative forms, counting from 1.",
                                 "type": "integer",
                                 "minimum": 1
                               },
@@ -771,7 +771,7 @@
                           }
                         },
                         "identified": {
-                          "description": "For a step that is not valid: each pair of symbols of its forms that the reading gives to one word in two places, in the order of the forms, with the verdict of the step if the two are one symbol. A step with no such pair has no such field.",
+                          "description": "For a step that is not valid: each pair of symbols in its forms that the reading assigns to the same word in two places, in form order, with the step's verdict when both are treated as one symbol. A step with no such pair has no such field.",
                           "type": "array",
                           "minItems": 1,
                           "items": {
@@ -784,7 +784,7 @@
                             "additionalProperties": false,
                             "properties": {
                               "symbols": {
-                                "description": "The two symbols: the first one stays, and it is in each place of the second one.",
+                                "description": "The two symbols: the first is kept and takes the place of every occurrence of the second.",
                                 "type": "array",
                                 "minItems": 2,
                                 "maxItems": 2,
@@ -794,7 +794,7 @@
                                 }
                               },
                               "lemma": {
-                                "description": "The lemma of the word that has the two symbols.",
+                                "description": "The lemma of the word to which both symbols are assigned.",
                                 "type": "string",
                                 "minLength": 1
                               },
@@ -824,18 +824,18 @@
                           }
                         },
                         "liberties": {
-                          "description": "The liberties of the forms of the propositions of the step, in the order of the step, each one time: the simplifications that the verdict rests on.",
+                          "description": "The liberties of the step's forms, in step order and without repeats: the simplifications that the verdict rests on.",
                           "type": "array",
                           "items": {
                             "$ref": "urn:baroco:schema:reading#/$defs/liberty"
                           }
                         }
                       },
-                      "description": "A step that the text presents as necessary, with what the tier knows of it."
+                      "description": "A step that the text presents as necessary, with what the tier knows about it."
                     }
                   },
                   "commitments": {
-                    "description": "In a response with the tier T4: what the tier knows of the commitments of the author of the reading. The author is committed to each proposition that the text asserts or denies outside a supposition, and the tier reads the commitments to a proposition with a form.",
+                    "description": "What tier T4 knows about the author's commitments in the reading. The author is committed to every proposition that the text asserts or denies outside any supposition; the tier reads only the commitments to propositions with a form.",
                     "type": "object",
                     "required": [
                       "props",
@@ -859,7 +859,7 @@
                         }
                       },
                       "consistency": {
-                        "description": "What the checks know of the forms of the commitments: one situation makes each of them true (`consistent`), no situation does (`inconsistent`), or the checks do not know (`unknown`).",
+                        "description": "What the checks know about the commitments' forms: some situation makes all of them true (`consistent`), no situation does (`inconsistent`), or the checks cannot tell (`unknown`).",
                         "enum": [
                           "consistent",
                           "inconsistent",
@@ -867,14 +867,14 @@
                         ]
                       },
                       "by": {
-                        "description": "For commitments that are inconsistent: the certificate, which is the truth table or a proof that Lean checked.",
+                        "description": "For inconsistent commitments: the certificate, either the truth table (`table`) or a proof that Lean checked (`script`).",
                         "enum": [
                           "table",
                           "script"
                         ]
                       },
                       "stage": {
-                        "description": "For no answer: the stage at which the procedure stopped.",
+                        "description": "When the consistency is `unknown`: the stage at which the procedure stopped.",
                         "enum": [
                           "unsupported",
                           "pending",
@@ -882,7 +882,7 @@
                         ]
                       },
                       "frames": {
-                        "description": "For commitments with a modal form that the checks read: the frame condition of each modality of the forms, for the name of the modality. The conditions are assumptions of the answer.",
+                        "description": "For commitments with a modal form that the checks evaluate: the frame condition of each modality in the forms, keyed by modality name. The answer assumes these conditions.",
                         "type": "object",
                         "minProperties": 1,
                         "propertyNames": {
@@ -901,7 +901,7 @@
                     }
                   },
                   "restated": {
-                    "description": "In a response with the tier T4: the pairs of units of the reading that are held to say one thing, each with what the forms of the reading say of the second unit. The reading marks a pair with the relation `restatement`, or another reader gives one proposition to the two places.",
+                    "description": "The pairs of units in the reading that are taken to say the same thing, each with what the reading's forms say of the second unit. A pair is two units that the reading joins with the relation `restatement`, or two places to which another reader gives one proposition.",
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -914,7 +914,7 @@
                       "additionalProperties": false,
                       "properties": {
                         "units": {
-                          "description": "The first unit, and the unit that says it again.",
+                          "description": "The first unit, then the unit that restates it.",
                           "type": "array",
                           "minItems": 2,
                           "maxItems": 2,
@@ -923,7 +923,7 @@
                           }
                         },
                         "relation": {
-                          "description": "What the forms say of the second unit: it says what the first unit says (`same`), it says more (`stronger`), it says less (`weaker`), no unit entails the other one (`unrelated`), or the checks do not know (`unknown`).",
+                          "description": "What the forms say of the second unit: it says the same as the first (`same`), more (`stronger`) or less (`weaker`); neither entails the other (`unrelated`); or the checks cannot tell (`unknown`).",
                           "enum": [
                             "same",
                             "stronger",
@@ -937,7 +937,7 @@
                           "type": "boolean"
                         },
                         "readers": {
-                          "description": "The other readers who give one proposition to the two places.",
+                          "description": "The other readers who give both places one proposition.",
                           "type": "array",
                           "items": {
                             "type": "string",
@@ -945,7 +945,7 @@
                           }
                         },
                         "frames": {
-                          "description": "For a pair of units with a modal form that the checks read: the frame condition of each modality of the forms, for the name of the modality. The conditions are assumptions of the answer.",
+                          "description": "For a pair with a modal form that the checks evaluate: the frame condition of each modality in the forms, keyed by modality name. The answer assumes these conditions.",
                           "type": "object",
                           "minProperties": 1,
                           "propertyNames": {
@@ -966,7 +966,7 @@
                   },
                   "awaited": {
                     "$ref": "urn:baroco:schema:common#/$defs/count",
-                    "description": "The number of the proof files that the answers wait for: `check` with the tier T4 runs them."
+                    "description": "The number of proof files that the results wait for; `check` with tier T4 runs them."
                   }
                 }
               }
@@ -996,7 +996,7 @@
           "const": "argdown"
         },
         "text": {
-          "description": "The argument maps of the version as an Argdown document: a section for each well-formed reading with a map.",
+          "description": "The argument maps of the version as an Argdown document, with one section per well-formed reading that has a map.",
           "type": "string",
           "pattern": "^# Argument maps of "
         },

@@ -1,9 +1,8 @@
-"""The acceptance of milestone M1: words and lexical style.
+"""Acceptance tests for words and lexical style.
 
-The specification, section 18, gives the conditions. A session uses each tool
-of the milestone on one document, the worked example of appendix C gives a
-report, a draft of 5,000 words opens in less than 2 seconds, and the two
-documents for a user describe each tool.
+The acceptance conditions: a session uses each tool for words and lexical
+style on one document, the worked example gives a report, a draft of 5,000
+words opens in less than 2 seconds, and the manual describes each tool.
 """
 
 import re
@@ -17,7 +16,7 @@ from mcp.types import TextContent
 
 from baroco_mcp import procs, server
 from tests import oracle
-from tests.helpers import BINARY, PENDING_TOOLS, REPO, WORDS, long_draft, settings
+from tests.helpers import BINARY, REPO, WORDS, long_draft, settings
 
 pytestmark = pytest.mark.anyio
 
@@ -35,10 +34,10 @@ TOOLS = {
     "finding_set",
     "report",
 }
-"""The tools of the milestone."""
+"""The tools for words and lexical style."""
 
 
-async def test_a_session_uses_each_tool_of_the_milestone(tmp_path: Path) -> None:
+async def test_a_session_uses_each_tool_for_words_and_style(tmp_path: Path) -> None:
     """Each tool gives a result on one document, from the first version to the second."""
     draft = (
         "# The claim\n\nKripke says that supervenience is robust, and we delve into the claim.\n\n"
@@ -90,7 +89,7 @@ async def test_a_session_uses_each_tool_of_the_milestone(tmp_path: Path) -> None
 
 
 async def test_the_worked_example_gives_a_report(tmp_path: Path) -> None:
-    """The worked example of appendix C opens with its 34 words and gives a report."""
+    """The worked example opens with its 34 words and gives a report."""
     async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
         opened = await client.call_tool(
             "doc_open", {"text": oracle.WORKED_EXAMPLE, "title": "Worked example"}
@@ -119,17 +118,10 @@ async def test_a_draft_of_5000_words_opens_in_less_than_two_seconds(tmp_path: Pa
     assert elapsed < SECONDS, f"doc_open took {elapsed:.2f} seconds for {words} words"
 
 
-@pytest.mark.parametrize("document", ["README.md", "kit/usage.md"])
-async def test_the_documents_describe_each_tool(document: str) -> None:
-    """The table of tools of each document has one row for each subcommand of the executable.
-
-    The usage text of the kit describes the tools of the server. So it has no
-    row for a subcommand whose tool is not yet written.
-    """
+async def test_the_manual_describes_each_tool() -> None:
+    """The manual's table of tools has a row for each subcommand of the executable."""
     usage = (await procs.run([str(BINARY), "--help"], stdin="")).stdout
     subcommands = [line.strip() for line in usage.split("subcommands:\n")[1].splitlines()]
-    text = (REPO / document).read_text(encoding="utf-8")
+    text = (REPO / "kit" / "usage.md").read_text(encoding="utf-8")
     rows = re.findall(r"^\| `([a-z_]+)` \|", text, flags=re.MULTILINE)
-    pending: frozenset[str] = PENDING_TOOLS if document == "kit/usage.md" else frozenset()
-    assert [name for name in subcommands if name not in rows and name not in pending] == []
-    assert [name for name in rows if name in pending] == []
+    assert [name for name in subcommands if name not in rows] == []

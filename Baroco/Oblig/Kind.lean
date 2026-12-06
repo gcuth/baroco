@@ -1,43 +1,41 @@
 import Baroco.Source.Block
 
 /-!
-# The kinds of obligation
+# Obligation kinds
 
 An obligation is a question that the server puts to the reader of a text, at
 a place in the text: a pronoun asks what it refers to, and a connective asks
-which relation it signals. The specification, section 8.2, gives the kinds.
-This build has the kinds of milestone M3, and the kinds `SCOPE`, `MODAL`,
-`QUANT`, `NEGC` and `TERM` of milestone M4. It has the kind `RANGE` too,
-which is not in that section: the rule `STY-S08` of the specification,
-appendix A, reads the answer of a reader about the scale of a range, and a
-reader gives an answer to an obligation. Of the kinds of milestone M7, it
-has the kinds `DEF`, `CMP`, `EX`, `QUOTE` and `CITE`.
+which relation it signals. `Kind` lists the kinds. Among them, `RANGE` exists
+because the rule `STY-S08` needs a reader's answer about the scale of a range,
+and a reader answers only through obligations.
 
-This module holds the closed lists that the obligations, the triggers of the
-lexicon and the answers of a reading share: the kinds, the relations that a
-connective can signal, and the reasons with which a reader says that a
-question does not apply. It also holds the record of an obligation.
+This module holds the closed lists that obligations, lexicon triggers and
+reading answers share: the kinds, the relations a connective can signal, and
+the reasons a reader can give for saying that a question does not apply. It
+also holds the obligation record.
 
-A reading discharges an obligation with an answer of the form of its kind, or
-with a reason from the closed list of the kind (section 8.1). The lists are
-short. A form with another sense, such as `such` as a word of degree, raises
-no real question (`other-sense`). A form in quoted words is a question for the
-author of those words (`quoted`). Each sentence has a unit, so the kind `UNIT`
-has no reason. A connective with another sense has the relation `none`, which
-is an answer, so the kind `CONN` has only the reason `quoted`. A sentence
-raises the kind `SCOPE` for its scope-bearing words: the reason `other-sense`
-says that fewer than two of them bear scope there. For the kind `NEGC`, the
-same reason says that the words after the negation do not correct a denial,
-as in `not only ... but also`. For the kind `TERM`, it says that the word is
-not the technical term there. For the kind `RANGE`, it says that the words
-give no range, as in `from here it is easy to see`. For the kind `DEF`, it
-says that the phrase names no one thing, as in `on the other hand`. For the
-kind `CMP`, it
-says that the word makes no comparison, as in `more or less`. For the kind
-`EX`, it says that the form introduces no example, as in `consider the
-offer`. For the kind `QUOTE`, it says that the marks quote the words of no
-speaker, as for a word that the text mentions. For the kind `CITE`, it says
-that the mark is no citation of a source.
+A reading discharges an obligation either with an answer of the form its kind
+requires, or with a reason from the kind's closed list. The lists are short.
+A form used in another sense, such as `such` as a word of degree, raises no
+real question (`other-sense`). A form inside quoted words is a question for
+the author of those words (`quoted`). Every sentence has a unit, so `UNIT`
+takes no reason. A connective used in another sense has the relation `none`,
+which is an answer, so `CONN` takes only `quoted`.
+
+Some kinds give `other-sense` a specific meaning:
+
+* `SCOPE`: fewer than two of the sentence's scope-bearing words bear scope
+  there;
+* `NEGC`: the words after the negation do not correct a denial, as in
+  `not only ... but also`;
+* `TERM`: the word is not the technical term there;
+* `RANGE`: the words give no range, as in `from here it is easy to see`;
+* `DEF`: the phrase names no one thing, as in `on the other hand`;
+* `CMP`: the word makes no comparison, as in `more or less`;
+* `EX`: the form introduces no example, as in `consider the offer`;
+* `QUOTE`: the marks quote no speaker's words, as for a word that the text
+  mentions;
+* `CITE`: the mark is not a citation of a source.
 -/
 
 namespace Baroco.Oblig
@@ -46,63 +44,62 @@ open Baroco.Source
 
 /-- A kind of obligation. -/
 inductive Kind where
-  /-- What is said here, with what force, by whom? Each sentence raises it. -/
+  /-- Asks what is said here, with what force and by whom. Every sentence raises it. -/
   | unit
-  /-- What does it refer to? -/
+  /-- Asks what the words refer to. -/
   | ref
-  /-- Which relation, between which units? -/
+  /-- Asks which relation a connective signals, and between which units. -/
   | conn
-  /-- Whose view is this, how far does it extend, and does the author endorse it? -/
+  /-- Asks whose view this is, how far it extends, and whether the author endorses it. -/
   | attr
-  /-- What in the text supports the marked claim? -/
+  /-- Asks what in the text supports the marked claim. -/
   | stance
-  /-- Is it a real question, and where is it answered? Each sentence that ends in a question
-  mark raises it. -/
+  /-- Asks whether a question is real, and where it is answered. Every sentence that ends in a
+  question mark raises it. -/
   | quest
-  /-- What is promised, and where is it delivered? -/
+  /-- Asks what is promised, and where it is delivered. -/
   | prom
-  /-- What does it point at? -/
+  /-- Asks what the words point at. -/
   | back
-  /-- Which takes scope over which? A sentence with two scope-bearing words or more raises
-  it. -/
+  /-- Asks which item takes scope over which. A sentence with two or more scope-bearing words
+  raises it. -/
   | scope
-  /-- Which kind of modality? -/
+  /-- Asks which kind of modality is meant. -/
   | modal
-  /-- How many, of which domain? -/
+  /-- Asks how many, and over which domain. -/
   | quant
-  /-- Was the denied claim put forward, and where? A negation with a correction after it
-  raises it: `not ..., but ...`. -/
+  /-- Asks whether the denied claim was put forward, and where. A negation followed by a
+  correction raises it: `not ..., but ...`. -/
   | negc
-  /-- Which sense? The first use of a word with the register `technical` raises it, and each
-  use of such a word that has senses in the lexicon. -/
+  /-- Asks which sense is meant. The first use of a word with the register `technical` raises
+  it, and so does every use of such a word that has senses in the lexicon. -/
   | term
-  /-- What makes it definite? A singular noun phrase with the determiner `the` raises it, if
-  no earlier word of the document mentions its noun. Only a paragraph with a syntax
-  annotation has such obligations. -/
+  /-- Asks what makes a phrase definite. A singular noun phrase with the determiner `the`
+  raises it if no earlier word of the document mentions its noun. Only paragraphs with a
+  syntax annotation have these obligations. -/
   | definite
-  /-- What does it compare with? A comparative with no end form after it raises it: `the
-  new tool is faster`, with no `than`. -/
+  /-- Asks what something is compared with. A comparative with no end form after it raises
+  it: `the new tool is faster`, with no `than`. -/
   | cmp
-  /-- Which general claim does it give an example of? -/
+  /-- Asks which general claim an example illustrates. -/
   | ex
-  /-- Who is quoted? Each quotation raises it. -/
+  /-- Asks who is quoted. Every quotation raises it. -/
   | quote
-  /-- Which claim does the citation support? Each sentence with a citation raises it. -/
+  /-- Asks which claim a citation supports. Every sentence with a citation raises it. -/
   | cite
-  /-- Which scale joins the two ends of the range? The start form of a range with its end
-  form after it raises it: `from ... to ...`. -/
+  /-- Asks which scale joins the two ends of a range. The start form of a range followed by
+  its end form raises it: `from ... to ...`. -/
   | range
   deriving DecidableEq, Repr
 
 namespace Kind
 
-/-- Each kind of this build, in the order of the specification. The kind `RANGE` is the last
-one: the specification does not have it. -/
+/-- All kinds, in the order that `rank` follows. -/
 def all : List Kind :=
   [.unit, .ref, .conn, .attr, .stance, .quest, .prom, .back, .scope, .modal, .quant, .negc,
    .term, .definite, .cmp, .ex, .quote, .cite, .range]
 
-/-- The name of a kind, as the id of an obligation has it. -/
+/-- Name of a kind, as it appears in an obligation id. -/
 def name : Kind → String
   | .unit => "UNIT"
   | .ref => "REF"
@@ -124,35 +121,34 @@ def name : Kind → String
   | .cite => "CITE"
   | .range => "RANGE"
 
-/-- The kind with the name `name`. -/
+/-- Parses a kind from its name. -/
 def parse (name : String) : Option Kind := all.find? (·.name == name)
 
-/-- The place of a kind in the order of the kinds. -/
+/-- Position of a kind in `all`. -/
 def rank (kind : Kind) : Nat := (all.takeWhile (· != kind)).length
 
-/-- Has the lexicon forms for the kind? A sentence raises the kinds `UNIT` and `QUEST`, so
-these two have no forms. A word with the register `technical` raises the kind `TERM`: the
-registers of the lexicon are no forms of a kind. A noun phrase of a syntax annotation raises
-the kind `DEF`, a quotation raises the kind `QUOTE`, and a citation raises the kind `CITE`. -/
+/-- Whether the lexicon has forms for the kind. Sentences raise `UNIT` and `QUEST`, so these
+have no forms. A word with the register `technical` raises `TERM`, and registers are not forms
+of a kind. A noun phrase of a syntax annotation raises `DEF`, a quotation raises `QUOTE`, and
+a citation raises `CITE`. -/
 def hasTriggers : Kind → Bool
   | .unit | .quest | .term | .definite | .quote | .cite => false
   | _ => true
 
-/-- Does a form of the kind raise an obligation at each place where it matches the words?
-The forms of the kind `SCOPE` do not: they are scope-bearing forms, and a sentence with two
-scope-bearing items or more raises one obligation. The forms of the kinds `NEGC` and `RANGE`
-do not: a negation with a correction form after it raises one obligation, and so does the
-start form of a range with its end form after it. The forms of the kind `CMP` do not: a
-comparative raises an obligation only if no end form follows it. -/
+/-- Whether a form of the kind raises an obligation at every place where it matches the words.
+`SCOPE` forms do not: they are scope-bearing, and a sentence with two or more scope-bearing
+items raises one obligation. `NEGC` and `RANGE` forms do not: a negation followed by a
+correction form raises one obligation, and so does the start form of a range followed by its
+end form. `CMP` forms do not: a comparative raises an obligation only if no end form follows
+it. -/
 def raisesAtTrigger : Kind → Bool
   | .unit | .quest | .scope | .negc | .term | .definite | .cmp | .quote | .cite | .range => false
   | _ => true
 
-/-- The kinds whose forms are scope-bearing (the specification, appendix B): the forms of
-the kind `SCOPE`, the modal words and the quantifiers. -/
+/-- Kinds whose forms are scope-bearing: `SCOPE` forms, modal words and quantifiers. -/
 def scopeBearing : List Kind := [.scope, .modal, .quant]
 
-/-- The name of the form of answer that discharges an obligation of the kind. -/
+/-- Name of the answer form that discharges an obligation of the kind. -/
 def answerType : Kind → String
   | .unit => "units"
   | .ref => "reference"
@@ -176,30 +172,30 @@ def answerType : Kind → String
 
 end Kind
 
-/-- A reason with which a reader says that the question of an obligation does not apply. -/
+/-- A reason a reader gives for saying that an obligation's question does not apply. -/
 inductive NaReason where
-  /-- The form has another sense here, and this sense raises no such question. -/
+  /-- The form has another sense here, which raises no such question. -/
   | otherSense
-  /-- The form is in quoted words: the question is for the author of those words. -/
+  /-- The form is inside quoted words, so the question is for the author of those words. -/
   | quoted
   deriving DecidableEq, Repr
 
 namespace NaReason
 
-/-- Each reason. -/
+/-- All reasons. -/
 def all : List NaReason := [.otherSense, .quoted]
 
-/-- The name of a reason on the wire. -/
+/-- Name of a reason on the wire. -/
 def name : NaReason → String
   | .otherSense => "other-sense"
   | .quoted => "quoted"
 
-/-- The reason with the name `name`. -/
+/-- Parses a reason from its name. -/
 def parse (name : String) : Option NaReason := all.find? (·.name == name)
 
 end NaReason
 
-/-- The closed list of the reasons of a kind. -/
+/-- The closed list of reasons that a kind accepts. -/
 def Kind.naReasons : Kind → List NaReason
   | .unit => []
   | .conn | .quest => [.quoted]
@@ -207,8 +203,7 @@ def Kind.naReasons : Kind → List NaReason
   | .definite | .cmp | .ex | .quote | .cite | .range =>
     [.otherSense, .quoted]
 
-/-- The relation that a connective signals between two units of a text (the specification,
-section 7.4). -/
+/-- Relation that a connective signals between two units of a text. -/
 inductive Link where
   /-- The text offers the first unit as a reason to accept the second. -/
   | inference
@@ -218,9 +213,9 @@ inductive Link where
   | condition
   /-- The text grants the first unit and holds to the second. -/
   | concession
-  /-- The two units are in contrast. -/
+  /-- The two units contrast. -/
   | contrast
-  /-- The two units are in an order in time. -/
+  /-- The two units are ordered in time. -/
   | temporal
   /-- The first unit is the purpose of the second. -/
   | purpose
@@ -228,7 +223,7 @@ inductive Link where
   | elaboration
   /-- The second unit is an instance of the first. -/
   | instance
-  /-- The second unit says the first again. -/
+  /-- The second unit restates the first. -/
   | restatement
   /-- The two units are alternatives. -/
   | alternative
@@ -240,7 +235,7 @@ inductive Link where
 
 namespace Link
 
-/-- Each relation, in the order of the specification. -/
+/-- All relations. -/
 def all : List Link :=
   [.inference, .explanation, .condition, .concession, .contrast, .temporal, .purpose,
    .elaboration, .instance, .restatement, .alternative, .addition, .unrelated]
@@ -261,7 +256,7 @@ def name : Link → String
   | .addition => "addition"
   | .unrelated => "none"
 
-/-- The relation with the name `name`. -/
+/-- Parses a relation from its name. -/
 def parse (name : String) : Option Link := all.find? (·.name == name)
 
 end Link
@@ -270,23 +265,23 @@ end Link
 inductive Origin where
   /-- A sentence of the paragraph. -/
   | sentence
-  /-- A clause of the syntax annotation of the paragraph. -/
+  /-- A clause in the paragraph's syntax annotation. -/
   | clause
-  /-- The subject of a clause of the syntax annotation of the paragraph. -/
+  /-- The subject of a clause in the paragraph's syntax annotation. -/
   | subject
-  /-- A word that the syntax annotation of the paragraph gives the comparative degree. -/
+  /-- A word that the paragraph's syntax annotation marks with the comparative degree. -/
   | comparative
-  /-- A noun phrase of the syntax annotation of the paragraph. -/
+  /-- A noun phrase in the paragraph's syntax annotation. -/
   | phrase
   /-- A quotation: the words between two quotation marks, or a block quotation. -/
   | quotation
-  /-- A citation of a source, or the citations of one sentence. -/
+  /-- A citation of a source, or all citations of one sentence. -/
   | citation
-  /-- A trigger of the lexicon, with its text. -/
+  /-- A lexicon trigger, with its text. -/
   | trigger (text : String)
-  /-- A word with the register `technical` in the lexicon, with the key of the term: the
-  word of the lexicon that has the register. `senses` has the ids of the senses that the
-  lexicon gives to the term, if the text uses it in more than one sense. -/
+  /-- A word with the register `technical`, with the key of the term (the lexicon word that
+  has the register). `senses` holds the sense ids that the lexicon assigns to the term, if the
+  text uses it in more than one sense. -/
   | term (key : String) (senses : List String := [])
   deriving DecidableEq, Repr
 
@@ -304,49 +299,47 @@ def name : Origin → String
   | .trigger _ => "trigger"
   | .term .. => "term"
 
-/-- The text of the trigger, if a trigger raised the obligation. -/
+/-- Text of the trigger, if a trigger raised the obligation. -/
 def triggerText : Origin → Option String
   | .trigger text => some text
   | _ => none
 
-/-- The key of the term, if a technical term raised the obligation. -/
+/-- Key of the term, if a technical term raised the obligation. -/
 def termKey : Origin → Option String
   | .term key _ => some key
   | _ => none
 
-/-- The ids of the senses of the term, if a technical term with senses raised the
-obligation. -/
+/-- Sense ids of the term, if a technical term with senses raised the obligation. -/
 def senses : Origin → List String
   | .term _ found => found
   | _ => []
 
 end Origin
 
-/-- The key of an obligation: its paragraph, its kind and its first word. A paragraph has
-one obligation of a kind at a word, at most. -/
+/-- Key of an obligation: its paragraph, kind and first word. A paragraph has at most one
+obligation of a kind at a word. -/
 structure Key where
   /-- The paragraph. -/
   para : ParaId
   /-- The kind. -/
   kind : Kind
-  /-- The number of the first word. -/
+  /-- Number of the first word. -/
   word : Nat
   deriving DecidableEq, Repr
 
 namespace Key
 
-/-- The text of a key: `O`, the paragraph, the kind and the first word, as in
-`O:p01:CONN:6`. -/
+/-- Text of a key: `O`, the paragraph, the kind and the first word, as in `O:p01:CONN:6`. -/
 def toString (key : Key) : String := s!"O:{key.para}:{key.kind.name}:{key.word}"
 
-/-- The parts of some characters between the colons. -/
+/-- Splits characters at the colons. -/
 private def parts (text : List Char) : List (List Char) :=
   text.foldr (init := [[]]) fun char found =>
     match found with
     | part :: rest => if char == ':' then [] :: part :: rest else (char :: part) :: rest
     | [] => [[char]]
 
-/-- The key with the text `text`, if `text` is the text of a key. -/
+/-- Parses a key from its text. Returns `none` unless `text` is exactly the text of a key. -/
 def parse (text : String) : Option Key :=
   match parts text.toList with
   | [['O'], para, kind, word] =>
@@ -357,9 +350,8 @@ def parse (text : String) : Option Key :=
     | _, _ => none
   | _ => none
 
-/-- Is the key `first` before the key `second`: by the paragraph, then by the word, then by
-the kind? This is the order of the obligations of a document whose paragraphs are in the
-order of their ids. -/
+/-- Whether key `first` comes before key `second`: by paragraph, then word, then kind. This is
+the order of a document's obligations when its paragraphs are in id order. -/
 def isBefore (first second : Key) : Bool :=
   first.para.number < second.para.number ||
   (first.para == second.para &&
@@ -380,8 +372,8 @@ structure Obligation where
   question : String
   /-- What raised the obligation. -/
   origin : Origin
-  /-- For the kind `SCOPE`: the words of each scope-bearing item, in text order. An answer
-  names an item by its first word. -/
+  /-- For `SCOPE`: the words of every scope-bearing item, in text order. An answer names an
+  item by its first word. -/
   items : List Span := []
   deriving DecidableEq, Repr
 
@@ -391,32 +383,32 @@ namespace Obligation
 def key (obligation : Obligation) : Key :=
   { para := obligation.para, kind := obligation.kind, word := obligation.span.start }
 
-/-- The id of an obligation: the text of its key, as in `O:p01:CONN:6`. The id does not
-change when another paragraph changes. -/
+/-- Id of an obligation: the text of its key, as in `O:p01:CONN:6`. The id does not change
+when another paragraph changes. -/
 def id (obligation : Obligation) : String := obligation.key.toString
 
-/-- The name of the form of answer that discharges the obligation. -/
+/-- Name of the answer form that discharges the obligation. -/
 def answerType (obligation : Obligation) : String := obligation.kind.answerType
 
 end Obligation
 
-/-- A place where a narrow trigger matches the words and raises no obligation. -/
+/-- A place where a narrow trigger matches the words but raises no obligation. -/
 structure Silent where
-  /-- The kind of obligation of the trigger. -/
+  /-- Kind of obligation of the trigger. -/
   kind : Kind
   /-- The paragraph. -/
   para : ParaId
-  /-- The words that the trigger matches. -/
+  /-- Words that the trigger matches. -/
   span : Span
-  /-- The text of the trigger. -/
+  /-- Text of the trigger. -/
   trigger : String
   deriving DecidableEq, Repr
 
-/-- The obligations of a document, and the silent places of its narrow triggers. -/
+/-- A document's obligations, and the silent places of its narrow triggers. -/
 structure Raised where
   /-- The obligations, in text order. -/
   obligations : List Obligation := []
-  /-- The places where a narrow trigger raised no obligation, in text order. -/
+  /-- Places where a narrow trigger raised no obligation, in text order. -/
   silent : List Silent := []
   deriving DecidableEq, Repr
 

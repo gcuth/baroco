@@ -47,8 +47,7 @@ def unit (id : String) (start stop : Nat) : String :=
   s!"\{\"id\": \"{id}\", \"para\": \"p01\", \"span\": [{start}, {stop}], \"force\": \"assert\", " ++
   "\"holder\": \"author\", \"ctx\": \"root\"}"
 
-/-- The reading of the worked example of the specification, appendix C, by the reader `b1`:
-the layers L3 and L4. -/
+/-- The reading of the worked example by the reader `b1`: layers L3 and L4. -/
 def worked : String :=
   "{\"reader\": " ++ b1 ++ ", " ++
   "\"chains\": [{\"id\": \"e1\", \"label\": \"the first cause\", \"kind\": \"abstract\", " ++

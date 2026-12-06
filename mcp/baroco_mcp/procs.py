@@ -1,12 +1,11 @@
 """Child processes.
 
-Each child runs in its own process group. When the caller is cancelled, for
-example by a timeout, the whole group is killed, so no process outlives the
-call that started it.
+Every child runs in its own process group. When the caller is cancelled, by a timeout for
+example, the whole group is killed, so no process outlives the call that started it.
 
-`call` adds the protocol of the `baroco` executable: one JSON request on
-standard input, one JSON response on standard output, and the exit codes 0
-(a result) and 2 (a rejected request).
+`call` adds the protocol of the `baroco` executable on top: one JSON request on standard
+input, one JSON response on standard output, and exit code 0 for a result or 2 for a
+rejected request.
 """
 
 import contextlib
@@ -29,46 +28,46 @@ EXIT_RESULT = 0
 EXIT_REJECTED = 2
 
 ERROR_TEXT_LIMIT = 2000
-"""The number of characters of standard error that a failure message keeps."""
+"""Number of trailing characters of standard error that a failure message keeps."""
 
 
 @dataclass(frozen=True, slots=True)
 class Result:
-    """The end of a child process."""
+    """Outcome of a finished child process."""
 
     returncode: int
     stdout: str
     stderr: str
     seconds: float
-    """The time that the child ran."""
+    """How long the child ran, in seconds."""
 
 
-class Rejected(Exception):  # noqa: N818 - a rejection is an answer, not an error of the tool
-    """`baroco` rejected the request. The message says how to correct the request."""
+class Rejected(Exception):  # noqa: N818 - a rejection is an answer, not a fault of the tool
+    """`baroco` rejected the request. The message says how to correct it."""
 
     def __init__(self, code: str, message: str) -> None:
-        """Keep the code of the rejection; the message is the text of the exception."""
+        """Store the rejection code; the message becomes the text of the exception."""
         super().__init__(message)
         self.code = code
 
 
 class Failed(Exception):  # noqa: N818 - the name pairs with `Rejected`
-    """`baroco` gave no response. This is a fault of the tool, not of the request."""
+    """`baroco` returned no response. This is a fault of the tool, not of the request."""
 
 
 def _kill_group(pid: int) -> None:
-    """Kill each process in the process group that `pid` leads."""
+    """Kill every process in the process group that `pid` leads."""
     with contextlib.suppress(ProcessLookupError):
         os.killpg(pid, signal.SIGKILL)
 
 
 async def _drain(stream: ByteReceiveStream, chunks: list[bytes]) -> None:
-    """Append each chunk of `stream` to `chunks`."""
+    """Append every chunk read from `stream` to `chunks`."""
     chunks.extend([chunk async for chunk in stream])
 
 
 async def _feed(stream: ByteSendStream, data: bytes) -> None:
-    """Write `data` to `stream` and close it. A child can end before it reads its input."""
+    """Write `data` to `stream` and close it, even if the child exits before reading it all."""
     with contextlib.suppress(anyio.BrokenResourceError):
         if data:
             await stream.send(data)
@@ -82,13 +81,13 @@ async def run(
     cwd: Path | None = None,
     env: Mapping[str, str] | None = None,
 ) -> Result:
-    """Run a program in its own process group and wait for its end.
+    """Run a program in its own process group and wait for it to finish.
 
-    The child gets `stdin` as UTF-8 on standard input. It has the environment
-    of this process, with the variables of `env` in the place of its own. If the caller is
-    cancelled before the child ends, each process of the group is killed. To
-    limit the time of a child, call this function in a cancel scope with a
-    deadline. Output that is not UTF-8 is kept with replacement characters.
+    The child receives `stdin`, encoded as UTF-8, on standard input. It inherits the
+    environment of this process, with the variables in `env` overriding it. If the caller is
+    cancelled before the child ends, every process in the group is killed; to limit a
+    child's run time, call this function inside a cancel scope with a deadline. Output that
+    is not valid UTF-8 is decoded with replacement characters.
 
     Raises:
         OSError: The program cannot start.
@@ -106,7 +105,7 @@ async def run(
         env={**os.environ, **(env or {})},
         start_new_session=True,
     ) as process:
-        # `open_process` gives each pipe that the call asks for; its type cannot say so.
+        # `open_process` returns every pipe the call requests, but its types cannot say so.
         child_in = cast("ByteSendStream", process.stdin)
         child_out = cast("ByteReceiveStream", process.stdout)
         child_err = cast("ByteReceiveStream", process.stderr)
@@ -128,7 +127,7 @@ async def run(
 
 
 def _json_object(text: str) -> dict[str, JSON] | None:
-    """Return the JSON object in `text`, or `None` if `text` is not one JSON object."""
+    """Return `text` parsed as a JSON object, or `None` if it is not a single JSON object."""
     try:
         value = json.loads(text)
     except json.JSONDecodeError:
@@ -141,18 +140,18 @@ async def call(
     subcommand: str,
     request: Mapping[str, JSON],
     *,
-    timeout: float,  # noqa: ASYNC109 - each child must have a time limit, so it is not optional
+    timeout: float,  # noqa: ASYNC109 - every child needs a time limit, so this is required
 ) -> dict[str, JSON]:
-    """Send one request to a subcommand of `baroco` and return its result.
+    """Send one request to a `baroco` subcommand and return its response.
 
-    The request gets the schema id. The result is the response object of the
+    The schema id is added to the request. The result is the response object of the
     subcommand.
 
     Raises:
         Rejected: The subcommand rejected the request (exit code 2).
-        Failed: The executable gave no response: it is absent, it ended with
-            another exit code, it did not end in `timeout` seconds, or its
-            output is not a response of this schema.
+        Failed: The executable returned no response: it cannot start, exited with another
+            code, did not finish within `timeout` seconds, or wrote output that is not a
+            response in this schema.
 
     """
     name = f"baroco {subcommand}"
@@ -185,7 +184,11 @@ async def call(
 
 
 def _rejection(name: str, response: Mapping[str, JSON]) -> Rejected | Failed:
-    """Return the exception for the response of a subcommand that ended with exit code 2."""
+    """Return the exception for a response with exit code 2.
+
+    The exception is `Rejected` if the response carries an error code and message, and
+    `Failed` otherwise.
+    """
     error = response.get("error")
     if isinstance(error, Mapping):
         code, message = error.get("code"), error.get("message")

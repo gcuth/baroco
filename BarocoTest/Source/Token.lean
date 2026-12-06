@@ -3,8 +3,8 @@ import Baroco.Source.Token
 /-!
 # Tests for `Baroco.Source.Token`
 
-Each rule of the tokenizer (specification, section 7.2) has cases where the
-rule applies and cases where it does not.
+Each rule of the tokenizer has cases where the rule applies and cases where it
+does not.
 -/
 
 namespace BarocoTest.Source.Token
@@ -154,13 +154,13 @@ def wordPlaces (text : String) : List (Nat × Nat × Nat × Nat) :=
 #guard wordPlaces "cannot" = [(0, 0, 0, 3), (1, 0, 3, 6)]
 #guard wordPlaces "" = []
 
-/-- The paragraph of the worked example (specification, appendix C). -/
+/-- The paragraph of the worked example. -/
 def workedExample : String :=
   "Every event has a cause. So there is something that caused every event. " ++
   "If something caused every event, it existed before anything else. " ++
   "Therefore something existed before anything else."
 
--- The words of the worked example have the ids of appendix C: 0 to 33.
+-- The worked example has 34 words, with the ids 0 to 33.
 #guard wordForms workedExample =
   ["Every", "event", "has", "a", "cause", ".",
    "So", "there", "is", "something", "that", "caused", "every", "event", ".",

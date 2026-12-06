@@ -4,9 +4,8 @@ import Baroco.Report.Render
 # Tests for `Baroco.Report.Render`
 
 The golden tests in `fixtures/golden/report` compare whole reports. These
-tests look at the parts that the style rules of this build cannot yet reach:
-findings below the lowest severity, findings about the document, and a rule
-that did not run.
+tests look at the parts that the style rules cannot reach: findings below the
+lowest severity, findings about the document, and a rule that did not run.
 -/
 
 namespace BarocoTest.Report.Render

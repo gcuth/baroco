@@ -4,31 +4,29 @@ import Baroco.Read.Answer
 import Baroco.Read.Ctx
 
 /-!
-# The argument map of a reading
+# Argument map
 
-The argument map is layer L5 of a reading (the specification, sections 7.4
-and 11.1). It says what the text argues, in the words of the reader:
+The argument map is layer L5 of a reading. It records what the text argues, in the reader's
+words:
 
-* a proposition is something that the text says or needs. It has a gloss and
-  a kind. A unit of the reading can express propositions;
-* a step offers premises as reasons to accept a conclusion. The premises and
-  the conclusion are propositions. A step has a mode, as an inference has. Its
-  marker is the connective that signals it in the text: the obligation of the
-  kind `CONN` that the reader answers with an inference. A step that the text
-  does not signal has no marker. A step is in a context, as a unit is. A step
-  can have a scheme, and then each premise fills a slot of the scheme
-  (`Baroco/Arg/Scheme.lean`). The reader can raise critical questions of
-  the scheme: the questions that the text leaves open;
-* an attack says that one step attacks another one, in one of the three ways
-  of ASPIC+: it rebuts the conclusion, it undercuts the inference, or it
-  undermines a premise. An attack that undermines names the premise;
-* the thesis is one proposition.
+* A proposition is something the text says or needs. It has a gloss and a kind. A unit of the
+  reading can express propositions.
+* A step offers premises as reasons to accept a conclusion; both are propositions. Like an
+  inference, a step has a mode. Its marker is the connective that signals it in the text: the
+  `CONN` obligation that the reader answers with an inference. A step the text does not signal
+  has no marker. Like a unit, a step sits in a context. A step can name a scheme
+  (`Baroco/Arg/Scheme.lean`), and then each premise fills a slot of the scheme. The reader can
+  raise those critical questions of the scheme that the text leaves open.
+* An attack says that one step attacks another, in one of the three ASPIC+ ways: it rebuts
+  the conclusion, undercuts the inference, or undermines a premise. An attack that undermines
+  names the premise.
+* The thesis is one proposition.
 
-The specification gives an attack no id. An attack has one here, so that a
-reader can send and remove each item of a map by its id.
+Every item, attacks included, has an id, so that a reader can send and remove each item of a
+map by its id.
 
-This module has the data. The checks of the form of a map are with the
-checks of the form of a reading (`Baroco/Read/Wf.lean`).
+This module holds only the data. The well-formedness checks of a map live with those of a
+reading (`Baroco/Read/Wf.lean`).
 -/
 
 namespace Baroco.Arg
@@ -44,18 +42,18 @@ inductive PropKind where
   | definition
   /-- Something that somebody saw or measured. -/
   | observation
-  /-- Something is good, bad, right or wrong. -/
+  /-- That something is good, bad, right or wrong. -/
   | value
-  /-- A proposition of no other kind. -/
+  /-- Any other proposition. -/
   | other
   deriving DecidableEq, Repr
 
 namespace PropKind
 
-/-- Each kind, in the order of the specification. -/
+/-- All kinds. -/
 def all : List PropKind := [.claim, .definition, .observation, .value, .other]
 
-/-- The name of a kind on the wire. -/
+/-- Wire name of a kind. -/
 def name : PropKind → String
   | .claim => "claim"
   | .definition => "definition"
@@ -63,16 +61,16 @@ def name : PropKind → String
   | .value => "value"
   | .other => "other"
 
-/-- The kind with the name `name`. -/
+/-- Parses a kind from its wire name. -/
 def parse (name : String) : Option PropKind := all.find? (·.name == name)
 
 end PropKind
 
-/-- A proposition of a map. -/
+/-- A proposition of an argument map. -/
 structure Proposition where
-  /-- The id of the proposition, such as `P1`. -/
+  /-- Id of the proposition, such as `P1`. -/
   id : String
-  /-- What the proposition says, in the words of the reader. -/
+  /-- What the proposition says, in the reader's words. -/
   gloss : String
   /-- The kind of the proposition. -/
   kind : PropKind := .claim
@@ -80,47 +78,45 @@ structure Proposition where
 
 /-- A step of a map: the text offers the premises as reasons to accept the conclusion. -/
 structure Step where
-  /-- The id of the step, such as `s1`. -/
+  /-- Id of the step, such as `s1`. -/
   id : String
-  /-- The premises, each by the id of its proposition. -/
+  /-- Premises, by proposition id. -/
   prems : List String
-  /-- The conclusion, by the id of its proposition. -/
+  /-- Conclusion, by proposition id. -/
   concl : String
-  /-- Does the text present the conclusion as necessary, or as supported? -/
+  /-- Whether the text presents the conclusion as necessary or as merely supported. -/
   mode : Mode
-  /-- The obligation of the kind `CONN` whose connective signals the step, if the text
-  signals the step. -/
+  /-- The `CONN` obligation whose connective signals the step, if the text signals it. -/
   marker : Option Key
-  /-- The context of the step. -/
+  /-- Context of the step. -/
   ctx : Ctx
-  /-- The scheme of the step, if the reader gave one. -/
+  /-- Scheme of the step, if the reader gave one. -/
   scheme : Option Scheme := none
-  /-- The slot of the scheme that each premise fills: the id of the premise, and the slot. -/
+  /-- The scheme slot that each premise fills, as pairs of premise id and slot. -/
   slots : List (String × Slot) := []
-  /-- The critical questions of the scheme that the reader raises: the text leaves them
-  open, and the answer matters to the conclusion. Each is the number of a question in the
-  list of the scheme, and the first question has the number 1. -/
+  /-- Critical questions of the scheme that the reader raises: the text leaves them open, and
+  their answer matters to the conclusion. Each is a 1-based index into the scheme's list of
+  questions. -/
   raised : List Nat := []
   deriving DecidableEq, Repr
 
-/-- The critical question with the number `number` of the scheme of a step, with the way of
-the attack that it brings. The first question has the number 1. A step with no scheme has no
-question. -/
+/-- The critical question with the given 1-based number in the step's scheme, with the way it
+attacks. Returns `none` for 0, for a number past the end of the list, and for a step with no
+scheme. -/
 def Step.question? (step : Step) (number : Nat) : Option (String × How) :=
   if number == 0 then none else step.scheme.bind fun scheme => scheme.questions[number - 1]?
 
-/-- An attack of a map: one step attacks another step. -/
+/-- An attack in a map: one step attacks another. -/
 structure Attack where
-  /-- The id of the attack, such as `a1`. -/
+  /-- Id of the attack, such as `a1`. -/
   id : String
-  /-- The step that attacks, by its id. -/
+  /-- Id of the attacking step. -/
   src : String
-  /-- The step that the attack is on, by its id. -/
+  /-- Id of the attacked step. -/
   tgt : String
-  /-- The way of the attack. -/
+  /-- How the step attacks. -/
   how : How
-  /-- For an attack that undermines: the premise that it denies, by the id of the
-  proposition. -/
+  /-- For an attack that undermines: the proposition id of the premise it denies. -/
   on : Option String := none
   deriving DecidableEq, Repr
 
@@ -132,44 +128,45 @@ structure ArgMap where
   steps : List Step := []
   /-- The attacks. -/
   attacks : List Attack := []
-  /-- The thesis, by the id of its proposition, if the reader names one. -/
+  /-- Proposition id of the thesis, if the reader names one. -/
   thesis : Option String := none
   deriving DecidableEq, Repr
 
 namespace ArgMap
 
-/-- Has the map no item and no thesis? A reading with such a map has no layer L5. -/
+/-- Whether the map has no items and no thesis. A reading with such a map has no layer L5. -/
 def isEmpty (map : ArgMap) : Bool :=
   map.props.isEmpty && map.steps.isEmpty && map.attacks.isEmpty && map.thesis.isNone
 
-/-- The ids of the propositions, of the steps and of the attacks of a map. -/
+/-- Ids of all propositions, steps and attacks of a map. -/
 def ids (map : ArgMap) : List String :=
   map.props.map (·.id) ++ map.steps.map (·.id) ++ map.attacks.map (·.id)
 
-/-- The proposition with the id `id`, if the map has one. -/
+/-- The proposition with the given id, if the map has one. -/
 def prop? (map : ArgMap) (id : String) : Option Proposition := map.props.find? (·.id == id)
 
-/-- A proposition as text: its id and its gloss, as in `P1 "Each event has some cause."`. A
-proposition that the map does not have has its id only. -/
+/-- Renders a proposition as its id and gloss, as in `P1 "Each event has some cause."`. An id
+that the map does not contain renders as the bare id. -/
 def propText (map : ArgMap) (id : String) : String :=
   id ++ (((map.prop? id).map fun found => s!" \"{found.gloss}\"").getD "")
 
-/-- The step with the id `id`, if the map has one. -/
+/-- The step with the given id, if the map has one. -/
 def step? (map : ArgMap) (id : String) : Option Step := map.steps.find? (·.id == id)
 
-/-- The steps that have the obligation with the key `key` as their marker. -/
+/-- Steps whose marker is the obligation with the given key. -/
 def markedBy (map : ArgMap) (key : Key) : List Step :=
   map.steps.filter (·.marker == some key)
 
-/-- The steps that argue for a proposition: the steps with a premise that conclude it. A
-step with no premise is a position of a holder, and no argument. -/
+/-- Steps that argue for a proposition: those with at least one premise that conclude it. A
+step with no premises records a holder's position, not an argument. -/
 def arguing (map : ArgMap) (prop : String) : List Step :=
   map.steps.filter fun step => step.concl == prop && !step.prems.isEmpty
 
-/-- The propositions under the propositions `todo`, with those of `seen`: each of them, and
-the premises of each step that argues for one of them. Each round takes one proposition, and
-a step gives its premises one time, so the search ends before `fuel` does if `fuel` is not
-smaller than the number of the propositions of `todo` and of the premises of the steps. -/
+/-- Adds to `seen` every proposition reachable from `todo`: each proposition in `todo` and,
+recursively, the premises of every step that argues for one of them. Each round pops one
+proposition, and the premises of a step are pushed at most once, so the search finishes
+before the fuel runs out when `fuel` is at least the length of `todo` plus the number of
+premises over all steps. -/
 private def below (map : ArgMap) : Nat → List String → List String → List String
   | 0, _, seen => seen
   | _ + 1, [], seen => seen
@@ -177,9 +174,8 @@ private def below (map : ArgMap) : Nat → List String → List String → List 
     if seen.contains prop then below map fuel rest seen
     else below map fuel ((map.arguing prop).flatMap (·.prems) ++ rest) (prop :: seen)
 
-/-- The leaves under a step: the propositions that the step rests on and that no step argues
-for. A leaf is a premise of the step, or a premise of a step that argues for a proposition
-that the step rests on. -/
+/-- Leaves under a step: the propositions it rests on that no step argues for. A leaf is a
+premise of the step, or a premise of a step that argues for a proposition the step rests on. -/
 def leaves (map : ArgMap) (step : Step) : List String :=
   let fuel := step.prems.length + (map.steps.map (·.prems.length)).sum
   (below map fuel step.prems []).reverse.filter fun prop => (map.arguing prop).isEmpty

@@ -12,8 +12,8 @@ open Baroco.Oblig
 open Baroco.Read
 open Baroco.Report
 
-/-- The blocks of the tests: the paragraph of the worked example of the specification, which
-has 34 words, and a paragraph of three words. -/
+/-- The blocks of the tests: the paragraph of the worked example, which has 34 words, and a
+paragraph of three words. -/
 def blocks : List Block :=
   segment ("Every event has a cause. So there is something that caused every event. " ++
     "If something caused every event, it existed before anything else. " ++

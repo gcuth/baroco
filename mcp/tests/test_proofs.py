@@ -5,7 +5,7 @@ the proof files that its verdicts wait for. The server runs Lean on each
 file, keeps the record of the run with the document, and asks the executable
 again with the runs. Most of these tests give the server a stand-in for
 Lean, which counts its runs. One test runs Lean on the proof of the second
-step of the worked example of the specification.
+step of the worked example.
 """
 
 import json
@@ -286,7 +286,7 @@ async def test_check_refuses_a_budget_that_is_no_time(tmp_path: Path, budget: fl
 
 
 async def test_check_proves_the_second_step_of_the_worked_example(tmp_path: Path) -> None:
-    """Lean accepts the proof of the tactic set for the second step of appendix C.
+    """Lean accepts the proof of the tactic set for the second step of the worked example.
 
     The first step is not valid: a model with two things is a countermodel.
     """

@@ -1,23 +1,22 @@
 import Baroco.Sort
 
 /-!
-# The reviews of the forms of another reader
+# Reviews of forms
 
-A form can say more than its sentence says, or less. In the round-trip
-review, a reader who did not write a form sees the words of the text and the
-form in controlled English, and answers one question: do the two say one
-thing (the specification, section 11.8)? A review is such an answer. It is a
-part of the reading of the reviewer, about the form of a proposition of
-another reader.
+A form can say more than its sentence, or less. In the round-trip review, a
+reader who did not write a form sees the words of the text next to the form
+rendered in controlled English, and answers one question: do both say the same
+thing? A review records that answer. It belongs to the reviewer's reading and
+concerns the form of a proposition in another reader's reading.
 
-A review has the form in words that the reviewer read. A later form of the
-proposition has other words, so the checks can see that a review is for a
-form that the proposition does not have any more.
+A review keeps the controlled-English text that the reviewer read. If the
+proposition later gets a new form, that text no longer matches, so the checks
+can tell that the review is about a form the proposition no longer has.
 -/
 
 namespace Baroco.Read
 
-/-- The answer of a reviewer: what the form says, next to the words of the text. -/
+/-- A reviewer's answer: what the form says compared with the words of the text. -/
 inductive ReviewAnswer where
   /-- The form says what the words say. -/
   | same
@@ -25,44 +24,44 @@ inductive ReviewAnswer where
   | more
   /-- The form says less than the words say. -/
   | less
-  /-- The form says another thing. -/
+  /-- The form says something else. -/
   | different
   deriving DecidableEq, Repr
 
 namespace ReviewAnswer
 
-/-- Each answer, in the order of the specification. -/
+/-- Every answer. -/
 def all : List ReviewAnswer := [.same, .more, .less, .different]
 
-/-- The name of an answer on the wire. -/
+/-- Wire name of an answer. -/
 def name : ReviewAnswer → String
   | .same => "same"
   | .more => "more"
   | .less => "less"
   | .different => "different"
 
-/-- The answer with the name `name`. -/
+/-- Parses a wire name into an answer. -/
 def parse (name : String) : Option ReviewAnswer := all.find? (·.name == name)
 
 end ReviewAnswer
 
-/-- A review of the form of a proposition of another reader. -/
+/-- A review of the form of a proposition in another reader's reading. -/
 structure Review where
-  /-- The reader whose form the review is about. -/
+  /-- The reader whose form is under review. -/
   reader : String
-  /-- The proposition. -/
+  /-- Id of the proposition. -/
   prop : String
   /-- The form in controlled English, as the reviewer read it. -/
   say : String
-  /-- The answer. -/
+  /-- The reviewer's answer. -/
   answer : ReviewAnswer
-  /-- What the reviewer says about the answer, in some words. -/
+  /-- A short free-text comment on the answer. -/
   note : String := ""
   deriving DecidableEq, Repr
 
-/-- The stored reviews with the reviews of a call, in the order of the readers and then of
-the propositions. A review of the call takes the place of the stored review of the same
-proposition of the same reader. -/
+/-- Merges the reviews of a call into the stored reviews, sorted by reader and then by
+proposition. A review in the call replaces any stored review of the same reader's
+proposition. -/
 def mergedReviews (stored sent : List Review) : List Review :=
   let isSent (review : Review) : Bool :=
     sent.any fun other => other.reader == review.reader && other.prop == review.prop

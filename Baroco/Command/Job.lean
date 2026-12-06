@@ -2,24 +2,23 @@ import Baroco.Wire.Handle
 import Baroco.Wire.Job
 
 /-!
-# The subcommand `job`
+# The `job` subcommand
 
-`job` gives the state of the job of a certificate: the run of Lean on the
-certificate file of a version (the specification, section 16). The
-executable does not run Lean. The MCP server sends the record of the job
-that the version has, and what it read of the run of Lean, if the run ended.
+`job` reports the state of a certificate job: the run of Lean on the certificate file of a
+version. The executable does not run Lean. The MCP server sends the version's job record and,
+if the run has ended, what it read from the run.
 
-The state is `running`, `lost`, `certified`, `failed` or `stopped`. When the
-run ended, the response has the certificate of the document, in the field
-`certificate`: the server writes it to the file `cert/certificate.json`.
+The state is `running`, `lost`, `certified`, `failed` or `stopped`. Once the run has ended, the
+response carries the document's certificate in the `certificate` field, and the server writes
+it to `cert/certificate.json`.
 -/
 
 namespace Baroco.Command
 
 open Lean (Json)
 
-/-- Is the text the handle of a job: the handle of a version, the character `#` and eight
-hexadecimal digits in lower case? -/
+/-- Whether `text` is a job handle: a version handle, the character `#`, and eight lowercase
+hexadecimal digits. -/
 def isJobId (text : String) : Bool :=
   match text.splitOn "#" with
   | [doc, digits] =>
@@ -27,7 +26,7 @@ def isJobId (text : String) : Bool :=
     digits.all fun c => c.isDigit || ('a' ≤ c && c ≤ 'f')
   | _ => false
 
-/-- The subcommand `job`. -/
+/-- The `job` subcommand. -/
 def job : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object ["job", "record", "run", "running"]
   let handle ← fields.required "job"

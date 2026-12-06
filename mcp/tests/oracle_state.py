@@ -2,8 +2,7 @@
 
 The model works on the JSON form of a reading, as `oracle_reading` does: the
 caller gives the paragraphs of the document in the order of the text and the
-obligations of the document. The rules are those of the specification,
-section 10.1.
+obligations of the document.
 
 A reader takes the units of a reading in the order of the text. After each
 unit, the state has the terms that the text has defined, the chains that it
@@ -23,7 +22,7 @@ from tests import oracle_reading as reading
 Json = dict[str, Any]
 
 FIELDS = ("defined", "chains", "commits", "path", "questions", "promises", "objections")
-"""The fields of a state, in the order of the specification."""
+"""The fields of a state, in their fixed order."""
 
 COMMITTING = ("assert", "concede", "exemplify", "quote", "define", "stipulate", "suppose")
 """The forces with which a unit commits its holder to what it says. A denial and a reported
@@ -563,7 +562,7 @@ REPAIRS: dict[str, tuple[str, ...]] = {
         ),
     ),
 }
-"""The repairs of each check of tier T3 (the specification, section 10.2)."""
+"""The repairs of each check of tier T3."""
 
 CHECKS = tuple(REPAIRS)
 """The checks of tier T3."""
@@ -1304,8 +1303,8 @@ SCHEMES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "sign": (("sign", "general"), ("sign",)),
     "rule": (("condition", "general"), ("condition",)),
 }
-"""The schemes of argument (the specification, section 11.2): for the name of a scheme, the
-slots that a premise can fill, and the slots that a premise must fill."""
+"""The schemes of argument: for the name of a scheme, the slots that a premise can fill, and
+the slots that a premise must fill."""
 
 MAX_PREMISES = 6
 """The largest number of premises of one step."""

@@ -2,32 +2,31 @@ import Baroco.Citation
 import Baroco.Style.Rule
 
 /-!
-# Quotations and the locators of their citations
+# Quotations and their citations
 
-A citation for a direct quotation must have a locator: a page, a chapter or a
-section, as in `[@smith2020, p. 12]` (`Baroco.Citation`).
+A citation for a direct quotation must carry a locator, such as a page, chapter or section:
+`[@smith2020, p. 12]` (`Baroco.Citation`).
 
-The words of a direct quotation must be the words of its source. If the
-document has the registered text of the source, a rule compares the two.
+A direct quotation must reproduce the words of its source. If the document has the
+registered text of the source, a rule compares the two.
 -/
 
 namespace Baroco.Style
 
 open Baroco.Source
 
-/-- The words that two spans share, if they share a word. -/
+/-- The words two spans share, if any. -/
 private def overlap (first second : Span) : Option Span :=
   let start := max first.start second.start
   let stop := min first.stop second.stop
   if start < stop then some ⟨start, stop⟩ else none
 
 /--
-The hits of the quotations whose citation has no locator.
+Hits for quotations whose citation has no locator.
 
-A citation is for a quotation when the two are in one sentence. A sentence
-with quoted words and with a citation is a hit if no citation of the sentence
-has a locator. The hit is the quoted words of the sentence: those of its first
-quotation.
+A citation belongs to a quotation when both are in the same sentence. A sentence with quoted
+words and at least one citation is a hit if none of its citations has a locator. The hit
+covers the quoted words of the first quotation in the sentence.
 -/
 def unlocated (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
@@ -42,22 +41,20 @@ def unlocated (doc : Doc) : List Hit :=
                     why := s!"the citation @{first.key} has no page or section" }
       | _, _ => none
 
-/-! ## Quoted words and the text of their source -/
+/-! ## Quoted words against the source text -/
 
-/-- Is the word an ellipsis: the character `…`, or two full stops or more with no space
-between them? -/
+/-- Whether the word is an ellipsis: the character `…`, or at least two full stops with no
+space between them. -/
 private def isEllipsis (word : Word) : Bool :=
   word.isMark '…' || (2 ≤ word.chars.length && word.chars.all (· == '.'))
 
 /--
-The runs of the words of a quotation: the number of each word with a letter or
-a digit, in the order of the text, cut at each change that the quotation
-marks.
+Splits the words of a quotation into runs: the codes of the words that contain a letter or
+digit, in text order, cut wherever the quotation marks a change from its source.
 
-An ellipsis says that the quotation leaves out words of the source, so it ends
-a run. Words in square brackets are words that the quotation adds, such as
-`[sic]`: they end a run, and they are in no run. A punctuation mark is in no
-run, and it ends none.
+An ellipsis marks words left out of the source, so it ends a run. Words in square brackets,
+such as `[sic]`, are added by the quotation: they end a run and belong to none. A
+punctuation mark belongs to no run and ends none.
 -/
 def quotedRuns (words : List Word) : List (List Nat) :=
   let (runs, last, _) := words.foldl (init := ([], [], false)) fun (runs, run, added) word =>
@@ -69,16 +66,15 @@ def quotedRuns (words : List Word) : List (List Nat) :=
     else (runs, run, false)
   (runs ++ [last]).filter (!·.isEmpty)
 
-/-- The words of a text after the first place where the words `run` follow each other in
-them, if there is such a place. -/
+/-- The words of a text after the first place where `run` occurs as consecutive words, if it
+occurs at all. -/
 def afterRun (run : List Nat) : List Nat → Option (List Nat)
   | [] => if run.isEmpty then some [] else none
   | word :: rest =>
     if run.isPrefixOf (word :: rest) then some ((word :: rest).drop run.length)
     else afterRun run rest
 
-/-- Are the runs `runs` in the words of a text, in this order, each after the one before
-it? -/
+/-- Whether the runs occur in the words of a text in order, each after the one before it. -/
 def hasRuns : List (List Nat) → List Nat → Bool
   | [], _ => true
   | run :: more, words =>
@@ -87,17 +83,14 @@ def hasRuns : List (List Nat) → List Nat → Bool
     | none => false
 
 /--
-The hits of the quotations whose words are not in the registered text of
-their source.
+Hits for quotations whose words are not in the registered text of their source.
 
-A citation is for a quotation when it is in a sentence that has a word of the
-quotation: each citation of a block quotation is for it. The rule reads a
-quotation if it has a citation, and each source that its citations name has a
-registered text. If one of the sources has no registered text, the words can
-be the words of that source, so the rule does not read the quotation. The
-quotation is a hit if its runs of words (`quotedRuns`) are in the text of none
-of its sources, in the order of the quotation. The comparison is of the keys
-of the words, so the case of a letter and the punctuation make no difference.
+A citation belongs to a quotation when it is in a sentence that contains a word of the
+quotation, so every citation in a block quotation belongs to it. The rule checks a quotation
+only if it has a citation and every source its citations name has a registered text: if one
+source has none, the words may come from that source. The quotation is a hit if the text of
+none of its sources contains its runs (`quotedRuns`) in order. The comparison uses the keys
+of the words, so letter case and punctuation make no difference.
 -/
 def misquoted (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>

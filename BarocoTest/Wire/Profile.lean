@@ -28,7 +28,7 @@ def document (fields : String) : String := "{\"schema\": \"baroco/0.1\", " ++ fi
         grounds := ["background", "defined", "argued", "sourced"] }
 #guard (decode (document "\"name\": \"layperson\", \"background\": [], \"accepts\": [\"bare\"]")).map
     (fun profile => (profile.acceptsBare, profile.knows "qualia")) = .ok (true, false)
--- Each field is necessary, and the document has the schema id of this build.
+-- Every field is required, and the schema id must be `baroco/0.1`.
 #guard decode (document "\"name\": \"sceptic\", \"accepts\": []") =
   .error "The request has no field \"background\"."
 #guard decode (document "\"name\": \"sceptic\", \"background\": []") =

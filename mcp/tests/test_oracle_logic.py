@@ -24,8 +24,8 @@ SIGNATURE: logic.Json = {
         "B": {"frame": "KD45", "box": "it is held that {0}", "dia": "it is open that {0}"},
     },
 }
-"""The signature of the tests: the predicates of the worked example of the specification, two
-predicates with no argument, two constants and two modalities."""
+"""The signature of the tests: the predicates of the worked example, two predicates with no
+argument, two constants and two modalities."""
 
 FALSE: logic.Form = ("fls",)
 TRUE: logic.Form = ("not", FALSE)
@@ -132,7 +132,7 @@ def test_template_has_the_places_of_its_arguments(template: str, places: list[in
 @pytest.mark.parametrize(
     ("text", "form"),
     [
-        # The forms of the worked example of the specification.
+        # The forms of the worked example.
         (
             "all e. Event(e) -> ex c. Causes(c, e)",
             ("all", ("imp", EVENT, ("ex", atom("Causes", var(0), var(1))))),
@@ -220,7 +220,7 @@ def test_template_has_the_places_of_its_arguments(template: str, places: list[in
     ],
 )
 def test_parser_gives_the_form_of_a_text(text: str, form: logic.Form) -> None:
-    """A text of the language has the form that the grammar of the specification gives it."""
+    """A text of the language has the form that its grammar gives it."""
     assert logic.parse(SIGNATURE, text) == form
 
 

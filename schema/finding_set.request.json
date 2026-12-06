@@ -29,7 +29,7 @@
       "description": "The id of the finding."
     },
     "status": {
-      "description": "`fixed`: the text was corrected. `reading-error`: the reading was wrong, not the text. `waived`: the owner accepts the finding; a reason is necessary. `open`: remove the earlier decision.",
+      "description": "`fixed`: the text was corrected. `reading-error`: the reading was wrong, not the text. `waived`: the owner accepts the finding, and `reason` is required. `open`: withdraws the earlier decision.",
       "enum": [
         "open",
         "fixed",
@@ -38,7 +38,7 @@
       ]
     },
     "blame": {
-      "description": "What is at fault. Without this field: `reading` for `reading-error`, `text` for `fixed` and `waived`, `open` for `open`.",
+      "description": "What is at fault. If the field is absent or `null`, it follows from the status: `reading` for `reading-error`, `text` for `fixed` and `waived`, `open` for `open`.",
       "enum": [
         "open",
         "text",

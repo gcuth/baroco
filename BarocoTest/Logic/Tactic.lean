@@ -51,7 +51,7 @@ example : Entails [.all (.all (.all (.imp (.and (.atom 0 [.var 2, .var 1]) (.ato
 example : Entails [.not (.ex (.atom 0 [.var 0]))] (.all (.not (.atom 0 [.var 0]))) := by baroco_fo
 example : Entails [.not (.all (.atom 0 [.var 0]))] (.ex (.not (.atom 0 [.var 0]))) := by baroco_fo
 
-/-! ## The worked example of the specification -/
+/-! ## The worked example -/
 
 -- The second step: one thing caused each event, and what caused each event existed before
 -- each other thing, so one thing existed before each other thing. The thing of the first

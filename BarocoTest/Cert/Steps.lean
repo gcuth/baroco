@@ -4,7 +4,7 @@ import BarocoTest.Validity.Steps
 /-!
 # Tests for the theorems of a certificate file about the steps
 
-The reading is that of the worked example of the specification, appendix C.
+The reading is that of the worked example.
 `mcp/tests/test_acceptance_certificate.py` runs Lean on the file of this
 example.
 -/

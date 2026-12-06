@@ -1,111 +1,105 @@
 import Baroco.Citation
 
 /-!
-# The obligations of a document
+# Obligation generation
 
-`gen` computes the obligations of a document: a pure function of its words,
-of the triggers of its lexicon and, where a paragraph has one, of its syntax
-annotation (the specification, section 8.1).
+`gen` computes a document's obligations as a pure function of its words, the
+triggers of its lexicon and, where a paragraph has one, its syntax
+annotation.
 
-A sentence raises an obligation of the kind `UNIT`, and a sentence that ends
-in a question mark raises one of the kind `QUEST` too. The sentences of a
-paragraph with a syntax annotation in force are those of the annotation. Each
-other paragraph has its provisional sentences.
+Every sentence raises a `UNIT` obligation, and a sentence that ends in a
+question mark also raises a `QUEST`. A paragraph with a syntax annotation in
+force takes its sentences from the annotation; every other paragraph has its
+provisional sentences.
 
-In a paragraph with a syntax annotation in force, the head of each clause
-raises an obligation of the kind `UNIT` at its word. A reading answers it
-with a unit that has the word: the unit of the clause, or the unit of a clause
-that the clause is a part of. The unit of a sentence is at the first word of
-the sentence. If this word is the head of a clause, the word has one unit,
-that of the clause: a unit with the head is a unit of the sentence too.
+In a paragraph with a syntax annotation in force, the head of every clause
+raises a `UNIT` at its word. A reading answers it with a unit that contains
+the word: the clause's own unit, or the unit of a clause that contains it. A
+sentence's unit sits at its first word. If that word heads a clause, it gets
+only one unit, the clause's: a unit that contains the head is also a unit of
+the sentence.
 
-A trigger of the lexicon raises an obligation of its kind at each place where
-its forms match the words. At a word, the trigger with the most forms wins,
-and no trigger of the kind starts inside the words of a match. The kinds do
-not hide each other: the words of the connective `it follows that` also raise
-a reference for `it`. The answer to such a question is short (`expletive`),
-and a rule that left it out could hide a real question.
+A lexicon trigger raises an obligation of its kind wherever its forms match
+the words. At a given word the trigger with the most forms wins, and no
+trigger of the same kind starts inside a match. Kinds do not hide each other:
+the connective `it follows that` also raises a reference for `it`. Its answer
+is short (`expletive`), and a rule that skipped it could hide a real question.
 
 In a paragraph with a syntax annotation in force, a bare plural subject of a
-clause in the present tense raises an obligation of the kind `QUANT` at its
-word: `dogs bark` does not say how many dogs. A subject with a trigger of the
-kind at its word, or at a word of its dependents, has the obligation of the
-trigger only.
+present-tense clause raises a `QUANT` at its word: `dogs bark` does not say
+how many dogs. A subject with a `QUANT` trigger at its word, or at one of its
+dependents, gets only the trigger's obligation.
 
-A sentence with two scope-bearing items or more raises an obligation of the
-kind `SCOPE`. A scope-bearing item is a place where a form of the kinds
-`SCOPE`, `MODAL` or `QUANT` matches the words. The forms of the three kinds
-match as one list, so `a few` is one item, and `no one` is one item. An item
-is weak if each form that matches its words is weak, as the form `a` is. A
-weak item is an item too, but a sentence whose items are all weak raises
-nothing. The obligation is at the words of the sentence, and it lists its
-items: an answer names an item by its first word.
+A sentence with two or more scope-bearing items raises a `SCOPE`. A
+scope-bearing item is a place where a `SCOPE`, `MODAL` or `QUANT` form matches
+the words. The forms of all three kinds match as one list, so `a few` is one
+item, and so is `no one`. An item is weak if every form that matches it is
+weak, like `a`. A weak item still counts as an item, but a sentence whose
+items are all weak raises nothing. The obligation spans the sentence and lists
+its items; an answer names an item by its first word.
 
-A negation with a correction form after it raises an obligation of the kind
-`NEGC`: `not ..., but ...`. The forms of this kind in the lexicon are the
-negations and the correction forms. The correction form is in the sentence
-of the negation, or it is the first word of the next sentence, and no other
-form of the kind is between the two. The obligation is at the words from the
-negation to the correction form.
+A negation followed by a correction form raises a `NEGC`: `not ..., but ...`.
+The lexicon forms of this kind are the negations and the correction forms.
+The correction form must be in the negation's sentence or be the first word
+of the next sentence, with no other form of the kind in between. The
+obligation spans from the negation to the correction form.
 
-The start form of a range with an end form after it raises an obligation of
-the kind `RANGE`: `from ... to ...`. The end form is in the sentence of the
-start form, and no other form of the kind is between the two. The obligation
-is at the words from the start form to the end form.
+The start form of a range followed by an end form raises a `RANGE`:
+`from ... to ...`. The end form must be in the start form's sentence, with no
+other form of the kind in between. The obligation spans from the start form
+to the end form.
 
-A comparative with no end form after it raises an obligation of the kind
-`CMP`: `the new tool is faster` does not say what the tool is faster than.
-The forms of this kind in the lexicon are the comparatives, such as `more`,
-and the end forms, such as `than`. In a paragraph with a syntax annotation in
-force, a word with the feature `Degree=Cmp` is a comparative too. A
-comparative raises no obligation if the next form of the kind after it is an
-end form in its sentence: the words after the end form give the standard.
+A comparative with no end form after it raises a `CMP`:
+`the new tool is faster` does not say what the tool is faster than. The
+lexicon forms of this kind are comparatives, such as `more`, and end forms,
+such as `than`. In a paragraph with a syntax annotation in force, a word with
+the feature `Degree=Cmp` is also a comparative. A comparative raises nothing
+if the next form of the kind after it is an end form in the same sentence: the
+words after the end form give the standard.
 
 In a paragraph with a syntax annotation in force, a singular noun phrase with
-the determiner `the` raises an obligation of the kind `DEF`, if no earlier
-word of the document mentions its noun: `the door` after no word `door` does
-not say which door. A word mentions the noun if its key is the key of the
-form of the noun, or the key of its lemma. The obligation is at the words
-from the determiner to the noun. As the kind `TERM` does, this kind depends
-on the paragraphs before the paragraph of the obligation.
+the determiner `the` raises a `DEF` if no earlier word of the document
+mentions its noun: `the door`, with no earlier `door`, does not say which
+door. A word mentions the noun if its key is the key of the noun's form or of
+its lemma. The obligation spans from the determiner to the noun. Like `TERM`,
+this kind depends on the paragraphs before the obligation's own.
 
-A quotation raises an obligation of the kind `QUOTE` at its words: the words
-between two double quotation marks, or the words of a block quotation. A
-sentence with one citation or more raises an obligation of the kind `CITE` at
-its words. A citation has no words, and `sentenceOf` gives its sentence. The
-question names each citation of the sentence by its first key.
+A quotation raises a `QUOTE` at its words: the words between two double
+quotation marks, or the words of a block quotation. A sentence with at least
+one citation raises a `CITE` at its words. A citation contains no words, so
+`sentenceOf` finds its sentence. The question names every citation of the
+sentence by its first key.
 
-A word with the register `technical` in the lexicon is a use of a technical
-term. The first use of each term in the document raises an obligation of the
-kind `TERM`. The term of a word is its lemma, if the paragraph has a syntax
-annotation in force and the lemma has the register, so two forms of one lemma
-are one term. If not, it is the form of the word. The obligations of this
-kind depend on the paragraphs before them. If the lexicon gives
-senses to a term, the text uses the term in more than one sense: each use of
-the term then raises an obligation, and its question names the senses.
+A word with the register `technical` is a use of a technical term. The first
+use of every term in the document raises a `TERM`. A word's term is its lemma
+if the paragraph has a syntax annotation in force and the lemma has the
+register, so two forms of one lemma are one term; otherwise it is the word's
+form. These obligations depend on the paragraphs before them. If the lexicon
+assigns senses to a term, the text uses it in more than one sense: every use
+then raises an obligation, and the question names the senses.
 
 A narrow trigger raises an obligation only where the row of its first word
-has one of its parts of speech. Each other place of a narrow trigger is a
-silent place: the result lists these places, so that a report can count them
+has one of its parts of speech. Every other place where it matches is a
+silent place; the result lists these so that a report can count them
 (principle P2).
 
-The obligations of a paragraph are in the order of their first words, and at
-one word in the order of the kinds.
+Within a paragraph, obligations are ordered by first word, and at one word by
+kind.
 -/
 
 namespace Baroco.Oblig
 
 open Baroco.Source
 
-/-- The question of an obligation of a kind, as text for a reader (the specification,
-section 8.2). `quote` is the words of the text that raise the obligation. A sentence raises
-the kinds `UNIT` and `QUEST`, and the question does not quote it. The head of a clause
-raises the kind `UNIT` too, and a bare plural subject raises the kind `QUANT`. For the kind
-`SCOPE`, `quote` is the list of the scope-bearing items of the sentence. For the kind `NEGC`,
-`quote` names the negation and the correction form, and for the kind `RANGE` it has the words
-of the obligation. A quotation raises the kind `QUOTE`, and the question does not quote it.
-For the kind `CITE`, `quote` names the citations of the sentence. A trigger raises each other
-obligation. -/
+/-- Question of an obligation, as text for a reader. `quote` is the words that raise the
+obligation. Sentences raise `UNIT` and `QUEST`, and their questions do not quote the sentence;
+a clause head can also raise `UNIT`, and a bare plural subject `QUANT`. For `SCOPE`, `quote`
+lists the sentence's scope-bearing items; for `NEGC` it names the negation and the correction
+form; for `RANGE` it holds the obligation's words; for `CITE` it names the sentence's
+citations. A quotation raises `QUOTE`, whose question does not quote it. A technical term
+raises `TERM`, a noun phrase of the syntax annotation `DEF`, and a sentence with a citation
+`CITE`. Triggers raise every other obligation, and a word with the feature `Degree=Cmp` can
+also raise `CMP`. -/
 def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   match kind with
   | .unit =>
@@ -147,14 +141,14 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   | .cite => s!"Which claim of the text has the support of {quote}?"
   | .range => s!"Which scale joins the two ends of the range in \"{quote}\"?"
 
-/-- The obligation of a kind at some words of a paragraph, with its question. -/
+/-- Builds the obligation of a kind at some words of a paragraph, with its question. -/
 private def raise (para : Para) (kind : Kind) (origin : Origin) (span : Span) : Obligation :=
   { kind, para := para.block.id, span, origin, question := question kind origin (para.quote span) }
 
-/-- The obligations that the sentences and the clauses of a paragraph raise. A sentence with
-a word raises a unit, and a question if it ends in a question mark. In a paragraph with a
-syntax annotation in force, the head of each clause raises a unit at its word. The sentence
-then raises no unit if its first word is such a head. -/
+/-- Obligations that a paragraph's sentences and clauses raise. A sentence with at least one
+word raises a unit, and a question if it ends in a question mark. In a paragraph with a
+syntax annotation in force, every clause head raises a unit at its word, and a sentence whose
+first word is such a head raises no unit of its own. -/
 private def ofSentences (para : Para) : List Obligation :=
   let heads := ((para.parse.map fun parse => Syntax.clauseHeads parse.rows).getD []).map (·.word)
   let ofSentence (sentence : Sentence) : List Obligation :=
@@ -166,10 +160,10 @@ private def ofSentences (para : Para) : List Obligation :=
   para.sentenceWords.flatMap ofSentence ++
     heads.map fun head => raise para .unit .clause ⟨head, head + 1⟩
 
-/-- The obligations of the kind `QUANT` that the bare plural subjects of a paragraph raise,
-in a paragraph with a syntax annotation in force. `taken` has the first words of the
-obligations that the triggers of the kind raise. A subject raises nothing if such a word is
-the subject or one of its dependents: `few dogs` has the question of the word `few`. -/
+/-- `QUANT` obligations that the bare plural subjects of a paragraph raise, if a syntax
+annotation is in force. `taken` holds the first words of the obligations that `QUANT` triggers
+raise. A subject raises nothing if such a word is the subject or one of its dependents:
+`few dogs` takes the question of `few`. -/
 private def ofSubjects (para : Para) (taken : List Nat) : List Obligation :=
   match para.parse with
   | none => []
@@ -179,21 +173,20 @@ private def ofSubjects (para : Para) (taken : List Nat) : List Obligation :=
         (Syntax.children parse.rows row.word).any (taken.contains ·.word)
       if isAsked then none else some (raise para .quant .subject ⟨row.word, row.word + 1⟩)
 
-/-- The matches of the triggers of the kinds `kinds` in the words of a paragraph. Each match
-has its words, the first trigger that matches these words, and the other triggers that match
-them. No match starts inside the match before it.
+/-- Matches of the triggers of the kinds `kinds` in a paragraph's words. Each match carries
+the first trigger that matches, the other triggers that match the same words, and its span.
+No match starts inside the previous one.
 
-The work at a word is small. The triggers of the kinds are found one time for the
-paragraph. At a word, the key of the word is computed one time, and only a trigger that can
-start there is compared with the words: its first form is this key or the form `*`. -/
+The work per word is small. The triggers of the kinds are selected once per paragraph. At
+every word, its key code is computed once, and only triggers that can start there are
+compared with the words: those whose first form is that key or `*`. -/
 private def occurrences (triggers : List Trigger) (kinds : List Kind) (words : List Word) :
     List (Trigger × List Trigger × Span) :=
   scan ((triggers.filter fun trigger => kinds.contains trigger.kind).map fun trigger =>
     (trigger, trigger.codes)) 0 words
 where
-  /-- The matches of the triggers `own` in some words, each trigger with the numbers of its
-  forms. `skip` is the number of words at the start that are inside the match before
-  them. -/
+  /-- Matches of the triggers `own`, each paired with the codes of its forms, in some words.
+  `skip` is the number of leading words that lie inside the previous match. -/
   scan (own : List (Trigger × List Nat)) :
       Nat → List Word → List (Trigger × List Trigger × Span)
     | _, [] => []
@@ -208,19 +201,19 @@ where
           scan own (first.forms.length - 1) rest
       | [] => scan own 0 rest
 
-/-- The obligation of the kind `SCOPE` of a sentence with the scope-bearing items `items`.
-The question names each item: its words, and the number of its first word. -/
+/-- The `SCOPE` obligation of a sentence with the scope-bearing items `items`. The question
+names every item by its words and the number of its first word. -/
 private def raiseScope (para : Para) (sentence : Span) (items : List Span) : Obligation :=
   let named := items.map fun item =>
     s!"\"{para.quote item}\" ({item.start})"
   { kind := .scope, para := para.block.id, span := sentence, origin := .sentence, items
     question := question .scope .sentence (", ".intercalate named) }
 
-/-- The obligations of the kind `SCOPE` of a paragraph, and the silent places of the narrow
-forms of this kind. A match of the scope-bearing forms is an item if one of its forms raises
-an obligation at the row of its first word. The item is weak if each such form is weak. An
-item is in the sentence of its first word. A sentence with two items or more raises an
-obligation, unless each of its items is weak. -/
+/-- `SCOPE` obligations of a paragraph, and the silent places of the narrow forms of the
+kind. A match of scope-bearing forms is an item if at least one of its forms raises an
+obligation at the row of its first word; the item is weak if all such forms are weak. An item
+belongs to the sentence of its first word. A sentence with two or more items raises an
+obligation unless all its items are weak. -/
 private def ofScopes (triggers : List Trigger) (para : Para) : Raised :=
   let found : List (Span × List Trigger × List Trigger) :=
     (occurrences triggers Kind.scopeBearing para.words).map fun (first, others, span) =>
@@ -238,13 +231,11 @@ private def ofScopes (triggers : List Trigger) (para : Para) : Raised :=
       else (forms.find? fun form => form.kind == .scope).map fun form =>
         { kind := .scope, para := para.block.id, span, trigger := form.text } }
 
-/-- The obligations of a kind whose forms are of two sorts, and the silent places of the
-narrow forms of this kind: a negation and a correction form for the kind `NEGC`, and a start
-form and an end form for the kind `RANGE`. The matches of the forms of the kind are in text
-order. A form of the first sort raises an obligation if the next match is a form of the
-second sort in its sentence. For the kind `NEGC`, the second form can be the first word of
-the next sentence too. The obligation has the words from the first form to the second
-one. -/
+/-- Obligations of a kind whose forms come in two sorts, and the silent places of its narrow
+forms: negations and correction forms for `NEGC`, start and end forms for `RANGE`. Matches are
+taken in text order. A form of the first sort raises an obligation if the next match is a
+form of the second sort in the same sentence; for `NEGC`, the second form can also be the
+first word of the next sentence. The obligation spans from the first form to the second. -/
 private def ofPairs (kind : Kind) (triggers : List Trigger) (para : Para) : Raised :=
   let isSecond (form : Trigger) : Bool := if kind == .negc then form.correction else form.closing
   let (found, quiet) := ((occurrences triggers [kind] para.words).map
@@ -271,11 +262,11 @@ private def ofPairs (kind : Kind) (triggers : List Trigger) (para : Para) : Rais
     silent := quiet.map fun (form, span) =>
       { kind, para := para.block.id, span, trigger := form.text } }
 
-/-- The obligations of the kind `CMP` of a paragraph, and the silent places of the narrow
-forms of this kind. The forms of the kind are comparatives and end forms. In a paragraph with
-a syntax annotation in force, a word with the feature `Degree=Cmp` is a comparative too, if
-no form of the kind matches its word. The comparatives and the end forms are in text order.
-A comparative raises an obligation unless the next of them is an end form in its
+/-- `CMP` obligations of a paragraph, and the silent places of the narrow forms of the kind.
+The forms of the kind are comparatives and end forms. In a paragraph with a syntax annotation
+in force, a word with the feature `Degree=Cmp` is also a comparative, unless a form of the
+kind already matches it. Comparatives and end forms are taken in text order, and a
+comparative raises an obligation unless the next of them is an end form in the same
 sentence. -/
 private def ofComparatives (triggers : List Trigger) (para : Para) : Raised :=
   let (found, quiet) := ((occurrences triggers [.cmp] para.words).map
@@ -297,11 +288,10 @@ private def ofComparatives (triggers : List Trigger) (para : Para) : Raised :=
     silent := quiet.map fun (form, span) =>
       { kind := .cmp, para := para.block.id, span, trigger := form.text } }
 
-/-- The obligations of the kind `DEF` of a paragraph with a syntax annotation in force: each
-singular noun phrase with the determiner `the` whose noun has no earlier mention. `heard` has
-the number of each word of the paragraphs before this one. A word mentions the noun if its
-key is the key of the form of the noun, or the key of its lemma. The obligation has the words
-from the determiner to the noun. -/
+/-- `DEF` obligations of a paragraph with a syntax annotation in force: every singular noun
+phrase with the determiner `the` whose noun has no earlier mention. `heard` holds the code of
+every word in the earlier paragraphs. A word mentions the noun if its key is the key of the
+noun's form or of its lemma. The obligation spans from the determiner to the noun. -/
 private def ofDefinites (para : Para) (heard : List Nat) : List Obligation :=
   match para.parse with
   | none => []
@@ -313,20 +303,20 @@ private def ofDefinites (para : Para) (heard : List Nat) : List Obligation :=
       if before.any names.contains then none
       else some (raise para .definite .phrase ⟨determiner.word, noun.word + 1⟩)
 
-/-- The obligations of the kind `QUOTE` of a paragraph: each quotation with a word. -/
+/-- `QUOTE` obligations of a paragraph: one for every quotation that contains a word. -/
 private def ofQuotations (para : Para) : List Obligation :=
   (para.quoted.filter fun span => span.start < span.stop).map (raise para .quote .quotation)
 
-/-- Some citations as text for a question: the first key of each one, as in `the citation
-@smith2020` and `the citations @smith2020, @lee2019 and @roe2021`. -/
+/-- Names citations for a question by their first keys, as in `the citation @smith2020` and
+`the citations @smith2020, @lee2019 and @roe2021`. -/
 def citationNames (keys : List String) : String :=
   match (keys.map ("@" ++ ·)).reverse with
   | [] => "no citation"
   | [only] => s!"the citation {only}"
   | last :: before => s!"the citations {", ".intercalate before.reverse} and {last}"
 
-/-- The obligations of the kind `CITE` of a paragraph: each sentence with one citation or
-more, at the words of the sentence. -/
+/-- `CITE` obligations of a paragraph: one for every sentence with at least one citation, at
+the sentence's words. -/
 private def ofCitations (para : Para) : List Obligation :=
   let placed := (citations para.block).filterMap fun cite =>
     (sentenceOf para cite).map fun index => (index, cite.key)
@@ -337,16 +327,16 @@ private def ofCitations (para : Para) : List Obligation :=
       some { kind := .cite, para := para.block.id, span := sentence, origin := .citation
              question := question .cite .citation (citationNames keys) }
 
-/-- The key of the technical term that a word of a paragraph is a use of. The lemma of the
-row of the word comes first, and then the form of the word. -/
+/-- Key of the technical term that a word of a paragraph uses. The lemma in the word's row
+takes precedence over the word's form. -/
 private def termOf (lexicon : Lexicon) (terms : List Nat) (para : Para) (word : Word) :
     Option String :=
   match ((para.rowOf word.index).map (·.lemma)).filter lexicon.isTerm with
   | some lemma => some (formKey lemma)
   | none => if terms.contains word.code then some word.key else none
 
-/-- The keys of the technical terms that the words of a place use, in the order of the
-words. A term that the words use two times is in the list two times. -/
+/-- Keys of the technical terms that the words of a place use, in word order. A term used
+twice appears twice. -/
 def termsOf (doc : Doc) (place : Place) : List String :=
   match doc.paras.find? (·.block.id == place.para) with
   | some para =>
@@ -355,10 +345,9 @@ def termsOf (doc : Doc) (place : Place) : List String :=
       (termOf doc.lexicon doc.lexicon.termCodes para)
   | none => []
 
-/-- The obligations of the kind `TERM` of a paragraph: the first use of each technical term
-that is not among the terms `known`, which the paragraphs before this one use, and each use
-of a term that has senses in the lexicon. The result has the terms that the document uses to
-the end of this paragraph. -/
+/-- `TERM` obligations of a paragraph: the first use of every technical term not in `known`
+(the terms that earlier paragraphs use), and every use of a term that has senses in the
+lexicon. Also returns the terms that the document uses up to the end of this paragraph. -/
 private def ofTerms (lexicon : Lexicon) (para : Para) (known : List String) :
     List Obligation × List String :=
   let terms := lexicon.termCodes
@@ -372,8 +361,7 @@ private def ofTerms (lexicon : Lexicon) (para : Para) (known : List String) :
          if seen.contains key then seen else seen ++ [key])
     | none => (found, seen)
 
-/-- The obligations and the silent places that the triggers of a kind raise in a
-paragraph. -/
+/-- Obligations and silent places that the triggers of a kind raise in a paragraph. -/
 private def ofTriggers (triggers : List Trigger) (kind : Kind) (para : Para) : Raised :=
   (occurrences triggers [kind] para.words).foldl (init := {}) fun raised (trigger, _, span) =>
     if trigger.raises (para.rowOf span.start) then
@@ -383,7 +371,7 @@ private def ofTriggers (triggers : List Trigger) (kind : Kind) (para : Para) : R
       { raised with silent := raised.silent ++
           [{ kind, para := para.block.id, span, trigger := trigger.text }] }
 
-/-- The obligations of a document, and the silent places of its narrow triggers. -/
+/-- Obligations of a document, and the silent places of its narrow triggers. -/
 def gen (doc : Doc) : Raised :=
   Prod.fst <| doc.paras.foldl (init := ({}, [], [])) fun (raised, known, heard) para =>
     let byTrigger := (Kind.all.filter (·.raisesAtTrigger)).map fun kind =>
@@ -411,15 +399,14 @@ def gen (doc : Doc) : Raised :=
          (byTrigger.flatMap (·.silent) ++ scopes.silent ++ denials.silent ++
            ranges.silent ++ comparisons.silent) }, seen, heard ++ para.words.map (·.code))
 
-/-- The obligations of a view: those that the view holds (`Doc.raised`), or those of `gen`
-for a view that holds none. -/
+/-- Obligations of a view: those it holds (`Doc.raised`), or those that `gen` computes if it
+holds none. -/
 def raisedOf (doc : Doc) : Raised := doc.raised.getD (gen doc)
 
-/-- The obligations of the kind `kind` of a view, in text order: those of `raisedOf` with
-this kind. The kinds `NEGC`, `RANGE` and `QUOTE` do not depend on the other kinds. For a view
-that holds no obligations, the function computes the obligations of such a kind only: a
-style rule that reads one of these kinds then does not need each obligation of the
-document. -/
+/-- Obligations of kind `kind` in a view, in text order: those of `raisedOf` with that kind.
+`NEGC`, `RANGE` and `QUOTE` do not depend on other kinds, so for a view that holds no
+obligations only that kind is computed. A style rule that reads one of these kinds then does
+not need every obligation of the document. -/
 def obligationsOf (doc : Doc) (kind : Kind) : List Obligation :=
   match doc.raised, kind with
   | none, .negc | none, .range =>
@@ -427,29 +414,28 @@ def obligationsOf (doc : Doc) (kind : Kind) : List Obligation :=
   | none, .quote => doc.paras.flatMap ofQuotations
   | _, _ => ((raisedOf doc).obligations.filter (·.kind == kind))
 
-/-- The view of a document that holds the obligations of the document. A function that reads
-the obligations of such a view (`raisedOf`) does not compute them again: a style check reads
-them one time for each rule and each reader. -/
+/-- The view that holds the document's obligations. Functions that read obligations from such
+a view (`raisedOf`) do not compute them again; this matters because a style check reads them
+once for every rule and every reader. -/
 def held (doc : Doc) : Doc := { doc with raised := some (gen doc) }
 
-/-- The obligations of a document for the checks of its readings and for a report. -/
+/-- Obligations of a document, for the checks of its readings and for a report. -/
 structure Asked where
-  /-- The obligations of the document, and the silent places of its narrow triggers. -/
+  /-- Obligations of the document, and the silent places of its narrow triggers. -/
   raised : Raised
-  /-- The ids of the obligations that rest on a syntax annotation: the document without its
+  /-- Ids of the obligations that rest on a syntax annotation: the document without its
   annotations raises no obligation with these ids. -/
   bySyntax : List String
   deriving DecidableEq, Repr
 
-/-- Each obligation of the document, in text order. -/
+/-- Every obligation of the document, in text order. -/
 def Asked.obligations (found : Asked) : List Obligation := found.raised.obligations
 
-/-- The obligations of a document, and the ids of those that rest on its syntax annotations.
-These are the units of the clauses, the quantities of the bare plural subjects, the
-comparatives that only the annotation marks, the definite noun phrases and the obligations of
-the narrow triggers. The unit of a
-sentence and the question of a sentence are among them too if the annotation moves the start
-of the sentence. A document with no annotation in force has none of them. -/
+/-- Obligations of a document, and the ids of those that rest on its syntax annotations.
+These are clause units, quantities of bare plural subjects, comparatives that only the
+annotation marks, definite noun phrases and obligations of narrow triggers. A sentence's unit
+and question are among them too if the annotation moves the start of the sentence. A
+document with no annotation in force has none of them. -/
 def asked (doc : Doc) : Asked :=
   let raised := gen doc
   let before := if doc.readers.isEmpty then raised.obligations.map (·.id)
@@ -458,37 +444,37 @@ def asked (doc : Doc) : Asked :=
     bySyntax := (raised.obligations.filter fun obligation =>
       !before.contains obligation.id).map (·.id) }
 
-/-- The readers of the syntax annotations that some obligations rest on: for each obligation
-with an id of `bySyntax`, which only a syntax annotation raises, the reader of the annotation
-in force for its paragraph. A finding that reads such an obligation rests on this reader
-too. -/
+/-- Readers of the syntax annotations that some obligations rest on: for every obligation
+whose id is in `bySyntax` (raised only by a syntax annotation), the reader whose annotation is
+in force for its paragraph. A finding that reads such an obligation also rests on that
+reader. -/
 def annotators (doc : Doc) (bySyntax : List String) (obligations : List Obligation) :
     List String :=
   ((obligations.filter fun obligation => bySyntax.contains obligation.id).filterMap
     fun obligation => doc.readerOf obligation.para).eraseDups
 
-/-- The obligations of the paragraph `para` that its syntax annotation adds: the document
-with no annotation of this paragraph raises no obligation with their ids. -/
+/-- Obligations of paragraph `para` that its syntax annotation adds: the document without that
+paragraph's annotation raises no obligation with their ids. -/
 def addedBySyntax (doc : Doc) (para : ParaId) : List Obligation :=
   let before := (gen (doc.plainAt para)).obligations.map (·.id)
   (gen doc).obligations.filter fun obligation =>
     obligation.para == para && !before.contains obligation.id
 
-/-- The obligations and the silent places of the paragraphs `paras`, in the order of these
-paragraphs. The first use of a technical term and the first mention of a noun are facts about
-the document, so a caller
-computes the obligations of the document and then takes those of some paragraphs. -/
+/-- Obligations and silent places of the paragraphs `paras`, in the order of `paras`. The
+first use of a technical term and the first mention of a noun are facts about the whole
+document, so a caller computes the document's obligations first and then selects those of
+some paragraphs. -/
 def Raised.ofParas (raised : Raised) (paras : List ParaId) : Raised :=
   { obligations := paras.flatMap fun para => raised.obligations.filter (·.para == para)
     silent := paras.flatMap fun para => raised.silent.filter (·.para == para) }
 
-/-- The obligations and the silent places of the kinds `kinds`. -/
+/-- Obligations and silent places of the kinds `kinds`. -/
 def Raised.ofKinds (raised : Raised) (kinds : List Kind) : Raised :=
   { obligations := raised.obligations.filter fun obligation => kinds.contains obligation.kind
     silent := raised.silent.filter fun place => kinds.contains place.kind }
 
-/-- The number of silent places of each narrow trigger: the kind, the text of the trigger and
-the number of its places. The triggers are in the order of their first silent place. -/
+/-- Number of silent places of every narrow trigger, as the kind, the trigger's text and the
+count. Triggers are ordered by their first silent place. -/
 def Raised.silentCounts (raised : Raised) : List (Kind × String × Nat) :=
   let keys := (raised.silent.map fun place => (place.kind, place.trigger)).eraseDups
   keys.map fun (kind, trigger) =>

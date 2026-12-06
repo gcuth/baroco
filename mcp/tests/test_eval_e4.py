@@ -3,8 +3,8 @@
 The readers of the set are model sessions, a parser and a person, and a test
 cannot run them. These tests make sure of the set (40 passages of the right
 size) and of the measures: with readings and annotations that a test writes,
-the script counts the agreements, and it says whether the condition F5 of
-the specification occurs.
+the script counts the agreements, and it says whether the condition of
+forecast F5 (see `eval/README.md`) occurs.
 """
 
 import json

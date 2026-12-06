@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:job.response",
   "title": "Response of job",
-  "description": "The state of the job of a certificate and, when the run of Lean ended, the certificate of the document.",
+  "description": "The state of a certificate job and, once Lean's run has ended, the document's certificate.",
   "type": "object",
   "required": [
     "schema",
@@ -22,7 +22,7 @@
       "type": "string"
     },
     "job": {
-      "description": "The handle of a job: the handle of the version, the character `#`, and the first 8 digits of the SHA-256 of the certificate file. The executable mints it.",
+      "description": "The job's handle: the version's handle, `#`, and the first 8 hexadecimal digits of the certificate file's SHA-256. The executable mints it.",
       "type": "string",
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}@v[0-9]{3,}#[0-9a-f]{8}$"
     },
@@ -32,10 +32,10 @@
     },
     "reader": {
       "$ref": "urn:baroco:schema:common#/$defs/reader",
-      "description": "The name of the reader of the reading that the certificate is for."
+      "description": "The name of the reader whose reading the certificate is for."
     },
     "status": {
-      "description": "The state of the job. `running`: Lean runs on the file. `lost`: the job has no result and Lean does not run, because the server that started the job stopped. `certified`, `failed` and `stopped`: the run ended.",
+      "description": "The state of the job. `running`: Lean is checking the file. `lost`: the server that started the job stopped, so Lean is not running and the job has no result. `certified`, `failed` and `stopped`: the run has ended.",
       "enum": [
         "running",
         "lost",
@@ -46,7 +46,7 @@
     },
     "certificate": {
       "$ref": "urn:baroco:schema:certificate",
-      "description": "The certificate of the document, when the run of Lean ended. The MCP server writes it to the file `cert/certificate.json` of the version."
+      "description": "The document's certificate, present only once Lean's run has ended; its `status` matches the job's. The MCP server writes it to `cert/certificate.json` in the version."
     }
   },
   "allOf": [

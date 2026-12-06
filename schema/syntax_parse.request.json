@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:syntax_parse.request",
   "title": "Request of syntax_parse",
-  "description": "Give the words of one paragraph of a version of a document to a parser of Universal Dependencies or, with the output of the parser, validate its rows as the syntax annotation of the paragraph by one reader. The paragraph must have a word.",
+  "description": "Prepare the words of one paragraph of a version for a Universal Dependencies parser or, given the parser's output, validate its rows as one reader's syntax annotation of the paragraph. The paragraph must have at least one word.",
   "type": "object",
   "required": [
     "schema",
@@ -23,7 +23,7 @@
     },
     "blocks": {
       "$ref": "urn:baroco:schema:blocks",
-      "description": "The record of layer L0 of the version."
+      "description": "The version's layer L0 record."
     },
     "para": {
       "$ref": "urn:baroco:schema:common#/$defs/paraId",
@@ -31,10 +31,10 @@
     },
     "reader": {
       "$ref": "urn:baroco:schema:common#/$defs/reader",
-      "description": "The name of the parser as a reader, such as `parser`."
+      "description": "The parser's name as a reader, such as `parser`."
     },
     "parsed": {
-      "description": "The output of the parser, as CoNLL-U text: one row for each word of each sentence that the parser got. Without this field, or with `null`, the response has the words of the paragraph for the parser.",
+      "description": "The parser's output as CoNLL-U text: one row for every word of every sentence that the parser was given. If the field is absent or `null`, the response carries the paragraph's words for the parser.",
       "type": [
         "string",
         "null"
@@ -62,7 +62,7 @@
           "type": "null"
         }
       ],
-      "description": "The syntax annotations that the workspace has for the version. The annotation in force for a paragraph is that of the first reader in the order of the names, so an annotation of another reader can stay in force after this call."
+      "description": "The syntax annotations that the workspace holds for the version. The annotation in force for a paragraph is that of the reader whose name sorts first, so another reader's annotation can stay in force after this call."
     }
   }
 }

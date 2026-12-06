@@ -2,8 +2,8 @@
 
 The model does not read a source. It reads a view of a paragraph that the
 caller makes: the keys of the words, the sentences, and the typed rows of the
-syntax annotation in force. So the model has the rules of the specification,
-section 8, and no rule about tokens or about sentences.
+syntax annotation in force. So the model has the rules for obligations, and no
+rule about tokens or about sentences.
 
 A sentence with a word raises a `UNIT`, and a `QUEST` too if it ends in a
 question mark. In a paragraph with rows, the head of each clause raises a
@@ -62,8 +62,7 @@ KINDS = (
     "CITE",
     "RANGE",
 )
-"""The kinds of this build, in the order of the specification. The kind `RANGE` is the last
-one: the specification does not have it."""
+"""The kinds of obligation, in their fixed order. The kind `RANGE` is the last one."""
 
 LEXICON_KINDS = (
     "REF",
@@ -86,7 +85,7 @@ TRIGGER_KINDS = ("REF", "CONN", "ATTR", "STANCE", "PROM", "BACK", "MODAL", "QUAN
 """The kinds that a trigger of the lexicon raises at each place where it matches."""
 
 SCOPE_KINDS = ("SCOPE", "MODAL", "QUANT")
-"""The kinds whose forms are scope-bearing (the specification, appendix B)."""
+"""The kinds whose forms are scope-bearing."""
 
 ANSWER_TYPES = {
     "UNIT": "units",

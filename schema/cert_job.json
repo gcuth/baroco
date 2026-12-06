@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:cert_job",
   "title": "The record of the job of a certificate",
-  "description": "The subcommand `certify` gives this record with a certificate file, and the server keeps it in the file `cert/job.json` of the version. The run of Lean on the certificate file is the job. The record does not change when the job ends.",
+  "description": "The record that `certify` returns together with a certificate file. The job is the Lean run on that file. The server keeps the record in the version's `cert/job.json`; it does not change when the job ends.",
   "type": "object",
   "required": [
     "schema",
@@ -21,7 +21,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "id": {
-      "description": "The handle of a job: the handle of the version, the character `#`, and the first 8 digits of the SHA-256 of the certificate file. The executable mints it.",
+      "description": "The job handle: the version's handle, the character `#`, and the first 8 hexadecimal digits of the certificate file's SHA-256. The executable mints it.",
       "type": "string",
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}@v[0-9]{3,}#[0-9a-f]{8}$"
     },
@@ -31,7 +31,7 @@
     },
     "reader": {
       "$ref": "urn:baroco:schema:common#/$defs/reader",
-      "description": "The name of the reader of the reading that the certificate is for."
+      "description": "Name of the reader whose reading the certificate is for."
     },
     "baroco": {
       "type": "string",
@@ -44,7 +44,7 @@
       "description": "The version of Lean that the executable was built with."
     },
     "hashes": {
-      "description": "The SHA-256 of each part of the data that the certificate file restates. The hash of `source` is that of the source text, and the hash of `cert` is that of the certificate file. The hash of each other part is that of its JSON text with no space and with the fields of each object in the order of their names: the record of the blocks, the documents of the lexicon, the syntax annotations, the stored reading of the reader, and the documents of the profiles. A part that the request does not have is the JSON value `null`.",
+      "description": "The SHA-256 of each part of the data that the certificate file restates. `source` is the hash of the source text, and `cert` that of the certificate file. Every other part is hashed as compact JSON, with the fields of every object sorted by name: `blocks` the blocks record, `lexicon` the lexicon documents, `syntax` the syntax annotations, `reading` the reader's stored reading, and `profiles` the profile documents. A part missing from the request is hashed as the JSON value `null`.",
       "type": "object",
       "required": [
         "source",
@@ -81,7 +81,7 @@
       }
     },
     "theorems": {
-      "description": "The theorems of the certificate file, in the order of the file.",
+      "description": "The theorems of the certificate file, in file order.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -93,12 +93,12 @@
         "additionalProperties": false,
         "properties": {
           "name": {
-            "description": "The name of the theorem in the file.",
+            "description": "Name of the theorem in the file.",
             "type": "string",
             "pattern": "^[a-z][A-Za-z0-9_-]*$"
           },
           "states": {
-            "description": "The result that the theorem states, as a sentence.",
+            "description": "The result the theorem states, as a sentence.",
             "type": "string",
             "minLength": 1
           }
@@ -106,7 +106,7 @@
       }
     },
     "omitted": {
-      "description": "For each step, and for each live alternative of the forms of a step, that has no theorem for its verdict: a sentence that says why.",
+      "description": "One sentence for every step, and every live alternative of a step's forms, whose verdict has no theorem, saying why.",
       "type": "array",
       "items": {
         "type": "string",

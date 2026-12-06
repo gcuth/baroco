@@ -1,32 +1,28 @@
 /-!
-# The schemes of argument
+# Argument schemes
 
-A step of an argument map can have a scheme: the pattern of reasoning that it
-follows (the specification, section 11.2). The list of the schemes is that
-of Walton, Reed and Macagno, *Argumentation Schemes* (2008), abridged, with
-two schemes for the steps that the text presents as necessary: a deduction
-and the use of a definition.
+A step of an argument map can name a scheme: the pattern of reasoning it follows. The schemes
+are an abridged version of those in Walton, Reed and Macagno, *Argumentation Schemes* (2008),
+plus two for steps that the text presents as necessary: deduction and the use of a definition.
 
-A scheme says three things about a step:
+A scheme fixes three things about a step:
 
-* the slots that a premise can fill, and the slots that a premise must fill.
-  A slot is the part that a premise plays in the scheme: the expert and what
-  the expert said, the case and the general claim, the goal and the means;
-* its critical questions: the questions that a careful reader asks of a step
-  with this scheme;
-* for each critical question, the way of the attack that an open question
-  brings (ASPIC+): it denies a premise, it denies that the premises support
-  the conclusion, or it denies the conclusion.
+* the slots its premises can fill, and the slots they must fill. A slot is the role a premise
+  plays in the scheme: the expert and what the expert said, the case and the general claim,
+  the goal and the means;
+* its critical questions: what a careful reader asks of a step with this scheme;
+* for each critical question, how an open question attacks the step (ASPIC+): it denies a
+  premise, it denies that the premises support the conclusion, or it denies the conclusion.
 
-This module is a port of `LangLib/World/Rules.lean` of StoryLangLib
-(github.com/kiranandcode/StoryLangLib, commit `47f8343`, MIT licence; the
-notice is in `LICENSES/StoryLangLib.txt`): the list of the schemes, the slots
-of each scheme, and the critical questions with their attacks.
+This module is ported from `LangLib/World/Rules.lean` of StoryLangLib
+(github.com/kiranandcode/StoryLangLib, commit `47f8343`, MIT licence; the notice is in
+`LICENSES/StoryLangLib.txt`): the list of schemes, the slots of each scheme, and the critical
+questions with their attacks.
 -/
 
 namespace Baroco.Arg
 
-/-- The way in which a step attacks another step (ASPIC+). -/
+/-- How one step attacks another (ASPIC+). -/
 inductive How where
   /-- The conclusion of the attacker denies the conclusion of the target. -/
   | rebut
@@ -39,21 +35,21 @@ inductive How where
 
 namespace How
 
-/-- Each way. -/
+/-- All ways of attack. -/
 def all : List How := [.rebut, .undercut, .undermine]
 
-/-- The name of a way on the wire. -/
+/-- Wire name of a way of attack. -/
 def name : How → String
   | .rebut => "rebut"
   | .undercut => "undercut"
   | .undermine => "undermine"
 
-/-- The way with the name `name`. -/
+/-- Parses a way of attack from its wire name. -/
 def parse (name : String) : Option How := all.find? (·.name == name)
 
 end How
 
-/-- The part that a premise plays in the scheme of its step. -/
+/-- The role a premise plays in the scheme of its step. -/
 inductive Slot where
   /-- A premise of a deduction. -/
   | premise
@@ -73,7 +69,7 @@ inductive Slot where
   | problem
   /-- The action that reaches the goal. -/
   | means
-  /-- The action is possible. -/
+  /-- That the action is possible. -/
   | feasible
   /-- Who acts. -/
   | who
@@ -123,14 +119,14 @@ inductive Slot where
 
 namespace Slot
 
-/-- Each slot. -/
+/-- All slots. -/
 def all : List Slot :=
   [.premise, .definition, .general, .inst, .condition, .limit, .goal, .problem, .means,
    .feasible, .who, .needs, .provides, .case, .result, .observed, .explanation, .rival,
    .principle, .cause, .effect, .source, .target, .similarity, .pastWork, .selfAssessment,
    .expert, .perceived, .said, .witness, .access, .sign]
 
-/-- The name of a slot on the wire. -/
+/-- Wire name of a slot. -/
 def name : Slot → String
   | .premise => "premise"
   | .definition => "definition"
@@ -165,12 +161,12 @@ def name : Slot → String
   | .access => "access"
   | .sign => "sign"
 
-/-- The slot with the name `name`. -/
+/-- Parses a slot from its wire name. -/
 def parse (name : String) : Option Slot := all.find? (·.name == name)
 
 end Slot
 
-/-- A scheme of argument. -/
+/-- An argument scheme. -/
 inductive Scheme where
   /-- The conclusion follows from the premises of necessity. -/
   | deduction
@@ -206,12 +202,12 @@ inductive Scheme where
 
 namespace Scheme
 
-/-- Each scheme. -/
+/-- All schemes. -/
 def all : List Scheme :=
   [.deduction, .definition, .example, .practical, .abduction, .trackRecord, .expert, .cause,
    .analogy, .requirement, .counterexample, .perception, .testimony, .sign, .rule]
 
-/-- The name of a scheme on the wire. -/
+/-- Wire name of a scheme. -/
 def name : Scheme → String
   | .deduction => "deduction"
   | .definition => "definition"
@@ -229,10 +225,10 @@ def name : Scheme → String
   | .sign => "sign"
   | .rule => "rule"
 
-/-- The scheme with the name `name`. -/
+/-- Parses a scheme from its wire name. -/
 def parse (name : String) : Option Scheme := all.find? (·.name == name)
 
-/-- The slots that a premise of a step with the scheme can fill. -/
+/-- Slots that the premises of a step with this scheme can fill. -/
 def allowed : Scheme → List Slot
   | .deduction => [.premise, .general, .inst, .condition, .definition]
   | .definition => [.definition, .premise]
@@ -250,8 +246,8 @@ def allowed : Scheme → List Slot
   | .sign => [.sign, .general]
   | .rule => [.condition, .general]
 
-/-- The slots that a premise of a step with the scheme must fill. A required slot that no
-premise fills is a premise that the argument needs and the text does not state. -/
+/-- Slots that the premises of a step with this scheme must fill. A required slot that no
+premise fills marks a premise the argument needs but the text does not state. -/
 def required : Scheme → List Slot
   | .deduction => []
   | .definition => [.definition]
@@ -269,8 +265,7 @@ def required : Scheme → List Slot
   | .sign => [.sign]
   | .rule => [.condition]
 
-/-- The critical questions of a scheme, each with the way of the attack that an open
-question brings. -/
+/-- Critical questions of a scheme, each with the way an open question attacks the step. -/
 def questions : Scheme → List (String × How)
   | .deduction | .definition | .rule => []
   | .example =>
@@ -330,8 +325,8 @@ def questions : Scheme → List (String × How)
 
 end Scheme
 
-/-- The largest number of premises of one step. A step with more premises is more than one
-step: some of its premises support a claim between them and the conclusion. -/
+/-- Most premises one step may have. A step with more is really several steps: some of its
+premises support an intermediate claim on the way to the conclusion. -/
 def maxPremises : Nat := 6
 
 end Baroco.Arg

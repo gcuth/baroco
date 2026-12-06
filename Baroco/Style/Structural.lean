@@ -5,16 +5,15 @@ import Baroco.Style.Pattern
 import Baroco.Style.Sentences
 
 /-!
-# Detectors that read the tree of a syntax annotation
+# Syntax tree detectors
 
-These detectors read the typed rows of the syntax annotation that is in force
-for a paragraph (`Para.parse`). A paragraph with no annotation gives them
-nothing: such a detector is the whole of a rule that needs the syntax layer,
-or it refines a rule that runs on the words.
+These detectors read the typed rows of the syntax annotation in force for a paragraph
+(`Para.parse`). A paragraph without an annotation gives them nothing, so each detector either
+makes up the whole of a rule that needs the syntax layer, or refines a rule that runs on the
+words.
 
-Some rules ask who does the action of a clause. The answer is the subject of
-the clause (`Syntax.subjectOf`). A person is a proper noun, or a word of the
-class `person` of the lexicon.
+Some rules ask who performs the action of a clause. The answer is the subject of the clause
+(`Syntax.subjectOf`). A person is a proper noun, or a word in the lexicon class `person`.
 -/
 
 namespace Baroco.Style
@@ -22,20 +21,20 @@ namespace Baroco.Style
 open Baroco.Source
 open Baroco.Syntax
 
-/-- The name of the class of the lexicon with the words for people: pronouns and nouns. -/
+/-- Name of the lexicon class of words for people: pronouns and nouns. -/
 def personClass : String := "person"
 
-/-- Is the word a person: a proper noun, or a word whose form or lemma is in the class
-`person` of the lexicon? -/
+/-- Whether the word denotes a person: a proper noun, or a word whose form or lemma is in the
+lexicon class `person`. -/
 def isPerson (lexicon : Lexicon) (row : Row) : Bool :=
   row.upos == .propn || lexicon.has personClass row.form || lexicon.has personClass row.lemma
 
-/-- The relative pronouns: a relative clause can start with one of them. -/
+/-- Relative pronouns, which can open a relative clause. -/
 def relativePronouns : List String := ["that", "which", "who", "whom"]
 
-/-- The word that does the action of a clause: the subject of the clause. If the clause is a
-relative clause and its subject is a relative pronoun, this word is the noun that the clause
-is about: in `the premise that does the work`, the premise does the work. -/
+/-- The word that performs the action of a clause: its subject. If the clause is a relative
+clause whose subject is a relative pronoun, the actor is the noun the clause modifies: in
+`the premise that does the work`, the premise does the work. -/
 def actorOf (rows : List Row) (clause : Row) : Option Row :=
   (subjectOf rows clause).map fun subject =>
     if clause.relation == .aclRelcl && subject.upos == .pron &&
@@ -46,14 +45,13 @@ def actorOf (rows : List Row) (clause : Row) : Option Row :=
 /-! ## Doing work -/
 
 /--
-The hits of the pattern "doing work", with the syntax layer.
+Hits for the pattern "doing work", refined by the syntax layer.
 
-In a paragraph with no annotation, each hit of the words is a hit
-(`doingWork`). In a paragraph with an annotation, a hit of the words is a hit
-only if the word `work` is below the form of `do` in the tree, and the clause
-of that form has a subject that is no person. So `does the argument work?` is
-no hit, because `work` is the verb, and `we do the hard work` is none, because
-people do work.
+In a paragraph without an annotation, every word-level hit stands (`doingWork`). In a
+paragraph with one, a word-level hit stands only if `work` is below the form of `do` in the
+tree and the clause of that form has an actor (`actorOf`) that is not a person. So `does the
+argument work?` is not a hit, because `work` is the verb, and neither is `we do the hard
+work`, because people do work.
 -/
 def doingWorkRefined (doc : Doc) : List Hit :=
   (doingWork doc).filter fun hit =>
@@ -68,19 +66,17 @@ def doingWorkRefined (doc : Doc) : List Hit :=
 
 /-! ## Copula verbs -/
 
-/-- The name of the class of the lexicon with the lemmas of the verbs that can stand for a
-form of `be`, such as `mark` and `represent`. -/
+/-- Name of the lexicon class of verb lemmas that can stand in for a form of `be`, such as
+`mark` and `represent`. -/
 def copulaVerbClass : String := "copula-verb"
 
 /--
-The hits of copula verbs: a verb whose lemma is in the class `copula-verb`,
-with a noun as its object, as in `this result represents a major advance`.
-The hit is the words from the verb to the end of the noun phrase of the
-object.
+Hits for copula verbs: a verb whose lemma is in the class `copula-verb`, with a noun as its
+object, as in `this result represents a major advance`. The hit spans from the verb to the
+end of the object's noun phrase.
 
-A clause whose subject is a person is no hit: in `she represents the union`,
-the verb does not stand for a form of `be`. A paragraph with no annotation
-gives no hit.
+A clause whose subject is a person is not a hit: in `she represents the union`, the verb
+does not stand in for a form of `be`. A paragraph without an annotation has no hits.
 -/
 def copulaVerbs (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
@@ -99,18 +95,17 @@ def copulaVerbs (doc : Doc) : List Hit :=
 
 /-! ## Adverbs in -ly -/
 
-/-- The name of the class of the lexicon with the adverbs in `-ly` that do not count for the
-adverb load, such as `only` and `early`. -/
+/-- Name of the lexicon class of `-ly` adverbs that do not count towards the adverb load, such
+as `only` and `early`. -/
 def plainLyClass : String := "plain-ly"
 
-/-- Does the key of the form end in the characters `ending`, after one character or more? -/
+/-- Whether the key of the form ends in `ending`, preceded by at least one character. -/
 private def hasEnding (ending : String) (form : String) : Bool :=
   let chars := (formKey form).toList
   chars.length > ending.length && chars.drop (chars.length - ending.length) == ending.toList
 
-/-- The hits of the adverb load: each word with the part of speech `ADV` whose form ends in
-`-ly`, if the form is not in the class `plain-ly`. A paragraph with no annotation gives no
-hit. -/
+/-- Hits for the adverb load: every word tagged `ADV` whose form ends in `-ly` and is not in
+the class `plain-ly`. A paragraph without an annotation has no hits. -/
 def adverbLoad (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
     match para.parse with
@@ -125,9 +120,9 @@ def adverbLoad (doc : Doc) : List Hit :=
 
 /-! ## Triads -/
 
-/-- The hits of triads: a coordination of three like conjuncts. A word with two conjuncts is
-a hit if the three words have one part of speech. The hit is the words from the first
-conjunct to the end of the last one. A paragraph with no annotation gives no hit. -/
+/-- Hits for triads: a coordination of three like conjuncts. A word with exactly two conjuncts
+is a hit if all three words share a part of speech. The hit spans from the first conjunct to
+the end of the last. A paragraph without an annotation has no hits. -/
 def triads (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
     match para.parse with
@@ -147,15 +142,13 @@ def triads (doc : Doc) : List Hit :=
 /-! ## A participle clause at the end of a sentence -/
 
 /--
-The hits of trailing participle clauses: an adverbial clause (`advcl`) whose
-head is a verb in `-ing`, after a comma, at the end of its sentence. The
-clause is a hit if its verb is in the class `significance-verb`, or if the
-noun phrase of its object has a word of the class `vague` or `significance`,
-as in `..., highlighting the key role of the rule.`
+Hits for trailing participle clauses: an adverbial clause (`advcl`) headed by a verb in
+`-ing` that follows a comma and ends its sentence. The clause is a hit if its verb is in the
+class `significance-verb`, or if its object's noun phrase contains a word of the class
+`vague` or `significance`, as in `..., highlighting the key role of the rule.`
 
-The hit is the words of the clause, without the comma before it and without
-the punctuation mark at the end of the sentence. A paragraph with no
-annotation gives no hit.
+The hit covers the words of the clause, without the comma before it or the punctuation mark
+at the end of the sentence. A paragraph without an annotation has no hits.
 -/
 def trailingParticiples (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
@@ -184,13 +177,12 @@ def trailingParticiples (doc : Doc) : List Hit :=
 /-! ## A fragment with an -ing form as its root -/
 
 /--
-The hits of gerund fragments: a sentence whose root is a verb in `-ing`, with
-no finite verb, after a full sentence of the same paragraph. A full sentence
-has a finite verb.
+Hits for gerund fragments: a sentence whose root is a verb in `-ing` and which has no finite
+verb, following a full sentence (one with a finite verb) in the same paragraph.
 
-A verb or an auxiliary with no feature `VerbForm` can be finite, so a
-sentence with such a word is no fragment for this detector. The hit is the
-sentence. A paragraph with no annotation gives no hit.
+A verb or auxiliary without a `VerbForm` feature might be finite, so a sentence that
+contains one is not treated as a fragment. The hit is the sentence. A paragraph without an
+annotation has no hits.
 -/
 def gerundFragments (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
@@ -211,9 +203,9 @@ def gerundFragments (doc : Doc) : List Hit :=
 
 /-! ## Passive clauses with no agent -/
 
-/-- The passive clauses of a paragraph with no agent: the head of each such clause has no
-dependent with the relation `obl:agent`. Each clause has the span of its passive auxiliaries
-and its verb. -/
+/-- The passive clauses of a paragraph that have no agent: their head has no dependent with
+the relation `obl:agent`. Each clause comes with the span of its passive auxiliaries and its
+verb. -/
 def agentless (rows : List Row) : List (Row × Span) :=
   (clauseHeads rows).filterMap fun clause =>
     if isPassive rows clause && (agentOf rows clause).isNone then
@@ -221,9 +213,9 @@ def agentless (rows : List Row) : List (Row × Span) :=
       (spanOf (clause :: auxiliaries)).map (clause, ·)
     else none
 
-/-- The hits of agentless passives: each passive clause with no agent (`agentless`). The hit
-is the passive auxiliaries and the verb of the clause. A paragraph with no annotation gives
-no hit. -/
+/-- Hits for agentless passives: every passive clause with no agent (`agentless`). The hit
+spans the passive auxiliaries and the verb. A paragraph without an annotation has no
+hits. -/
 def agentlessPassives (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
     match para.parse with
@@ -232,40 +224,39 @@ def agentlessPassives (doc : Doc) : List Hit :=
       (agentless parse.rows).map fun (_, span) =>
         { para := para.block.id, span, why := "a passive clause with no agent" }
 
-/-! ## An action that is the subject of a light verb or of a copula -/
+/-! ## An action noun as the subject of a light verb or copula -/
 
-/-- The name of the class of the lexicon with the nouns that name an action, such as
-`investigation` and `decision`. -/
+/-- Name of the lexicon class of nouns that name an action, such as `investigation` and
+`decision`. -/
 def nominalClass : String := "nominal"
 
-/-- The name of the class of the lexicon with the verbs that say little themselves, such as
-`make`, `take` and `give`. -/
+/-- Name of the lexicon class of verbs that say little by themselves, such as `make`, `take`
+and `give`. -/
 def lightClass : String := "light"
 
-/-- The name of the class of the lexicon with the forms of the verb `be`. -/
+/-- Name of the lexicon class of the forms of `be`. -/
 def beClass : String := "be"
 
-/-- The copula of a clause: the head of the clause if it is a form of `be`, as in `the
-decision is that we go`, or the dependent of the head with the relation `cop`, as in `the
-decision was hard`. -/
+/-- The copula of a clause: the head itself if it is a form of `be`, as in `the decision is
+that we go`, or otherwise the head's dependent with the relation `cop`, as in `the decision
+was hard`. -/
 def copulaOf (lexicon : Lexicon) (rows : List Row) (clause : Row) : Option Row :=
   if clause.isVerb && rowInClass lexicon beClass clause then some clause
   else (children rows clause.word).find? (·.relation == .cop)
 
-/-- The verb of a clause that says little, with its kind: the head of the clause if it is a
-verb of the class `light`, or the copula of the clause. -/
+/-- The verb of a clause that says little, with its kind: the head if it is a verb in the
+class `light`, or otherwise the copula of the clause. -/
 def weakVerb (lexicon : Lexicon) (rows : List Row) (clause : Row) : Option (Row × String) :=
   if clause.isVerb && rowInClass lexicon lightClass clause then some (clause, "light verb")
   else (copulaOf lexicon rows clause).map (·, "copula")
 
 /--
-The hits of hidden actions: a clause whose subject is a noun of the class
-`nominal`, where the verb of the clause is in the class `light` or is a
-copula, as in `an investigation of the fire took place`. The action is in the
-noun, and the verb says little.
+Hits for hidden actions: a clause whose subject is a noun in the class `nominal` and whose
+verb is in the class `light` or is a copula, as in `an investigation of the fire took
+place`. The action is in the noun, and the verb says little.
 
-The hit is the words from the noun phrase of the subject to the verb or the
-copula. A paragraph with no annotation gives no hit.
+The hit spans from the subject's noun phrase to the verb or copula. A paragraph without an
+annotation has no hits.
 -/
 def hiddenActions (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
@@ -285,27 +276,25 @@ def hiddenActions (doc : Doc) : List Hit :=
 
 /-! ## A thing that does what only a person does -/
 
-/-- The name of the class of the lexicon with the verbs that only a person does, such as
-`argue` and `believe`. -/
+/-- Name of the lexicon class of verbs for what only a person does, such as `argue` and
+`believe`. -/
 def animateClass : String := "animate"
 
-/-- The kinds of a chain that is about no actor: a thing, a place and an abstract thing. -/
+/-- Chain kinds whose referent is not an actor: a thing, an abstract thing and a place. -/
 def inanimateKinds : List Read.ChainKind := [.object, .abstract, .place]
 
 /--
-The hits of inanimate actors, in the view of a reader: an active clause whose
-verb is in the class `animate`, where the word that does the action is of a
-chain of the kind `object`, `abstract` or `place`, as in `the method assumes
-that the list is complete`. The reader says what the chain is about: its
-kind.
+Hits for inanimate actors, in a reader's view: an active clause whose verb is in the class
+`animate` and whose actor belongs to a chain of the kind `object`, `abstract` or `place`, as
+in `the method assumes that the list is complete`. The reader says what the chain is about
+by giving its kind.
 
-The word that does the action is the subject of the clause. A clause with no
-subject of its own can share one, and the actor of a relative clause is the
-noun that the clause is about (`actorOf`). The subject of a passive clause
-does not do the action, so such a clause is no hit.
+The actor is the subject of the clause. A clause without a subject of its own can share one,
+and the actor of a relative clause is the noun the clause modifies (`actorOf`). The subject
+of a passive clause does not perform the action, so a passive clause is not a hit.
 
-The hit is the words from the actor to the verb. A paragraph with no
-annotation gives no hit, and so does a view with no reading.
+The hit spans from the actor to the verb. A paragraph without an annotation has no hits,
+and neither does a view without a reading.
 -/
 def inanimateActors (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
@@ -327,17 +316,17 @@ def inanimateActors (doc : Doc) : List Hit :=
 
 /-! ## A subject that starts late -/
 
-/-- The smallest number of words before the subject of a sentence that makes the subject
+/-- Minimum number of words before the subject of a sentence for the subject to count as
 late. -/
 def lateSubjectLimit : Nat := 12
 
 /--
-The hits of late subjects: a sentence where 12 words or more come before the
-subject of its root. The subject starts at the first word of its subtree. The
-count is the word count of a text: a punctuation mark is no word.
+Hits for late subjects: a sentence in which at least 12 words come before the subject of its
+root. The subject starts at the first word of its subtree. Words are counted as in the word
+count of a text, so punctuation marks do not count.
 
-The hit is the noun phrase of the subject. A sentence whose root has no
-subject is no hit, and a paragraph with no annotation gives no hit.
+The hit is the subject's noun phrase. A sentence whose root has no subject is not a hit,
+and a paragraph without an annotation has no hits.
 -/
 def lateSubjects (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
@@ -360,16 +349,15 @@ def lateSubjects (doc : Doc) : List Hit :=
 
 /-! ## Stacked asides -/
 
-/-- The smallest number of words of a sentence with stacked asides. -/
+/-- Minimum length in words of a sentence with stacked asides. -/
 def stackedAsidesLimit : Nat := 35
 
 /--
-The hits of stacked asides: a sentence of 35 words or more with a
-parenthetical and a relative clause. A parenthetical is a word with the
-relation `parataxis` or `appos`, or with a subtype of one of them. A relative
-clause is a word with the relation `acl:relcl`.
+Hits for stacked asides: a sentence of at least 35 words with both a parenthetical and a
+relative clause. A parenthetical is a word with the relation `parataxis` or `appos`, or a
+subtype of either. A relative clause is a word with the relation `acl:relcl`.
 
-The hit is the sentence. A paragraph with no annotation gives no hit.
+The hit is the sentence. A paragraph without an annotation has no hits.
 -/
 def stackedAsides (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
@@ -389,17 +377,16 @@ def stackedAsides (doc : Doc) : List Hit :=
 
 /-! ## Noun stacks -/
 
-/-- The smallest number of nouns in a row that is a noun stack. -/
+/-- Minimum number of consecutive nouns that make a noun stack. -/
 def nounStackLimit : Nat := 3
 
 /--
-The hits of noun stacks: three nouns or more in a row in one sentence, as in
-`the employee compensation level evaluation`. A noun is a word with the part
-of speech `NOUN`.
+Hits for noun stacks: three or more consecutive nouns in one sentence, as in `the employee
+compensation level evaluation`. A noun is a word tagged `NOUN`.
 
-A noun whose form or lemma has the register `technical` is a declared term:
-it is in no stack, and it ends a row of nouns. The hit is the nouns. A
-paragraph with no annotation gives no hit.
+A noun whose form or lemma has the register `technical` is a declared term: it belongs to no
+stack and breaks a run of nouns. The hit spans the nouns. A paragraph without an annotation
+has no hits.
 -/
 def nounStacks (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
@@ -418,20 +405,20 @@ def nounStacks (doc : Doc) : List Hit :=
 
 /-! ## A label that the text coins -/
 
-/-- The name of the class of the lexicon with the nouns that make a label for a problem,
-such as `paradox` and `trap`. -/
+/-- Name of the lexicon class of nouns that make a label for a problem, such as `paradox` and
+`trap`. -/
 def problemNounClass : String := "problem-noun"
 
-/-- The relations of a dependent of a noun that says what a label is about: an adjective, a
-part of a compound, and a nominal modifier. -/
+/-- Relations by which a dependent of a noun says what a label is about: an adjective, part
+of a compound, or a nominal modifier. -/
 def labelRelations : List Relation := [.amod, .compound, .nmod]
 
-/-- The labels of a paragraph with the rows `rows`: each noun of the class `problem-noun`
+/-- The labels in a paragraph with the rows `rows`: every noun in the class `problem-noun`
 with a dependent that says what the label is about, as in `the complexity trap`. Each label
-has its head, the words of its noun phrase, and its name: the lemmas of the words of the
-phrase with no determiner, so that `the complexity trap` and `these complexity traps` are
-one label. A head whose form or lemma has the register `technical` is a declared term, and
-it is no label. -/
+comes with its head, the span of its noun phrase, and its name: the lemmas of the phrase
+without determiners, so that `the complexity trap` and `these complexity traps` are the same
+label. A head whose form or lemma has the register `technical` is a declared term, not a
+label. -/
 def labelsOf (lexicon : Lexicon) (rows : List Row) : List (Row × Span × String) :=
   rows.filterMap fun head =>
     let isLabel := (head.upos == .noun || head.upos == .propn) &&
@@ -443,26 +430,25 @@ def labelsOf (lexicon : Lexicon) (rows : List Row) : List (Row × Span × String
       (phrase.filter fun row => row.relation.base != .det).map (formKey ·.lemma)
     if isLabel then (spanOf phrase).map (head, ·, name) else none
 
-/-- The reason of the hit of a label. -/
+/-- Reason for the hit on a label. -/
 def labelReason (name : String) : String := s!"the label \"{name}\""
 
-/-- The reason of the hit of a label that recurs, in the view of a reader who finds no unit
-that defines it. -/
+/-- Reason for the hit on a recurring label, in the view of a reader who finds no unit that
+defines it. -/
 def undefinedLabelReason (name : String) : String :=
   s!"the label \"{name}\" recurs, and no unit defines it"
 
 /--
-The hits of coined labels: a noun phrase whose head is a noun of the class
-`problem-noun` that is no declared term, with a word that says what the label
-is about, as in `the complexity trap` and `the paradox of choice`. A noun of
-the class alone is no label: the rule is for a name that the text coins.
+Hits for coined labels: a noun phrase headed by a noun in the class `problem-noun` that is
+not a declared term, with a word that says what the label is about, as in `the complexity
+trap` and `the paradox of choice`. A noun of the class on its own is not a label: the rule
+targets names that the text coins.
 
-In the view of a reader, the hit is a ban with a reason of its own if the
-label recurs and no unit defines it: the label is two times or more in the
-paragraphs with an annotation, and no unit of the reading with the force
-`define` or `stipulate` has the head of one of them.
+In a reader's view, the hit becomes a ban with a reason of its own if the label recurs and
+no unit defines it: the label occurs at least twice in the annotated paragraphs, and no unit
+of the reading with the force `define` or `stipulate` contains the head of any occurrence.
 
-The hit is the noun phrase. A paragraph with no annotation gives no hit.
+The hit is the noun phrase. A paragraph without an annotation has no hits.
 -/
 def coinedLabels (doc : Doc) : List Hit :=
   let found := doc.paras.flatMap fun para =>
@@ -485,24 +471,22 @@ def coinedLabels (doc : Doc) : List Hit :=
 
 /-! ## A dash or a colon between two clauses -/
 
-/-- Is the form a dash: one or more of the characters `-`, `–` and `—`, and no other
-character? -/
+/-- Whether the form is a dash: one or more of the characters `-`, `–` and `—`, and nothing
+else. -/
 def isDash (form : String) : Bool :=
   !form.isEmpty && form.toList.all fun char => char == '-' || char == '–' || char == '—'
 
 /--
-The hits of dramatic dashes and colons: a dash or a colon between a complete
-clause and a clause with its own subject, as in `It was clear — the plan had
-failed.`
+Hits for dramatic dashes and colons: a dash or colon between a complete clause and a clause
+with its own subject, as in `It was clear — the plan had failed.`
 
-A clause is before the mark if its head, and the subject among the dependents
-of its head, are before the mark in the sentence. A clause is after the mark
-in the same way. The mark is a hit if its head in the tree is the head of a
-clause on one side, and the sentence has a clause on the other side. So a
-colon before a list is no hit, and the dash of `pages 3 – 5` is none.
+A clause is before the mark if both its head and the head's own subject are before the mark
+in the sentence, and after the mark likewise. The mark is a hit if its head in the tree
+heads a clause on one side and the sentence has a clause on the other. So a colon before a
+list is not a hit, and neither is the dash in `pages 3 – 5`.
 
-The hit is the mark. The hit for a colon has the severity `warn`. A paragraph
-with no annotation gives no hit.
+The hit is the mark. A hit on a colon has the severity `warn`. A paragraph without an
+annotation has no hits.
 -/
 def dramaticMarks (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
@@ -530,20 +514,19 @@ def dramaticMarks (doc : Doc) : List Hit :=
 
 /-! ## Clefts -/
 
-/-- The first word of the subtree of a word that is no punctuation mark. -/
+/-- The first word in the subtree of a word that is not a punctuation mark. -/
 private def firstWordBelow (rows : List Row) (row : Row) : Option Row :=
   (subtree rows row.word).find? (·.upos != .punct)
 
 /--
-The parts of a cleft with `it` at a predicate: the word `it`, the copula and
-the clause, as in `it is the plan that failed`.
+The parts of an `it`-cleft at a predicate: the word `it`, the copula and the clause, as in
+`it is the plan that failed`.
 
-The predicate has a copula, a dependent `it`, and after it a dependent clause
-that starts with `that`. With `it` as an expletive (`expl`), each such clause
-counts, as in `it is clear that the plan failed`. With `it` as a subject
-(`nsubj`), the clause must be a relative clause (`acl:relcl` or
-`advcl:relcl`): in `it is so simple that we can go`, the word `it` names a
-thing.
+The predicate has a copula, a dependent `it`, and, after the predicate, a dependent clause
+that starts with `that`. With `it` as an expletive (`expl`), any such clause counts, as in
+`it is clear that the plan failed`. With `it` as a subject (`nsubj`), the clause must be a
+relative clause (`acl:relcl` or `advcl:relcl`): in `it is so simple that we can go`, `it`
+names a thing.
 -/
 def itCleft (lexicon : Lexicon) (rows : List Row) (predicate : Row) : Option (Row × Row × Row) :=
   let below := children rows predicate.word
@@ -558,13 +541,12 @@ def itCleft (lexicon : Lexicon) (rows : List Row) (predicate : Row) : Option (Ro
           child.relation == .advclRelcl)).map fun clause => (it, copula, clause)
 
 /--
-The hits of clefts for emphasis.
+Hits for clefts used for emphasis.
 
-One kind is the cleft with `it` (`itCleft`): the hit is the words from `it`
-to `that`. The other kind is a clause that starts with `what` as the subject
-of a copula, as in `what we need is a plan`: the subject is a clause
-(`csubj`), or it has a relative clause. The hit is the subject and the
-copula. A paragraph with no annotation gives no hit.
+One kind is the `it`-cleft (`itCleft`), whose hit spans from `it` to `that`. The other is a
+clause starting with `what` as the subject of a copula, as in `what we need is a plan`: the
+subject is a clause (`csubj`) or has a relative clause. Its hit spans the subject and the
+copula. A paragraph without an annotation has no hits.
 -/
 def clefts (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
@@ -591,24 +573,23 @@ def clefts (doc : Doc) : List Hit :=
 
 /-! ## A relative clause with a verb only -/
 
-/-- The relations of the dependents that extend a relative clause past its subject and its
-verb: an object, a complement, an oblique, an adverbial or a clause. -/
+/-- Relations of the dependents that extend a relative clause beyond its subject and verb: an
+object, a complement, an oblique, an adverbial or a clause. -/
 def extensionRelations : List Relation :=
   [.obj, .iobj, .ccomp, .xcomp, .obl, .advcl, .advmod, .nmod, .csubj, .dep]
 
 /--
-The hits of bare relative clauses: a restrictive relative clause whose verb
-has nothing after its subject and the gap, as in `code that people write` and
-`papers people cite`. The clause starts a description and does not give it.
+Hits for bare relative clauses: a restrictive relative clause whose verb has nothing beyond
+its subject and the gap, as in `code that people write` and `papers people cite`. The clause
+starts a description without giving it.
 
-The head of the clause is a verb with the relation `acl:relcl`. No dependent
-of the verb has one of the relations `extensionRelations`; the relative
-pronoun at the start of the clause does not count, because it is the gap. A
-clause after a comma or after an opening bracket is not restrictive. The
-clause of a cleft with `it` is no hit, and a sentence whose root has an
-expletive, such as `there are things we know`, has none.
+The head of the clause is a verb with the relation `acl:relcl`, and no dependent of the verb
+has a relation in `extensionRelations`. A relative pronoun at the start of the clause does
+not count, because it is the gap. A clause after a comma or an opening bracket is not
+restrictive. The clause of an `it`-cleft is not a hit, and neither is any clause in a
+sentence whose root has an expletive, such as `there are things we know`.
 
-The hit is the clause. A paragraph with no annotation gives no hit.
+The hit is the clause. A paragraph without an annotation has no hits.
 -/
 def bareRelatives (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
@@ -641,19 +622,19 @@ def bareRelatives (doc : Doc) : List Hit :=
 
 /-! ## A short sentence with a word of significance -/
 
-/-- The largest number of words of a short claim. -/
+/-- Maximum number of words in a short claim. -/
 def shortClaimLimit : Nat := 6
 
 /--
-The hits of short claims: a sentence of at most 6 words that ends in an end
-mark and has a word of the class `significance`, as in `This is crucial.`
+Hits for short claims: a sentence of at most 6 words that ends in an end mark and contains a
+word of the class `significance`, as in `This is crucial.`
 
-In the view of a reader, such a sentence with no word of the class is a hit
-too if it has an abstract subject, as in `Trust is fragile.`: the subject of
-the root of the sentence is of a chain of the kind `abstract`.
+In a reader's view, such a sentence without a word of the class is also a hit if it has an
+abstract subject, as in `Trust is fragile.`: the subject of the sentence's root belongs to a
+chain of the kind `abstract`.
 
-The hit is the sentence. A paragraph with no annotation gives no hit: the
-sentences are those of an annotation.
+The hit is the sentence. A paragraph without an annotation has no hits, so the sentences
+are always those of an annotation.
 -/
 def shortClaims (doc : Doc) : List Hit :=
   let marked := lexical "significance" doc
@@ -681,21 +662,19 @@ def shortClaims (doc : Doc) : List Hit :=
 
 /-! ## A modifier of one class on a noun of another class -/
 
-/-- The relations of a modifier before a noun: an adjective, or a part of a compound. -/
+/-- Relations of a modifier before a noun: an adjective, or part of a compound. -/
 def modifierRelations : List Relation := [.amod, .compound]
 
 /--
-The hits of pairs of classes, with the syntax layer: a word of the first class
-of a pair in a modifier of a noun of the second class, as in `a crucial and
-lasting moment`.
+Hits for pairs of classes, refined by the syntax layer: a word of the first class of a pair
+inside a modifier of a noun of its second class, as in `a crucial and lasting moment`.
 
-In a paragraph with no annotation, the hits are those of the words
-(`adjacent`): a word of the first class directly before a word of the second
-class. In a paragraph with an annotation, the tree decides. A hit is a word of
-the second class with a dependent `amod` or `compound` whose subtree has a
-word of the first class. The hit is the words from the one to the other. If
-the word of the first class is directly before the noun, the hit is the same
-as the hit of the words.
+In a paragraph without an annotation, the hits are the word-level ones (`adjacent`): a word
+of the first class directly before a word of the second. In a paragraph with an annotation,
+the tree decides: a word of the second class is a hit if it has an `amod` or `compound`
+dependent whose subtree contains a word of the first class. The hit spans from that word to
+the noun. If the word of the first class is directly before the noun, the hit is the same as
+the word-level hit.
 -/
 def modified (pairs : List (String × String)) (doc : Doc) : List Hit :=
   ((adjacent pairs doc).filter fun hit => (doc.parseOf hit.para).isNone) ++
@@ -722,15 +701,14 @@ def modified (pairs : List (String × String)) (doc : Doc) : List Hit :=
 /-! ## Vague attribution -/
 
 /--
-The hits of vague attributions: words that give a claim to no source that a
-reader can name, in a sentence with no citation.
+Hits for vague attributions: words that attribute a claim to no source a reader can name, in
+a sentence without a citation.
 
-One kind is a phrase of the class `weasel`, such as `experts say`. The other
-kind is a passive clause with no agent whose verb is in the class
-`attribution`, such as `is seen as`: the hit is the passive auxiliaries and
-the verb. A passive that shares a word with a phrase of the first kind gives
-no second hit. A citation in the sentence is an attribution, so the sentence
-has no hit. A paragraph with no annotation gives no hit.
+One kind is a phrase of the class `weasel`, such as `experts say`. The other is an agentless
+passive clause whose verb is in the class `attribution`, such as `is seen as`; its hit spans
+the passive auxiliaries and the verb. A passive that shares a word with a phrase of the
+first kind yields no second hit. A citation in the sentence counts as an attribution, so such
+a sentence has no hits. A paragraph without an annotation has no hits.
 -/
 def vagueAttributions (doc : Doc) : List Hit :=
   let phrases := lexical "weasel" doc

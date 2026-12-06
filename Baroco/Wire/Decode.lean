@@ -1,15 +1,14 @@
 import Baroco.Wire.Envelope
 
 /-!
-# Reading JSON values
+# JSON decoding
 
-A decoder reads a JSON value into a Lean value, or rejects the request with a
-message that names the place of the fault and says what must be there. The
-decoders are strict: an object with a field that the decoder does not know is
-a fault, so a misspelt field is not ignored.
+A decoder turns a JSON value into a Lean value, or rejects the request with a message that
+says where the fault is and what must be there instead. Decoders are strict: an object with a
+field the decoder does not know is a fault, so a misspelt field is never silently ignored.
 
-A fault of the form of a value has the code `bad-request`. The schema files
-describe the same form, so such a request also breaks its schema.
+A malformed value is rejected with the code `bad-request`. The schema files describe the same
+shapes, so such a request also violates its schema.
 -/
 
 namespace Baroco.Wire
@@ -19,32 +18,32 @@ open Lean (Json)
 /-- The result of a decoder: a value, or a rejection that says how to correct the request. -/
 abbrev Decoded := Except Rejection
 
-/-- A JSON value and its place in the request. -/
+/-- A JSON value and its path in the request. -/
 structure Cursor where
-  /-- The place of the value, such as `blocks[2].start`. The request itself has the place `""`. -/
+  /-- Path of the value, such as `blocks[2].start`. The request itself has the path `""`. -/
   path : String
   /-- The value. -/
   value : Json
 
-/-- The fields of a JSON object and the place of the object. -/
+/-- The fields of a JSON object, with the object's path. -/
 structure Fields where
-  /-- The place of the object. -/
+  /-- Path of the object. -/
   path : String
   /-- The fields. -/
   fields : Std.TreeMap.Raw String Json
 
-/-- The cursor for a request. -/
+/-- Cursor at the root of a request. -/
 def Cursor.top (request : Json) : Cursor := { path := "", value := request }
 
-/-- A list of names for a message: `"a", "b"`. -/
+/-- Formats names for a message: `"a", "b"`. -/
 private def quoted (names : List String) : String :=
   ", ".intercalate (names.map fun name => s!"\"{name}\"")
 
-/-- The words that name the value at `path` as the subject of a sentence. -/
+/-- Names the value at `path` as the subject of a sentence. -/
 private def subject (path : String) : String :=
   if path.isEmpty then "The request" else s!"The value at \"{path}\""
 
-/-- A list of names for a message: `"a", "b" or "c"`. -/
+/-- Formats names as a choice for a message: `"a", "b" or "c"`. -/
 def alternatives (names : List String) : String :=
   let quoted := names.map fun name => s!"\"{name}\""
   match quoted.reverse with
@@ -52,13 +51,13 @@ def alternatives (names : List String) : String :=
   | [only] => only
   | last :: before => s!"{", ".intercalate before.reverse} or {last}"
 
-/-- Reject the value at a cursor: the value must be `expected`. -/
+/-- Rejects the value at a cursor with a message that it must be `expected`. -/
 def Cursor.mustBe {α : Type} (cursor : Cursor) (expected : String) : Decoded α :=
   throw <| badRequest <|
     if cursor.path.isEmpty then s!"The request must be {expected}."
     else s!"The field \"{cursor.path}\" must be {expected}."
 
-/-- The fields of the object at a cursor. The object can have only the fields `known`. -/
+/-- The fields of the object at a cursor. A field that is not in `known` is rejected. -/
 def Cursor.object (cursor : Cursor) (known : List String) : Decoded Fields :=
   match cursor.value with
   | .obj fields =>
@@ -71,14 +70,14 @@ def Cursor.object (cursor : Cursor) (known : List String) : Decoded Fields :=
         s!"{quoted unknown}. {listed}: {quoted known}."
   | _ => cursor.mustBe "an object"
 
-/-- The fields of the object at a cursor, where the object can have any field. Use this
-only for a record that the executable wrote and of which a decoder needs a part. -/
+/-- The fields of the object at a cursor, accepting any field. Use it only for a record that
+the executable wrote itself, when a decoder needs only part of it. -/
 def Cursor.anyObject (cursor : Cursor) : Decoded Fields :=
   match cursor.value with
   | .obj fields => pure { path := cursor.path, fields }
   | _ => cursor.mustBe "an object"
 
-/-- The place of the field `name` of the object at `path`. -/
+/-- Path of the field `name` in the object at `path`. -/
 private def fieldPath (path name : String) : String :=
   if path.isEmpty then name else s!"{path}.{name}"
 
@@ -112,30 +111,31 @@ def Cursor.bool (cursor : Cursor) : Decoded Bool :=
   | .bool value => pure value
   | _ => cursor.mustBe "true or false"
 
-/-- The value of a closed list at a cursor: `parse` reads a name, and `names` are the names
-of the list. -/
+/-- Decodes a name from a closed list at a cursor: `parse` maps a name to its value, and
+`names` lists the accepted names for the error message. -/
 def closed {α : Type} (parse : String → Option α) (names : List String) (cursor : Cursor) :
     Decoded α := do
   match parse (← cursor.string) with
   | some value => pure value
   | none => cursor.mustBe (alternatives names)
 
-/-- The elements of the list at a cursor, each with its place. -/
+/-- The elements of the list at a cursor, each with its path. -/
 def Cursor.array (cursor : Cursor) : Decoded (List Cursor) :=
   match cursor.value with
   | .arr elements => pure <| elements.toList.zipIdx.map fun (value, index) =>
       { path := s!"{cursor.path}[{index}]", value }
   | _ => cursor.mustBe "a list"
 
-/-- Is `text` a name: lower-case ASCII letters, digits and hyphens, with a letter first? The
-id of a sense of a term and the name of a profile are such names. -/
+/-- Whether `text` is a name: lower-case ASCII letters, digits and hyphens, starting with a
+letter. Sense ids and profile names must be names. -/
 def isName (text : String) : Bool :=
   match text.toList with
   | first :: rest => first.isLower && rest.all fun c => c.isLower || c.isDigit || c == '-'
   | [] => false
 
-/-- Is `text` a citation key: ASCII letters, digits and the characters `_`, `:`, `.` and `-`,
-with a letter or a digit first? The id of a source is its citation key. -/
+/-- Whether `text` is a citation key: ASCII letters, digits and the characters `_`, `:`, `.`
+and `-`, starting with a letter or a digit. A registered source is identified by its citation
+key. -/
 def isCitationKey (text : String) : Bool :=
   match text.toList with
   | first :: rest =>
@@ -143,7 +143,7 @@ def isCitationKey (text : String) : Bool :=
     rest.all fun c => c.isAlphanum || c == '_' || c == ':' || c == '.' || c == '-'
   | [] => false
 
-/-- The id of a sense of a term at a cursor. -/
+/-- The sense id at a cursor, which must be a name (`isName`). -/
 def Cursor.senseId (cursor : Cursor) : Decoded String := do
   let id ← cursor.string
   unless isName id do

@@ -1,14 +1,14 @@
 import Baroco.Wire.Decode
 
 /-!
-# The subcommand `guide`
+# The `guide` subcommand
 
-`guide` serves the usage text and the protocol texts of `kit/`. The executable
-supplies the texts, so this module reads no file.
+`guide` serves the usage text and the protocol texts from `kit/`. The executable supplies the
+texts, so this module reads no file.
 
-A text has sections: a section starts at a heading of the second level, and it
-ends before the next such heading. A request can name one section of a topic.
-A role then reads the part of a text that it needs, and not each part.
+A text is divided into sections: each starts at a second-level heading and ends before the next
+one. A request may name one section of a topic, so that a role reads only the part of a text
+that it needs.
 -/
 
 namespace Baroco.Command
@@ -17,24 +17,25 @@ open Lean (Json)
 
 /-- One section of a text. -/
 structure Section where
-  /-- The name: the text of the heading. -/
+  /-- Name of the section: the text of its heading. -/
   name : String
-  /-- The lines of the section, with the heading first. -/
+  /-- Lines of the section, heading first. -/
   lines : List String
 
-/-- The text of a section: its lines, without the empty lines at its end. -/
+/-- Text of a section: its lines, without trailing empty lines. -/
 def Section.text (found : Section) : String :=
   String.join ((found.lines.reverse.dropWhile (·.isEmpty)).reverse.map (· ++ "\n"))
 
-/-- The mark that starts the heading of a section. -/
+/-- Marker that starts a section heading. -/
 def sectionMark : String := "## "
 
-/-- The mark that starts and ends a fenced block. A line of such a block is no heading. -/
+/-- Marker that opens and closes a fenced block. A line inside such a block is never a
+heading. -/
 def fenceMark : String := "```"
 
-/-- The sections of some lines. `fenced` says that the lines start in a fenced block, and
-`found` has the sections before the lines, the last one first, each with its lines in
-reverse order. -/
+/-- Splits lines into sections. `fenced` is whether the lines start inside a fenced block, and
+`found` holds the sections already read, most recent first, each with its lines in reverse
+order. -/
 private def sectionsFrom (fenced : Bool) (found : List Section) : List String → List Section
   | [] => found.reverse.map fun item => { item with lines := item.lines.reverse }
   | line :: rest =>
@@ -61,8 +62,8 @@ def Topic.title (topic : Topic) : String :=
   | first :: _ => (first.dropWhile (· == '#')).trimAscii.toString
   | [] => ""
 
-/-- The sections of a topic, in the order of its text. The lines before the first heading
-of the second level are in no section. -/
+/-- Sections of a topic, in text order. Lines before the first second-level heading belong to
+no section. -/
 def Topic.sections (topic : Topic) : List Section :=
   sectionsFrom false [] (topic.text.splitOn "\n")
 
@@ -70,18 +71,18 @@ def Topic.sections (topic : Topic) : List Section :=
 def firstCall : Json :=
   Json.mkObj [("tool", "doc_open"), ("arguments", Json.mkObj [])]
 
-/-- The first call, in words, and the way to one section of a topic. -/
+/-- The first call in words, and how to ask for one section of a topic. -/
 def firstCallText : String :=
   "First call: doc_open with the text of the draft, or with the path of its file. " ++
   "The topic \"usage\" describes each tool. For one section of a topic, give the topic and " ++
   "the name of the section."
 
-/-- The names of some sections, as text. -/
+/-- Section names as text, separated by semicolons. -/
 private def sectionNames (sections : List Section) : String :=
   "; ".intercalate (sections.map (·.name))
 
-/-- The response to a request with no topic: the topics, each with its sections, and the
-first call. -/
+/-- Response to a request without a topic: every topic with its sections, and the first
+call. -/
 private def index (topics : List Topic) : Json :=
   let lines := topics.map fun topic =>
     s!"- {topic.name}: {topic.title}\n" ++
@@ -96,7 +97,7 @@ private def index (topics : List Topic) : Json :=
     ("first_call", firstCall),
     ("text", s!"Topics:\n{String.join lines}\n{firstCallText}")]
 
-/-- The subcommand `guide` for the texts `topics`. -/
+/-- The `guide` subcommand, serving the texts in `topics`. -/
 def guide (topics : List Topic) : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object ["topic", "section"]
   let named ← (fields.optional "topic").mapM (·.string)

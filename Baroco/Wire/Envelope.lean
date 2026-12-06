@@ -1,11 +1,11 @@
 import Lean.Data.Json
 
 /-!
-# The envelope of requests and responses
+# Request and response envelope
 
-A request is one JSON object. A response is one JSON object. Each carries the
-schema id in the field `schema`. The response for a rejected request has the
-field `error`, with a code and a message that says how to correct the request.
+Every request and every response is one JSON object that carries the schema id in the field
+`schema`. The response to a rejected request has the field `error`, which holds a code and a
+message that says how to correct the request.
 -/
 
 namespace Baroco.Wire
@@ -28,13 +28,14 @@ structure Rejection where
   message : String
   deriving DecidableEq, Repr
 
-/-- A rejection for a request that has the right schema id and not the right form. -/
+/-- Rejection for a request that has the right schema id but is malformed. -/
 def badRequest (message : String) : Rejection := ⟨"bad-request", message⟩
 
 /-- A subcommand: a function from the fields of a request to the fields of a result. -/
 abbrev Handler := Json → Except Rejection Json
 
-/-- The fields of the request in `input`, without the field `schema`. -/
+/-- Parses the request in `input`, checks its schema id, and returns its fields without the
+field `schema`. -/
 def openRequest (input : String) : Except Rejection Json :=
   match Json.parse input with
   | .error problem =>
@@ -50,7 +51,8 @@ def openRequest (input : String) : Except Rejection Json :=
         s!"The request has no schema id. Set the field \"schema\" to \"{schemaId}\"."⟩
   | .ok _ => throw ⟨"bad-request", "The request is not a JSON object. Send one JSON object."⟩
 
-/-- The response for a result. A result that is not an object becomes the field `result`. -/
+/-- Wraps a result as a response by adding the schema id. A result that is not an object goes
+in the field `result`. -/
 def sealResult (result : Json) : Json :=
   match result with
   | .obj fields => .obj (fields.insert "schema" schemaId)

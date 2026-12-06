@@ -2,25 +2,22 @@ import Baroco.State.Render
 import Baroco.State.Walk
 
 /-!
-# The checks of the dialectic
+# Dialectic checks
 
-A text gives views of other holders, and it answers them. The checks (the
-specification, section 10.2):
+A text presents the views of other holders and answers them. The checks:
 
-* `READ-OBJ-OPEN`, a warning: an objection with no reply. An objection is an
-  attack of a step of an opponent on a step of the author. The author
-  replies with an attack on the step of the objection, or with a concession
-  of its conclusion (`Baroco.State.Step`). The check reads the objections of
-  the state at the end of the text.
-* `READ-ATTR-UNCLEAR`, a warning: a unit that gives the view of another
-  holder, where the reader cannot tell if the author holds this view.
-* `READ-COMMIT-CLASH`, an error: the logic refutes the commitments of the
-  author that have a form, or the author is committed to a proposition
-  and to its denial. A commitment under a supposition is no commitment
-  outright, so it takes no part in this check.
+* `READ-OBJ-OPEN`, a warning: an objection with no reply. An objection is an attack by an
+  opponent's step on a step of the author. The author replies by attacking the objecting step
+  or by conceding its conclusion (`Baroco.State.Step`). The check looks at the objections
+  still in the state at the end of the text.
+* `READ-ATTR-UNCLEAR`, a warning: a unit that reports another holder's view, where the reader
+  cannot tell whether the author holds that view.
+* `READ-COMMIT-CLASH`, an error: the logic refutes the author's commitments that have a form,
+  or the author is committed to both a proposition and its denial. A commitment under a
+  supposition is not a commitment outright, so it takes no part in this check.
 
-The specification gives a second case to the second check: an extent that
-readers contest. This case is a finding of the comparisons (`DIFF-ATTR`).
+A reported view whose extent readers dispute is reported by the comparisons (`DIFF-ATTR`),
+not here.
 -/
 
 namespace Baroco.State
@@ -29,8 +26,8 @@ open Baroco.Source
 open Baroco.Read
 open Baroco.Report
 
-/-- The findings of `READ-OBJ-OPEN`: each objection that is open at the end of the text, at
-the unit that states it. -/
+/-- Findings of `READ-OBJ-OPEN`: every objection still open at the end of the text, at the
+unit that states it. -/
 def objectionFindings (walk : Walk) : List Finding :=
   walk.last.objections.map fun (prop, stated) =>
     let unit := walk.frame.reading.units.find? (·.id == stated)
@@ -39,8 +36,8 @@ def objectionFindings (walk : Walk) : List Finding :=
        "gives no reply to it.")
       [("unit", .text stated), ("prop", .text prop)]
 
-/-- The findings of `READ-ATTR-UNCLEAR`: a unit with the force `report` whose answer to the
-question "does the author hold the view?" is `unclear`. -/
+/-- Findings of `READ-ATTR-UNCLEAR`: a unit with the force `report` whose answer to whether the
+author holds the view is `unclear`. -/
 def unclearFindings (walk : Walk) : List Finding :=
   (walk.steps.map (·.1)).filterMap fun unit =>
     if unit.force == .report && unit.endorse == some .unclear then
@@ -50,10 +47,10 @@ def unclearFindings (walk : Walk) : List Finding :=
         [("unit", .text unit.id)]
     else none
 
-/-- The finding of `READ-COMMIT-CLASH` for commitments of the author that the logic refutes:
-no situation makes each of their forms true. The finding is at the last unit that makes one
-of these commitments. For commitments with a modal form, the message has the frame conditions
-that the answer assumes. -/
+/-- The `READ-COMMIT-CLASH` finding for commitments of the author that the logic refutes: no
+situation makes all of their forms true. It is placed at the last unit that makes one of these
+commitments. For commitments with a modal form, the message lists the frame conditions that
+the result assumes. -/
 private def refutedFinding (walk : Walk) (own : List Commit) (clash : Clash) : Finding :=
   let made := own.filter fun commit => clash.claims.contains (commit.prop, commit.polarity)
   let last := ((walk.steps.map (·.1)).filter fun unit => made.any (·.unit == unit.id)).getLast?
@@ -73,11 +70,11 @@ private def refutedFinding (walk : Walk) (own : List Commit) (clash : Clash) : F
      (if clash.frames.isEmpty then [] else
        [("frames", .texts (clash.frames.map fun (name, frame) => s!"{name} {frame}"))]))
 
-/-- The findings of `READ-COMMIT-CLASH`: a proposition that the author takes to be so and to
-be not so, each outside a supposition. There is one finding for a proposition, at the later
-one of the first unit that asserts it and the first unit that denies it. A reading with no
-such proposition has one finding if the logic refutes the commitments of the author that
-have a form (`Walk.clash`). -/
+/-- Findings of `READ-COMMIT-CLASH`: a proposition that the author both asserts and denies,
+outside any supposition. There is one finding per proposition, at whichever comes later of
+the first unit that asserts it and the first unit that denies it. A reading with no such
+proposition gets a single finding if the logic refutes the author's commitments that have a
+form (`Walk.clash`). -/
 def clashFindings (walk : Walk) : List Finding :=
   let own := walk.last.commits.filter fun commit =>
     commit.holder == .author && commit.ground != .supposed
@@ -85,7 +82,7 @@ def clashFindings (walk : Walk) : List Finding :=
   let plain := clashesOf walk own props
   if plain.isEmpty then (walk.clash.map (refutedFinding walk own)).toList else plain
 where
-  /-- The findings for a proposition and its denial. -/
+  /-- Findings for the propositions that the author both asserts and denies. -/
   clashesOf (walk : Walk) (own : List Commit) (props : List String) : List Finding :=
     props.filterMap fun prop =>
       match own.find? (fun commit => commit.prop == prop && commit.polarity),
@@ -99,7 +96,7 @@ where
           [("prop", .text prop), ("asserts", .text asserts.unit), ("denies", .text denies.unit)]
       | _, _ => none
 
-/-- The findings of the checks of the dialectic. -/
+/-- Findings of all dialectic checks. -/
 def dialecticFindings (walk : Walk) : List Finding :=
   objectionFindings walk ++ unclearFindings walk ++ clashFindings walk
 

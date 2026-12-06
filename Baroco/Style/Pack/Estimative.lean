@@ -2,28 +2,27 @@ import Baroco.Style.Estimative
 import Baroco.Style.Units
 
 /-!
-# The pack `estimative`
+# Estimative pack
 
-The rules of the pack `estimative` of the specification, appendix A. Each rule
-gives a warning.
+Every rule in this pack has the severity `warn`.
 -/
 
 namespace Baroco.Style.Pack
 
-/-- A rule of the pack: a warning for what a detector finds on the words. -/
+/-- A rule of the pack that warns about every hit of a detector on the words. -/
 private def estimate (id title repair : String) (detect : Doc → List Hit) : Rule :=
   { id, title, detect
     needs := [.words]
     severity := .warn
     repairs := [repair] }
 
-/-- A rule of the pack about what the author asserts: a reading refines it, and this build
-reads the reading. For a reader, a hit stays only in a unit that the author asserts. -/
+/-- A rule of the pack about what the author asserts. A reading refines it, and the rule reads
+that reading: for a reader, a hit stays only in a unit that the author asserts. -/
 private def ofAuthor (id title repair : String) (detect : Doc → List Hit) : Rule :=
   { estimate id title repair (asserted detect) with refines := [.reading], built := [.reading] }
 
-/-- `STY-E01`: vague likelihood words. On words, each member of the class `likelihood-vague`
-is a hit. A reading limits the rule to an asserted unit. -/
+/-- `STY-E01`: vague likelihood words. On the words alone, every member of the class
+`likelihood-vague` is a hit. A reading limits the rule to asserted units. -/
 def styE01 : Rule :=
   ofAuthor "STY-E01" "Vague likelihood word" "Use a term of the estimative scale."
     (lexical "likelihood-vague")
@@ -38,8 +37,8 @@ def styE03 : Rule :=
   onSentences <| estimate "STY-E03" "Likelihood and confidence together"
     "Give the likelihood and the confidence in two sentences." withConfidence
 
-/-- `STY-E04`: certainty words. On words, each member of the class `certainty` outside a
-term of the scale is a hit. A reading limits the rule to an asserted unit. -/
+/-- `STY-E04`: certainty words. On the words alone, every member of the class `certainty`
+outside a term of the scale is a hit. A reading limits the rule to asserted units. -/
 def styE04 : Rule :=
   ofAuthor "STY-E04" "Certainty word" "Give the grounds, or use a term of the estimative scale."
     certaintyWords

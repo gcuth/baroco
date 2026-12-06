@@ -3,31 +3,29 @@ import Baroco.State.Render
 import Baroco.State.Walk
 
 /-!
-# The checks of the suppositions
+# Supposition checks
 
-A unit with the force `suppose` opens a context. What the text says in this
-context holds under the supposition, and not outright. The text uses the
-supposition when a step outside the context draws a conclusion from what is
-inside it: the conditional that the supposition supports, or the denial of
-the supposition. The checks (the specification, section 10.2):
+A unit with the force `suppose` opens a context. What the text says inside that context holds
+only under the supposition. The text puts the supposition to use when a step outside the
+context draws a conclusion from something inside it: the conditional that the supposition
+supports, or the denial of the supposition. The checks:
 
-* `READ-SUPP-OPEN`, a warning: no step outside a supposition draws a
-  conclusion from it, or the supposition is open at the end of the text.
-* `READ-SUPP-LEAK`, an error: the author asserts outside a supposition a
-  proposition that the text has only inside it.
+* `READ-SUPP-OPEN`, a warning: no step outside a supposition draws a conclusion from it, or
+  the supposition is still open at the end of the text.
+* `READ-SUPP-LEAK`, an error: outside a supposition, the author asserts a proposition that the
+  text has only inside it.
 
-A proposition is inside a supposition if the unit of the supposition
-expresses it, if a unit in the context of the supposition expresses it, or if
-a step in this context concludes it. A context in the context of a
-supposition is inside the supposition too.
+A proposition is inside a supposition if the supposition's own unit expresses it, if a unit
+in its context expresses it, or if a step in its context concludes it. A context nested in
+the context of a supposition is inside the supposition too.
 
-A reading that gives no proposition to the units of a supposition says
-nothing of what the supposition supports. Such a supposition is open only if
-it is open at the end of the text.
+A reading that gives no propositions to the units of a supposition says nothing about what
+the supposition supports. Such a supposition is reported only if it is still open at the end
+of the text.
 
-A proposition that a step with a premise concludes outside the supposition
-has a ground there, and so has a proposition with an example. The author can
-assert such a proposition outside the supposition.
+A proposition that a step with at least one premise concludes outside the supposition has a
+ground there, and so does a proposition with an example. The author may assert such a
+proposition outside the supposition.
 -/
 
 namespace Baroco.State
@@ -38,20 +36,20 @@ open Baroco.Report
 
 namespace Walk
 
-/-- The units with the force `suppose`, in the order of the text. -/
+/-- Units with the force `suppose`, in text order. -/
 def suppositions (walk : Walk) : List TextUnit :=
   (walk.steps.map (·.1)).filter (·.force == .suppose)
 
-/-- Is a unit in a supposition: is it the unit of the supposition, or a unit in its
-context? -/
+/-- Whether a unit is inside a supposition: it is the supposition's own unit, or a unit in its
+context. -/
 def holdsIn (walk : Walk) (supposition : TextUnit) (unit : TextUnit) : Bool :=
   (pathAt walk.frame unit).contains supposition.id
 
-/-- Is a step in the context of a supposition? -/
+/-- Whether a step is in the context of a supposition. -/
 def drawnIn (walk : Walk) (supposition : TextUnit) (step : Arg.Step) : Bool :=
   (pathOf walk.frame step.ctx).contains supposition.id
 
-/-- The propositions that the text has inside a supposition: those of its unit and of the
+/-- Propositions that the text has inside a supposition: those of its own unit and of the
 units in its context, and the conclusions of the steps in its context. -/
 def inside (walk : Walk) (supposition : TextUnit) : List String :=
   (((walk.steps.map (·.1)).filter (walk.holdsIn supposition)).flatMap (·.props) ++
@@ -59,7 +57,7 @@ def inside (walk : Walk) (supposition : TextUnit) : List String :=
 
 end Walk
 
-/-- The findings of `READ-SUPP-OPEN`: a supposition that is open at the end of the text, or
+/-- Findings of `READ-SUPP-OPEN`: a supposition that is still open at the end of the text, or
 from which no step outside its context draws a conclusion. -/
 def undischargedFindings (walk : Walk) : List Finding :=
   walk.suppositions.filterMap fun supposition =>
@@ -74,9 +72,9 @@ def undischargedFindings (walk : Walk) : List Finding :=
     else if inside.isEmpty || isUsed then none
     else fault "no step outside the supposition draws a conclusion from it"
 
-/-- The findings of `READ-SUPP-LEAK`: a unit of the author outside a supposition, and after
-it, that asserts a proposition that the text has only inside the supposition. There is one
-finding for a supposition and a proposition, at the first such unit. -/
+/-- Findings of `READ-SUPP-LEAK`: a unit of the author, after a supposition and outside it,
+that asserts a proposition the text has only inside the supposition. There is one finding per
+supposition and proposition, at the first such unit. -/
 def leakFindings (walk : Walk) : List Finding :=
   walk.suppositions.flatMap fun supposition =>
     let hasGround (prop : String) : Bool :=
@@ -94,7 +92,7 @@ def leakFindings (walk : Walk) : List Finding :=
              s!"supposition: {placeText walk.doc.blocks supposition.place}.")
             [("unit", .text supposition.id), ("prop", .text prop)]
 
-/-- The findings of the checks of the suppositions. -/
+/-- Findings of all supposition checks. -/
 def suppositionFindings (walk : Walk) : List Finding :=
   undischargedFindings walk ++ leakFindings walk
 

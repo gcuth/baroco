@@ -10,7 +10,7 @@ open Baroco.Read
 
 /-! ## The closed lists of a reader record -/
 
--- The roles and the kinds of independence of the specification, section 9.1.
+-- The roles and the kinds of independence, in order.
 #guard Role.all.map (·.name) = ["syntax", "blind", "author", "formaliser", "parser", "human"]
 #guard Role.all.all fun role => Role.parse role.name == some role
 #guard Role.parse "reader" = none

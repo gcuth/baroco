@@ -1,11 +1,11 @@
 /-!
 # SHA-256
 
-Each layer record carries the SHA-256 of the text that it describes. The
-server compares these stamps to find a layer that is stale.
+Every layer record carries the SHA-256 of the text it describes, and the server compares
+these stamps to find stale layers.
 
-A stamp is not part of a verdict, so this module is in the wire layer. The
-tests compare the function with the reference implementation in Python.
+A stamp plays no part in a verdict, so this module belongs to the wire layer. The tests check
+the function against the reference implementation in Python.
 -/
 
 namespace Baroco.Wire
@@ -29,13 +29,13 @@ first 8 primes. -/
 private def initialState : Array UInt32 := #[
   0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]
 
-/-- `word` with its bits moved `count` places to the right; the bits that leave on the right
-enter on the left. -/
+/-- Rotates `word` right by `count` bits: the bits shifted out on the right come back in on
+the left. -/
 private def rotateRight (word count : UInt32) : UInt32 :=
   (word >>> count) ||| (word <<< (32 - count))
 
-/-- The message with its padding: one `1` bit, `0` bits, and the length of the message in
-bits as 8 bytes. The length of the result is a multiple of 64 bytes. -/
+/-- Pads the message: one `1` bit, then `0` bits, then the message length in bits as 8
+big-endian bytes. The result is a multiple of 64 bytes long. -/
 private def pad (message : ByteArray) : ByteArray := Id.run do
   let bits := message.size * 8
   let mut padded := message.push 0x80
@@ -45,7 +45,7 @@ private def pad (message : ByteArray) : ByteArray := Id.run do
     padded := padded.push (UInt8.ofNat (bits >>> shift))
   return padded
 
-/-- The 64 words of the message schedule for the block of 64 bytes at the offset `offset`. -/
+/-- The 64-word message schedule for the 64-byte block at `offset`. -/
 private def schedule (padded : ByteArray) (offset : Nat) : Array UInt32 := Id.run do
   let mut words : Array UInt32 := Array.emptyWithCapacity 64
   for index in [0:16] do
@@ -61,7 +61,7 @@ private def schedule (padded : ByteArray) (offset : Nat) : Array UInt32 := Id.ru
     words := words.push (words[index - 16]! + small0 + words[index - 7]! + small1)
   return words
 
-/-- The state after the block of 64 bytes at the offset `offset`. -/
+/-- Updates the state with the 64-byte block at `offset`. -/
 private def compress (state : Array UInt32) (padded : ByteArray) (offset : Nat) : Array UInt32 :=
   Id.run do
     let words := schedule padded offset
@@ -91,7 +91,7 @@ private def compress (state : Array UInt32) (padded : ByteArray) (offset : Nat) 
     return #[state[0]! + a, state[1]! + b, state[2]! + c, state[3]! + d,
              state[4]! + e, state[5]! + f, state[6]! + g, state[7]! + h]
 
-/-- The hash of a message: 8 words of 32 bits. -/
+/-- The hash of a message, as eight 32-bit words. -/
 def digest (message : ByteArray) : Array UInt32 := Id.run do
   let padded := pad message
   let mut state := initialState
@@ -99,7 +99,7 @@ def digest (message : ByteArray) : Array UInt32 := Id.run do
     state := compress state padded (64 * block)
   return state
 
-/-- The 8 hexadecimal digits of a word, in lower case. -/
+/-- Renders a word as 8 lower-case hexadecimal digits. -/
 def hexWord (word : UInt32) : String :=
   let digit (shift : UInt32) : Char := Nat.digitChar ((word >>> shift) &&& 0xf).toNat
   String.ofList ([28, 24, 20, 16, 12, 8, 4, 0].map digit)

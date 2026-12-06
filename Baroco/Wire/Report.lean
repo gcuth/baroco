@@ -6,14 +6,13 @@ import Baroco.Wire.Proofs
 import Baroco.Wire.Reading
 
 /-!
-# The JSON form of a report
+# Report JSON
 
-The JSON form has the same content as the Markdown form: every shown finding
-by paragraph, the findings about the document, the checks, the syntax
-annotations with their states, the numbers of the obligations and of each
-reading, the records of the readers, the profile and the blocked paragraphs
-of tier T3, the waivers, the lexicon overrides, the registers of the words,
-and the lists of the lexicon audit with the packs that are certified.
+The JSON report carries the same content as the Markdown report: every shown finding,
+grouped by paragraph; the findings about the whole document; the checks; the syntax
+annotations and their states; the obligation counts, overall and for each reading; the reader
+records; the T3 profile and blocked paragraphs; the waivers; the lexicon overrides; the word
+registers; and the lexicon audit lists, with the certified packs.
 -/
 
 namespace Baroco.Wire

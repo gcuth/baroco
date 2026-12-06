@@ -1,25 +1,22 @@
 import Baroco.Command.SyntaxPut
 
 /-!
-# The subcommand `syntax_parse`
+# The `syntax_parse` subcommand
 
-`syntax_parse` makes a statistical parser of Universal Dependencies a reader
-of the syntax layer (the specification, section 9.6). The executable starts
-no process, so a parse has two calls, and the MCP server runs the parser
-between them.
+`syntax_parse` lets a statistical Universal Dependencies parser act as a reader of the syntax
+layer. The executable starts no process, so a parse takes two calls, and the MCP server runs the
+parser between them.
 
-The first call names a paragraph and a reader. The response has the words of
-the paragraph as CoNLL-U text for a parser, in the field `parse`: a row for
-each word with its id and its form, `_` in each other column, and a blank
-line after each sentence. The sentences are the provisional sentences of the
-paragraph.
+The first call names a paragraph and a reader. The response carries the paragraph's words as
+CoNLL-U text for the parser in `parse`: one row per word with its id and form, `_` in every
+other column, and a blank line between consecutive sentences. The sentences are the
+paragraph's provisional sentences.
 
-The second call has the output of the parser in the field `parsed`. The
-parser must keep the sentences and the words that it gets: an output with
-another number of sentences or of rows is rejected. The rows of the parser
-then get the forms of the words, and they are an annotation of the paragraph
-by the reader: the response is the response of `syntax_put` for it. A parser
-can be wrong, so the same checks accept or reject its rows (principle P6).
+The second call carries the parser's output in `parsed`. The parser must keep the sentences and
+words that it was given: output with a different number of sentences or rows is rejected. The
+parser's rows then take the forms of the words and become the reader's annotation of the
+paragraph, and the response is the `syntax_put` response for that annotation. A parser can be
+wrong, so the same checks accept or reject its rows (principle P6).
 -/
 
 namespace Baroco.Command
@@ -28,28 +25,27 @@ open Lean (Json)
 open Baroco.Source
 open Baroco.Syntax
 
-/-- The words of each sentence of a paragraph, in order. A sentence with no word is not in
-the result. -/
+/-- Words of every sentence of a paragraph, in order. Sentences without words are dropped. -/
 private def sentenceWords (para : Para) : List (List Word) :=
   (para.sentences.map fun span =>
     para.words.filter fun word => span.start ≤ word.index && word.index < span.stop).filter
     (!·.isEmpty)
 
-/-- The words of a paragraph as CoNLL-U text for a parser: for each sentence, a row for each
-word with its id in the sentence and its form, and `_` in each other column. A blank line is
-between two sentences. -/
+/-- Formats a paragraph's words as CoNLL-U text for a parser: for every sentence, one row per
+word with its id in the sentence and its form, and `_` in every other column. A blank line
+separates consecutive sentences. -/
 def parserInput (para : Para) : String :=
   let lines := (sentenceWords para).map fun words =>
     words.zipIdx.map fun (word, index) => s!"{index + 1}\t{word.form}\t_\t_\t_\t_\t_\t_\t_\t_"
   String.join ((lines.intersperse [""]).flatten.map (· ++ "\n"))
 
-/-- Some numbers as text for a message, such as `4, 3`. -/
+/-- Numbers as text for a message, such as `4, 3`. -/
 private def numbers (counts : List Nat) : String := ", ".intercalate (counts.map toString)
 
-/-- The sentences of the output of a parser as an annotation of a paragraph: each row has
-the form of its word, and no alternative, and a sentence has no range line. There is a
-message, and no annotation, if the output has another number of sentences than the
-paragraph, or if a sentence has another number of rows than it has words. -/
+/-- Turns a parser's output sentences into an annotation of a paragraph: every row takes the
+form of its word and has no alternatives, and no sentence has a range line. Returns an error
+message instead if the output has a different number of sentences from the paragraph, or if a
+sentence has a different number of rows from its number of words. -/
 def fitted (para : Para) (sentences : List RawSentence) : Except String (List RawSentence) :=
   let words := sentenceWords para
   let given := sentences.map (·.rows.length)
@@ -66,7 +62,7 @@ def fitted (para : Para) (sentences : List RawSentence) : Except String (List Ra
           { row with form := word.form, alts := [] }
         ranges := [] }
 
-/-- The subcommand `syntax_parse`. -/
+/-- The `syntax_parse` subcommand. -/
 def syntaxParse : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     ("para" :: "reader" :: "parsed" :: "log" :: "lexicon" :: "syntax" :: Wire.documentFields)

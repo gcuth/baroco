@@ -16,8 +16,8 @@ open BarocoTest.Read.Wf (mapped entry sig blocks)
 open BarocoTest.Logic.Verdict (noRun proved failed)
 open BarocoTest.Logic.Search (letter)
 
-/-- The forms of the worked example of the specification, appendix C. The signature has the
-predicates `Before`, `Causes` and `Event`, with the numbers 0, 1 and 2. -/
+/-- The forms of the worked example. The signature has the predicates `Before`, `Causes` and
+`Event`, with the numbers 0, 1 and 2. -/
 def forms : Forms :=
   { sig
     props :=
@@ -554,7 +554,8 @@ def lettered (p1 c1 p2 c2 : String) : Reading :=
 #guard (stepsOf noRun (modal "Rain" "Rain | Wet")).map (·.frames) = [[]]
 #guard shown (stepsOf noRun (modal "Rain" "Rain | Wet")) =
   [("s1", "valid", some "table", none, some "consistent")]
--- A modal operator around a quantifier: this build has no check for the step.
+-- A modal operator around a quantifier: the checks do not read the step, so its verdict is
+-- unknown.
 #guard shown (stepsOf noRun (modal "box (all e. Event(e))" "Rain")) =
   [("s1", "unknown", none, some "unsupported", some "unknown")]
 #guard (stepsOf noRun (modal "box (all e. Event(e))" "Rain")).map (·.frames) = [[]]

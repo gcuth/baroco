@@ -3,52 +3,52 @@ import Baroco.Read.Intent
 import Baroco.Read.Wf
 
 /-!
-# A comparison: two readings, or the intent sheet and a reading
+# Comparisons
 
-A comparison has two sides. Each side says something about the same things:
-the answer to an obligation, the force and the holder of some words, the
-thesis. An item of a comparison is one such thing, with what each side says
-about it as text, and with the parts in which the two sides differ.
+A comparison sets two sides against each other: two readings, or the intent
+sheet and a reading. Both sides speak about the same things: the answer to an
+obligation, the force and holder of some words, the thesis. Each item of a
+comparison is one such thing, with what each side says about it as text and
+the names of the parts in which the sides differ.
 
-The comparison of two readings has an item for each obligation that the two
-readers answer and that has a rule of agreement, for each pair of aligned
-units, for each pair of steps whose conclusions align, and for the thesis
-(`Baroco/Read/Diff.lean` has the rules).
+A comparison of two readings has an item for every obligation that both
+readers answer and that has an agreement rule, for every pair of aligned
+units, for every pair of steps whose conclusions align, and for the thesis.
+The rules live in `Baroco/Read/Diff.lean`.
 
-The comparison of the intent sheet with a reading shows where the text does
-not say to a reader what the author wants it to say:
+A comparison of the intent sheet with a reading shows where the text fails to
+tell a reader what the author meant:
 
-* the thesis: the words that the sheet names, and the thesis unit of the
-  reader;
-* a referent: the words that the sheet names as the antecedent, and the
-  answer of the reader to the obligation;
-* a claim with a place: the author holds each claim of the sheet. So the unit
-  of the reader that aligns with the place is no supposition, no question
-  and no quotation; if it reports a view, the author endorses the view; and
-  if not, its holder is the author;
-* an opponent: in a paragraph that gives the view of the opponent, one unit
-  of the reader at least has another holder than the author;
-* the support of a claim: the author says that some claims support a claim.
-  If the claim and each of these claims have a place, the author states a
-  step. A reader with a map has a step for it: its conclusion is at a unit
-  that aligns with the place of the claim, and its premises are at units
-  that align with the places of the supports, one to one as sets. A reader
-  with no map has no layer L5, so the comparison does not read the support.
+* Thesis: the words the sheet names against the reader's thesis unit.
+* Referent: the words the sheet names as antecedent against the reader's
+  answer to the obligation.
+* Claim with a place: the author holds every claim in the sheet, so the
+  reader's unit that aligns with the place must not be a supposition, a
+  question or a quotation; if it reports a view, the author must endorse the
+  view; otherwise its holder must be the author.
+* Opponent: in each paragraph that presents the opponent's view, at least one
+  of the reader's units must have a holder other than the author.
+* Support of a claim: the author says that some claims support a claim. If
+  the claim and all its supports have places, the author is stating a step.
+  A reader with a map should have a matching step: its conclusion at a unit
+  that aligns with the claim's place, and its premises at units that align
+  with the supports' places, one to one as sets. A reader with no map has no
+  layer L5, so the comparison skips supports.
 
-The comparison does not read the terms of a sheet: a term of the sheet is a
-note of the author, and no place of the text.
+The comparison ignores the terms of a sheet: a term is an author's note, not
+a place in the text.
 
-A place where the text is open has a finding of the check `DIFF-<KIND>`:
+A place where the text is open yields a `DIFF-<KIND>` finding:
 
-* an item in which the two sides differ is a finding of the comparison. It
-  rests on the readings of the two sides; the intent sheet is the word of the
-  author and no reading.
-* an answer with a live alternative is a finding of its reading alone: the
-  reader says that a careful reader could take the words in a second way.
-  The finding does not depend on the other readers of the version.
+* An item on which the sides differ is a finding of the comparison. It rests
+  on the readings of both sides; the intent sheet is the author's word, not
+  a reading.
+* An answer with a live alternative is a finding of its reading alone: the
+  reader is saying that a careful reader could take the words another way.
+  The finding does not depend on the version's other readers.
 
-The comparisons of a version are the intent sheet with each reading, and
-each two readings.
+The comparisons of a version are the intent sheet against each reading, and
+every pair of readings.
 -/
 
 namespace Baroco.Read
@@ -57,67 +57,68 @@ open Baroco.Source
 open Baroco.Oblig
 open Baroco.Report
 
-/-- The name of the kind of the item about the thesis. -/
+/-- Kind name of the item about the thesis. -/
 def thesisKind : String := "THESIS"
 
-/-- The name of the kind of an item about two steps. -/
+/-- Kind name of an item about two steps. -/
 def stepKind : String := "STEP"
 
-/-- One thing that the two sides of a comparison speak about. -/
+/-- One thing that both sides of a comparison speak about. -/
 structure Item where
-  /-- The kind of the item: the name of a kind of obligation, or `THESIS`. -/
+  /-- Kind of the item: the name of an obligation kind, `STEP` or `THESIS`. -/
   kind : String
   /-- The words of the text that the item is about, if it is about words. -/
   place : Option Place
-  /-- The name of the thing in a sentence, such as `the answer to O:p01:REF:21`. -/
+  /-- How a sentence names the thing, such as `the answer to O:p01:REF:21`. -/
   topic : String
   /-- What the first side says. -/
   first : String
   /-- What the second side says. -/
   second : String
-  /-- The parts in which the two sides differ, by name: no part if they agree. -/
+  /-- Names of the parts in which the sides differ; empty if they agree. -/
   differ : List String
   deriving DecidableEq, Repr
 
-/-- Do the two sides of an item agree? -/
+/-- Whether both sides of an item agree. -/
 def Item.agrees (item : Item) : Bool := item.differ.isEmpty
 
 /-- A comparison of two sides. -/
 structure Comparison where
-  /-- The name of the first side: the name of a reader, or `intent`. -/
+  /-- Name of the first side: a reader's name, or `intent`. -/
   first : String
-  /-- The name of the second side: the name of a reader. -/
+  /-- Name of the second side: a reader's name. -/
   second : String
-  /-- The items, in the order of the kinds of things: answers, units, steps, thesis. -/
+  /-- The items, grouped as answers, units, steps, thesis. -/
   items : List Item
-  /-- The number of units of the first side with no aligned unit of the second side: for
-  the intent sheet, the claims with a place. -/
+  /-- Number of units of the first side with no aligned unit on the second side. For the
+  intent sheet, its units are the claims with a place. -/
   firstOnly : Nat := 0
-  /-- The number of units of the second side with no aligned unit of the first side. -/
+  /-- Number of units of the second side with no aligned unit on the first side. -/
   secondOnly : Nat := 0
   deriving DecidableEq, Repr
 
-/-- The kinds of the items of a comparison, in the order of a result. -/
+/-- The item kinds of a comparison, in the order results list them. -/
 def itemKinds : List String :=
   (Kind.all.filter hasRule).map (·.name) ++ [Kind.unit.name, stepKind, thesisKind]
 
 namespace Comparison
 
-/-- The agreement of the two sides for each kind: the kind, the number of its items, and the
-number of them in which the sides agree. -/
+/-- Agreement of the sides for each kind: the kind, its number of items, and how many of
+those the sides agree on. -/
 def rates (comparison : Comparison) : List (String × Nat × Nat) :=
   itemKinds.map fun kind =>
     let ofKind := comparison.items.filter (·.kind == kind)
     (kind, ofKind.length, (ofKind.filter (·.agrees)).length)
 
-/-- The contested items of a comparison: those in which the two sides differ. -/
+/-- The contested items: those on which the sides differ. -/
 def contested (comparison : Comparison) : List Item := comparison.items.filter (!·.agrees)
 
-/-- The comparison with the items of the kinds `kinds` only. -/
+/-- Keeps only the items of the given kinds. -/
 def ofKinds (comparison : Comparison) (kinds : List String) : Comparison :=
   { comparison with items := comparison.items.filter fun item => kinds.contains item.kind }
 
-/-- The two sides of a comparison in a sentence: `the intent sheet and the reading of b1`. -/
+/-- How a sentence names both sides of a comparison: `the intent sheet and the reading of
+b1`. -/
 def sidesText (comparison : Comparison) : String :=
   if comparison.first == sheetName then
     s!"the intent sheet and the reading of {comparison.second}"
@@ -125,8 +126,8 @@ def sidesText (comparison : Comparison) : String :=
     s!"the reading of {comparison.first} and the same reading"
   else s!"the readings of {comparison.first} and {comparison.second}"
 
-/-- The agreement of a comparison for the kinds `kinds`, as text: for each kind with an
-item, the number of the items in which the sides agree, as in `REF 2 of 3, UNIT 4 of 5`. -/
+/-- Agreement of a comparison for the given kinds, as text: for each kind that has items, how
+many of them the sides agree on, as in `REF 2 of 3, UNIT 4 of 5`. -/
 def agreementText (comparison : Comparison) (kinds : List String) : String :=
   let compared := comparison.rates.filter fun (kind, both, _) => kinds.contains kind && both > 0
   if compared.isEmpty then "no item that a rule compares"
@@ -134,29 +135,29 @@ def agreementText (comparison : Comparison) (kinds : List String) : String :=
 
 end Comparison
 
-/-! ## The findings -/
+/-! ## Findings -/
 
-/-- The name of a side in a sentence: `the intent sheet`, or `the reader b1`. `atStart` gives
-the name a capital letter. -/
+/-- How a sentence names a side: `the intent sheet` or `the reader b1`. `atStart`
+capitalises it. -/
 private def sideName (name : String) (atStart : Bool := false) : String :=
   let article := if atStart then "The" else "the"
   if name == sheetName then s!"{article} intent sheet" else s!"{article} reader {name}"
 
-/-- The repair of a finding about two readings, by the order of the triage: the reading
-first, and then the text. -/
+/-- Repair for a finding about two readings, in triage order: the reading first, then the
+text. -/
 private def readingsRepair : String :=
   "Read the words again. If a reading is wrong, correct the reading, or set the status " ++
   "reading-error. If the words can say the two things, revise the text."
 
-/-- The repair of a finding about the intent sheet and a reading. -/
+/-- Repair for a finding about the intent sheet and a reading. -/
 private def sheetRepair : String :=
   "Read the words again. If the reading is wrong, correct the reading, or set the status " ++
   "reading-error. If the words do not say what the intent sheet says, revise the text."
 
-/-- The findings of a comparison: one finding of the check `DIFF-<KIND>` for each item in
-which the two sides differ. A finding is a warning: it is a sign that the text is open at
-this place, and the triage says if a reading or the text is at fault. It rests on the
-readings of the two sides; the intent sheet is the word of the author and no reading. -/
+/-- Reports `DIFF-<KIND>` for every item on which the sides differ. Each finding is a
+warning: it signals that the text is open at that place, and triage decides whether a
+reading or the text is at fault. It rests on the readings of both sides; the intent sheet is
+the author's word, not a reading. -/
 def Comparison.findings (comparison : Comparison) : List Finding :=
   let first := sideName comparison.first true
   let second := sideName comparison.second true
@@ -186,8 +187,8 @@ private def targetText (blocks : List Block) : Target → String
   | .unit id => s!"the unit {id}"
   | .words place => placeText blocks place
 
-/-- The body of an answer to an obligation as text. `reading` is the reading of the answer.
-An order names each item with its words and with the number of its first word. -/
+/-- The body of an answer to an obligation as text. `reading` is the reading the answer comes
+from. A scope order names each item by its words and the number of its first word. -/
 def Body.summary (blocks : List Block) (reading : Reading) (obligation : Obligation) :
     Body → String
   | .reference (.chain id) cataphoric =>
@@ -263,7 +264,7 @@ def Answer.liveAlts (blocks : List Block) (reading : Reading) (obligation : Obli
     alt.body.summary blocks reading obligation
 
 /-- A unit as text: `the unit u1 at p01 [0, 5) "...", with the force assert and the holder
-author`. A unit that reports a view has the endorsement of the author too. -/
+author`. For a unit that reports a view, the text also gives the author's endorsement. -/
 def TextUnit.summary (blocks : List Block) (unit : TextUnit) : String :=
   s!"the unit {unit.id} at {placeText blocks unit.place}, with the force {unit.force.name}" ++
   (match unit.endorse with
@@ -271,7 +272,7 @@ def TextUnit.summary (blocks : List Block) (unit : TextUnit) : String :=
    | none => s!" and the holder {unit.holder.name}")
 
 /-- A step as text, with the gloss of each of its propositions: `the step s1 from P1 "..." to
-C1 "..."`. A proposition that the map does not have has its id only. -/
+C1 "..."`. A proposition missing from the map appears by id only. -/
 def stepSummary (reading : Reading) (step : Arg.Step) : String :=
   let named (id : String) : String :=
     id ++ (((reading.map.prop? id).map fun prop => s!" \"{prop.gloss}\"").getD "")
@@ -283,12 +284,11 @@ private def thesisText (blocks : List Block) : Option Place → String
   | some place => placeText blocks place
   | none => "no thesis"
 
-/-! ## The live alternatives of a reading -/
+/-! ## Live alternatives -/
 
-/-- The findings of the live alternatives of a reading: one finding of the check
-`DIFF-<KIND>` for each obligation whose answer has a live alternative. The reader says that
-a careful reader could take the words in a second way, so the text is open at this place.
-The finding rests on this reading alone. -/
+/-- Reports `DIFF-<KIND>` for every obligation whose answer in a reading has a live
+alternative. The reader is saying that a careful reader could take the words another way, so
+the text is open at that place. The finding rests on this reading alone. -/
 def liveFindings (blocks : List Block) (obligations : List Obligation) (reading : Reading) :
     List Finding :=
   obligations.filterMap fun obligation =>
@@ -310,7 +310,7 @@ def liveFindings (blocks : List Block) (obligations : List Obligation) (reading 
 
 /-! ## Two readings -/
 
-/-- The comparison of two readings of a document with the blocks `blocks` and the obligations
+/-- Compares two readings of the document made of `blocks`, whose obligations are
 `obligations`. -/
 def compareReadings (blocks : List Block) (obligations : List Obligation)
     (first second : Reading) : Comparison :=
@@ -359,28 +359,27 @@ def compareReadings (blocks : List Block) (obligations : List Obligation)
 
 /-! ## The intent sheet and a reading -/
 
-/-- The forces of a unit that the author does not assert: a supposition, a question, and
-quoted words. -/
+/-- Unit forces that commit the author to nothing: a supposition, a question, a quotation. -/
 def uncommitted : List Force := [.suppose, .question, .quote]
 
-/-- The parts in which a unit of a reader differs from a claim that the author holds at its
-words: the force of a unit that the author does not assert; the endorsement of a reported
-view that the author does not endorse; the holder of another unit that the author does not
-hold. -/
+/-- Names of the parts in which a reader's unit differs from a claim that the author holds at
+the same words: `force` if the unit's force is uncommitted; `endorse` if it reports a view
+the author does not endorse; otherwise `holder` if its holder is not the author. -/
 def claimDifferences (unit : TextUnit) : List String :=
   if uncommitted.contains unit.force then ["force"]
   else if unit.force == .report then (if unit.endorse == some .yes then [] else ["endorse"])
   else if unit.holder == .author then []
   else ["holder"]
 
-/-- The name of a claim in a sentence: its id, or its number in the sheet from 1. -/
+/-- How a sentence names a claim: by its id, or by its position in the sheet counting
+from 1. -/
 private def claimName (claim : Claim) (index : Nat) : String :=
   match claim.id with
   | some id => s!"the claim \"{id}\""
   | none => s!"the claim {index + 1}"
 
-/-- The comparison of the intent sheet with a reading of a document with the blocks `blocks`
-and the obligations `obligations`. -/
+/-- Compares the intent sheet with a reading of the document made of `blocks`, whose
+obligations are `obligations`. -/
 def compareSheet (blocks : List Block) (obligations : List Obligation) (sheet : Intent)
     (reading : Reading) : Comparison :=
   let order := blocks.map (·.id)
@@ -465,16 +464,15 @@ def compareSheet (blocks : List Block) (obligations : List Obligation) (sheet : 
 
 /-! ## The comparisons of a version -/
 
-/-- The comparison of each two readings of a list, in the order of the list. -/
+/-- Compares every pair of readings in a list, in list order. -/
 private def pairsOf (blocks : List Block) (obligations : List Obligation) :
     List Reading → List Comparison
   | [] => []
   | first :: rest =>
     rest.map (compareReadings blocks obligations first) ++ pairsOf blocks obligations rest
 
-/-- The comparisons of a version: the intent sheet with each well-formed reading, and then
-each two well-formed readings, in the order of the list. `readings` are in the order of the
-names of their readers. -/
+/-- The comparisons of a version: the intent sheet against each well-formed reading, then
+every pair of well-formed readings, in list order. `readings` are sorted by reader name. -/
 def comparisonsOf (blocks : List Block) (obligations : List Obligation) (sheet : Option Intent)
     (readings : List Reading) : List Comparison :=
   let sound := wellFormed blocks readings

@@ -3,37 +3,37 @@ import Baroco.Read.Reading
 import Baroco.Report.Finding
 
 /-!
-# The units of a reading and the text: the check `READ-COVER`
+# Unit coverage (`READ-COVER`)
 
-The units of a reading cover the text (the specification, section 7.4):
+The units of a reading must cover the text:
 
-* each sentence with a word has a unit: a unit with one word of the sentence
-  at least;
-* in a paragraph with a syntax annotation in force, the head of each clause
-  is in a unit: the unit of its clause, or the unit of a clause that the
-  clause is a part of;
-* two units share words only if one of them is inside the other.
+* every non-empty sentence has a unit, that is, a unit that contains at least
+  one of its words;
+* in a paragraph with a syntax annotation in force, the head of every clause
+  lies in a unit: the unit of its own clause, or of a clause that contains
+  it;
+* two units share words only if one lies inside the other.
 
-The first two conditions are the obligations of the kind `UNIT`: a unit that
-shares a word with the words of such an obligation discharges it. A sentence
-with no unit is one finding, and the check does not name its clauses too.
+The first two conditions are the obligations of kind `UNIT`: a unit that
+shares a word with such an obligation discharges it. A sentence with no unit
+yields one finding, and the check does not also report its clauses.
 
-A reader can read a part of a document. The check asks for a unit in the
-paragraphs that the reading reads only: those in which it has a unit or the
+A reader may read only part of a document. The check asks for units only in
+the paragraphs that the reading covers: those in which it has a unit or an
 answer to an obligation.
 
-A finding of a gap rests on the reading. It also rests on the syntax
-annotation of its paragraph, if the document without its annotations does
-not give the same finding.
+A gap finding rests on the reading. It also rests on the syntax annotation of
+its paragraph, unless the document without annotations yields the same
+finding.
 -/
 
 namespace Baroco.Source
 
-/-- Do two spans share a word? -/
+/-- Whether two spans share a word. -/
 def Span.overlaps (first second : Span) : Bool :=
   first.start < second.stop && second.start < first.stop
 
-/-- Does the span `outer` have each word of the span `inner`? -/
+/-- Whether `outer` contains every word of `inner`. -/
 def Span.contains (outer inner : Span) : Bool :=
   outer.start ≤ inner.start && inner.stop ≤ outer.stop
 
@@ -44,15 +44,15 @@ namespace Baroco.Read
 open Baroco.Source
 open Baroco.Report
 
-/-- A finding of the check `READ-COVER`. -/
+/-- A `READ-COVER` finding. -/
 private def fault (readers : List String) (place : Place) (message : String)
     (evidence : List (String × Datum)) (repair : String) : Finding :=
   { check := "READ-COVER", severity := .error, place := some place, message, evidence
     repairs := [repair], readers }
 
-/-- The gaps of the units of a reading in a paragraph: the words of each sentence with a word
-and no unit, and the head of each clause of the other sentences that is in no unit. Each
-gap has the form of the head if it is the head of a clause. -/
+/-- Gaps in a reading's units within one paragraph: every non-empty sentence that no unit
+touches, and, in the other sentences, every clause head that lies in no unit. A clause-head
+gap carries the form of the head. -/
 private def gapsIn (para : Para) (units : List Span) : List (Span × Option String) :=
   let heads := (para.parse.map fun parse => Syntax.clauseHeads parse.rows).getD []
   para.sentenceWords.flatMap fun sentence =>
@@ -64,16 +64,16 @@ private def gapsIn (para : Para) (units : List Span) : List (Span × Option Stri
         !units.any (·.contains ⟨head.word, head.word + 1⟩)).map fun head =>
           (⟨head.word, head.word + 1⟩, some head.form)
 
-/-- The gaps of the units of a reading in each paragraph of a document that the reading
-reads. -/
+/-- Gaps in a reading's units across every paragraph of the document that the reading
+covers. -/
 private def gaps (doc : Doc) (reading : Reading) : List (Para × Span × Option String) :=
   let scope := reading.scope
   (doc.paras.filter fun para => scope.contains para.block.id).flatMap fun para =>
     let units := (reading.units.filter (·.place.para == para.block.id)).map (·.place.span)
     (gapsIn para units).map (para, ·)
 
-/-- The findings of `READ-COVER` for the gaps of the units of a reading in the paragraphs that
-it reads: a sentence with no unit, and the head of a clause that is in no unit. -/
+/-- Reports `READ-COVER` for every gap in a reading's units within the paragraphs it covers:
+a sentence with no unit, or a clause head that lies in no unit. -/
 def gapFindings (doc : Doc) (reading : Reading) : List Finding :=
   let plain := (gaps doc.plain reading).map fun (para, span, _) => (para.block.id, span)
   (gaps doc reading).map fun (para, span, head) =>
@@ -94,13 +94,13 @@ def gapFindings (doc : Doc) (reading : Reading) : List Finding :=
         [("fault", .text "clause"), ("head", .text form)]
         "Give a unit that has this word, or correct the span of the unit of its clause."
 
-/-- The pairs of an item of a list and an item after it. -/
+/-- Every pair of an item of a list with an item that comes after it. -/
 private def pairs {α : Type} : List α → List (α × α)
   | [] => []
   | first :: rest => rest.map (first, ·) ++ pairs rest
 
-/-- The findings of `READ-COVER` for the units of a reading that share words where neither
-is inside the other. The finding points at the shared words. -/
+/-- Reports `READ-COVER` for every pair of units that share words while neither lies inside
+the other. The finding points at the shared words. -/
 def overlapFindings (reading : Reading) : List Finding :=
   (pairs reading.units).filterMap fun (first, second) =>
     let a := first.place.span

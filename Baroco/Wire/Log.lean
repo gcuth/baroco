@@ -2,20 +2,19 @@ import Baroco.Wire.Decode
 import Baroco.Wire.Finding
 
 /-!
-# The findings log
+# Findings log
 
-`findings.jsonl` in the directory of a version is the findings log. A line is
-the record of a finding, with its id, or the record of a decision about a
-finding. The file only grows.
+The findings log is `findings.jsonl` in a version's directory. Each line is either the record
+of a finding, with its id, or the record of a decision about a finding. The file is
+append-only.
 
-A finding keeps its id: when a check gives a finding whose key is in the log,
-the finding has the id and the last decision of the log. A new finding gets
-the next id. The checks compute the current findings again in each call; the
-log gives them ids and decisions.
+A finding keeps its id: when a check reports a finding whose key is already in the log, the
+finding takes that id and the latest decision about it. A new finding gets the next id. The
+checks recompute the current findings on every call; the log supplies their ids and
+decisions.
 
-A request carries the log in the field `log`, as a list of records. A response
-carries the new records in the field `append`. The MCP server appends them to
-the file.
+A request carries the log in the field `log`, as a list of records. A response carries the
+new records in the field `append`, and the MCP server appends them to the file.
 -/
 
 namespace Baroco.Wire
@@ -24,13 +23,13 @@ open Lean (Json)
 open Baroco.Source
 open Baroco.Report
 
-/-- The text of the id of the finding with the number `number`: `F-` and four digits or
-more. -/
+/-- Renders finding number `number` as an id: `F-` followed by at least four digits. -/
 def findingId (number : Nat) : String :=
   let digits := toString number
   s!"F-{String.ofList (List.replicate (4 - digits.length) '0')}{digits}"
 
-/-- The number of the finding id `text`, if `text` is a finding id. -/
+/-- Parses a finding id into its number. Only the canonical text that `findingId` produces,
+with a number of at least 1, is accepted. -/
 def parseFindingId (text : String) : Option Nat :=
   match text.splitOn "F-" with
   | ["", digits] =>
@@ -41,7 +40,7 @@ def parseFindingId (text : String) : Option Nat :=
 
 /-- A decision about a finding. -/
 structure Disposition where
-  /-- The number of the finding. -/
+  /-- Number of the finding. -/
   finding : Nat
   /-- What was decided. -/
   status : Status
@@ -51,16 +50,16 @@ structure Disposition where
   reason : String
   deriving DecidableEq, Repr
 
-/-- The blame that a status has when the caller gives none. -/
+/-- The blame that a status implies when the caller gives none. -/
 def defaultBlame : Status → Blame
   | .readingError => .reading
   | .fixed | .waived => .text
   | .open | .stale => .open
 
-/-- The findings log: the number and the key of each recorded finding, and the decisions,
-in the order of the file. -/
+/-- The findings log: the number and key of each recorded finding, and the decisions, in file
+order. -/
 structure Log where
-  /-- The number and the key of each recorded finding. -/
+  /-- Number and key of each recorded finding. -/
   findings : List (Nat × String)
   /-- The decisions. -/
   dispositions : List Disposition
@@ -68,14 +67,14 @@ structure Log where
 
 namespace Log
 
-/-- The log with no record. -/
+/-- The empty log. -/
 def empty : Log := { findings := [], dispositions := [] }
 
 /-- The number of the recorded finding with the key `key`. -/
 def idOf (log : Log) (key : String) : Option Nat :=
   (log.findings.find? (·.2 == key)).map (·.1)
 
-/-- The status and the blame of a finding: those of its last decision. A finding with no
+/-- The status and blame of a finding, taken from its latest decision. A finding with no
 decision is open. -/
 def state (log : Log) (finding : Nat) : Status × Blame :=
   match (log.dispositions.filter (·.finding == finding)).getLast? with
@@ -91,19 +90,19 @@ end Log
 structure Entry where
   /-- The finding. -/
   finding : Finding
-  /-- The number of the finding. -/
+  /-- Number of the finding. -/
   id : Nat
   /-- What the owner decided. -/
   status : Status
   /-- What is at fault. -/
   blame : Blame
-  /-- Is the finding new: must its record go to the log? -/
+  /-- Whether the finding is new, so that its record must be appended to the log. -/
   isNew : Bool
   deriving DecidableEq, Repr
 
-/-- Give each finding its id and state. `known` holds the findings of the log and the new
-findings so far; `next` is the number for the next new finding. Each finding comes with its
-key. -/
+/-- Assigns each finding its id and state. `known` holds the findings of the log and the new
+findings so far; `next` is the number for the next new finding. Each finding comes paired
+with its key. -/
 private def recordFrom (log : Log) (known : List (Nat × String)) (next : Nat) :
     List (Finding × String) → List Entry
   | [] => []
@@ -116,13 +115,13 @@ private def recordFrom (log : Log) (known : List (Nat × String)) (next : Nat) :
       { finding, id := next, status := .open, blame := .open, isNew := true } ::
         recordFrom log ((next, key) :: known) (next + 1) rest
 
-/-- The current findings, each with its id and state. A finding whose key is in the log
-keeps its id; a new finding gets the next number. `blocks` are the blocks of the document:
-the key of a finding has its quoted words. -/
+/-- Pairs each current finding with its id and state. A finding whose key is in the log keeps
+its id; a new finding gets the next number. `blocks` are the blocks of the document, needed
+because a finding's key includes its quoted words. -/
 def Log.record (log : Log) (blocks : List Block) (findings : List Finding) : List Entry :=
   recordFrom log log.findings log.nextId (findings.map fun finding => (finding, finding.key blocks))
 
-/-- The record of a current finding, with its id and its state. -/
+/-- Encodes a current finding with its id and state. -/
 def encodeEntry (blocks : List Block) (entry : Entry) : Json :=
   match encodeFinding blocks entry.finding with
   | .obj fields => .obj <| fields
@@ -131,13 +130,12 @@ def encodeEntry (blocks : List Block) (entry : Entry) : Json :=
       |>.insert "blame" entry.blame.toString
   | other => other
 
-/-- The largest number of findings in a response. The subcommand `report` gives every
+/-- Maximum number of findings listed in a response. The subcommand `report` returns every
 finding. -/
 def findingLimit : Nat := 30
 
-/-- The text of a finding for a line: its check, its severity, its place with the quoted
-words, and its message. A long quote has its short form. The text does not name the readers
-of the finding. -/
+/-- Renders a finding as one line of text: its check, severity, place with the quoted words,
+and message. A long quote is shortened. The readers are not named. -/
 def findingText (blocks : List Block) (finding : Finding) : String :=
   let place := match finding.place with
     | some place =>
@@ -146,13 +144,13 @@ def findingText (blocks : List Block) (finding : Finding) : String :=
     | none => ""
   s!"{finding.check} {finding.severity}{place}: {finding.message}"
 
-/-- One line of text for a finding of the log: its id, the text of the finding, its readers
-and its flags if it has them, and its status if a decision was made. -/
+/-- Renders a logged finding as one line: its id, the finding's text, its readers and flags if
+it has any, and its status unless it is open. -/
 def findingLine (blocks : List Block) (entry : Entry) : String :=
   let decided := if entry.status == .open then "" else s!" [{entry.status}]"
   s!"{findingId entry.id} {findingText blocks entry.finding}{entry.finding.provenance}{decided}"
 
-/-- The record of a decision. -/
+/-- Encodes a decision record. -/
 def encodeDisposition (decision : Disposition) : Json :=
   Json.mkObj [
     ("finding", findingId decision.finding),
@@ -160,10 +158,9 @@ def encodeDisposition (decision : Disposition) : Json :=
     ("blame", decision.blame.toString),
     ("reason", decision.reason)]
 
-/-- The fields of a response that hold findings: the first `findingLimit` of the findings
-`listed`, their number, and in `append` the new records for the log. These are the
-decisions `decisions` that the subcommand made, and the records of the new findings among
-`all` current findings. -/
+/-- The response fields that hold findings: the first `findingLimit` entries of `listed`, the
+total count of `listed`, and in `append` the new log records. The new records are the
+subcommand's `decisions`, followed by the records of the new findings among `all`. -/
 def findingsFields (blocks : List Block) (listed all : List Entry)
     (decisions : List Disposition := []) : List (String × Json) :=
   [("findings", Json.arr ((listed.take findingLimit).map (encodeEntry blocks)).toArray),
@@ -171,17 +168,17 @@ def findingsFields (blocks : List Block) (listed all : List Entry)
    ("append", Json.arr (decisions.map encodeDisposition ++
       (all.filter (·.isNew)).map (encodeEntry blocks)).toArray)]
 
-/-- The lines of text for some findings: the first `findingLimit` findings, and a line that
-counts the rest. -/
+/-- Renders the first `findingLimit` findings as lines, followed by a line that counts the
+rest. -/
 def findingsLines (blocks : List Block) (entries : List Entry) : List String :=
   let rest := entries.length - findingLimit
   (entries.take findingLimit).map (findingLine blocks) ++
   (if rest == 0 then [] else
     [s!"... and {rest} more finding{if rest == 1 then "" else "s"}. Call report for all findings."])
 
-/-- The fields and the lines of text for the errors of a layer that a subcommand rejects: a
-syntax annotation, a reading or an intent sheet. The findings have no id, and the log gets no
-record, because the workspace does not store the layer. -/
+/-- The response fields and text lines for the errors in a rejected layer: a syntax
+annotation, a reading or an intent sheet. The findings get no ids and nothing is logged,
+because the workspace does not store a rejected layer. -/
 def rejectedFindings (blocks : List Block) (errors : List Finding) :
     List (String × Json) × List String :=
   let rest := errors.length - findingLimit
@@ -190,10 +187,10 @@ def rejectedFindings (blocks : List Block) (errors : List Finding) :
    (errors.take findingLimit).map (findingText blocks) ++
    (if rest == 0 then [] else [s!"... and {rest} more error{if rest == 1 then "" else "s"}."]))
 
-/-- The field `append` of a response that has no new record for the findings log. -/
+/-- The field `append` for a response that adds nothing to the findings log. -/
 def noAppend : String × Json := ("append", Json.arr #[])
 
-/-- A list of names for a message: `"a", "b"`. -/
+/-- Formats names for a message: `"a", "b"`. -/
 private def quotedNames (names : List String) : String :=
   ", ".intercalate (names.map fun name => s!"\"{name}\"")
 
@@ -215,7 +212,7 @@ def Cursor.blame (cursor : Cursor) : Decoded Blame := do
     | cursor.mustBe s!"one of {quotedNames (Blame.all.map (·.toString))}"
   pure blame
 
-/-- One record of the log: a finding (its number and key) or a decision. -/
+/-- Decodes one log record: a finding (its number and key) or a decision. -/
 private def logRecord (cursor : Cursor) : Decoded (Sum (Nat × String) Disposition) := do
   let fields ← cursor.anyObject
   match fields.optional "finding", fields.optional "id" with
@@ -229,7 +226,7 @@ private def logRecord (cursor : Cursor) : Decoded (Sum (Nat × String) Dispositi
   | none, some id => pure <| .inl (← id.findingId, ← (← fields.required "key").string)
   | none, none => cursor.mustBe "a finding with an id or a decision about a finding"
 
-/-- The log in the list of records at a cursor. -/
+/-- Decodes the log from the list of records at a cursor. -/
 def decodeLog (cursor : Cursor) : Decoded Log := do
   let records ← (← cursor.array).mapM logRecord
   pure {
@@ -240,7 +237,7 @@ def decodeLog (cursor : Cursor) : Decoded Log := do
       | .inl _ => none
       | .inr decision => some decision }
 
-/-- The log in the field `log` of a request. A request with no log has the empty log. -/
+/-- The log in the request field `log`, or the empty log if the field is absent. -/
 def Fields.log (fields : Fields) : Decoded Log :=
   match fields.optional "log" with
   | some cursor => decodeLog cursor

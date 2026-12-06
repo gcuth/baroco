@@ -18,8 +18,7 @@ def lexicon : Lexicon :=
     triggers := [{ kind := .ref, forms := ["it"] }, { kind := .conn, forms := ["so"] },
                  { kind := .conn, forms := ["if"] }, { kind := .conn, forms := ["therefore"] }] }
 
-/-- The document of the tests: the paragraph of the worked example of the specification,
-appendix C, and a second paragraph. -/
+/-- The document of the tests: the paragraph of the worked example, and a second paragraph. -/
 def doc : Doc :=
   Doc.of (segment ("Every event has a cause. So there is something that caused every event. " ++
     "If something caused every event, it existed before anything else. " ++

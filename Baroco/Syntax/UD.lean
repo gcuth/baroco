@@ -3,17 +3,17 @@ import Baroco.Source.Bytes
 /-!
 # Universal Dependencies
 
-A syntax annotation gives each word a part of speech, features, a head and a
-relation to its head, in the scheme of Universal Dependencies. This module
-has the closed lists of the scheme that the checks read:
+A syntax annotation gives every word a part of speech, features, a head and a
+relation to its head, following the Universal Dependencies scheme. This module
+defines the closed lists of the scheme that the checks read:
 
 * the 17 parts of speech (UPOS);
 * the 37 universal relations;
-* the subtypes of relations that the documentation of Universal Dependencies
-  has for English.
+* the relation subtypes that the Universal Dependencies documentation lists
+  for English.
 
-A label of a relation with a subtype that is not in the list is read as its
-universal relation, and the reader of the label says so.
+A relation label whose subtype is not in the list is read as its universal
+relation, and the result of reading the label records this.
 
 The features of a word are pairs of a name and a value. The checks read some
 of them by name, for example `VerbForm`.
@@ -61,7 +61,7 @@ inductive Upos where
   | x
   deriving DecidableEq, Repr
 
-/-- Each part of speech, in the order of the tags. -/
+/-- Every part of speech, in tag order. -/
 def Upos.all : List Upos :=
   [.adj, .adp, .adv, .aux, .cconj, .det, .intj, .noun, .num,
    .part, .pron, .propn, .punct, .sconj, .sym, .verb, .x]
@@ -89,14 +89,14 @@ def Upos.name : Upos → String
 /-- The part of speech with the tag `name`. -/
 def Upos.parse (name : String) : Option Upos := Upos.all.find? (·.name == name)
 
-/-- Is the part of speech an open class: a class of content words, to which a language adds
-new words? These are the six open classes of Universal Dependencies. -/
+/-- Whether the part of speech is an open class: a class of content words to which a language
+adds new words. Universal Dependencies has six open classes. -/
 def Upos.isOpen : Upos → Bool
   | .adj | .adv | .intj | .noun | .propn | .verb => true
   | .adp | .aux | .cconj | .det | .num | .part | .pron | .punct | .sconj | .sym | .x => false
 
-/-- A relation of a word to its head: one of the 37 universal relations, or one of the
-subtypes of English. -/
+/-- The relation of a word to its head: one of the 37 universal relations, or one of the
+English subtypes. -/
 inductive Relation where
   /-- The relation `acl`. -/
   | acl
@@ -214,14 +214,14 @@ def Relation.universal : List Relation :=
    .mark, .nmod, .nsubj, .nummod, .obj, .obl, .orphan, .parataxis,
    .punct, .reparandum, .root, .vocative, .xcomp]
 
-/-- The subtypes of English, in the order of their labels. -/
+/-- The English subtypes, in the order of their labels. -/
 def Relation.subtypes : List Relation :=
   [.aclRelcl, .advclRelcl, .auxPass, .ccPreconj, .compoundPrt,
    .csubjOuter, .csubjPass, .detPredet, .flatForeign, .nmodDesc,
    .nmodPoss, .nmodUnmarked, .nsubjOuter, .nsubjPass, .oblAgent,
    .oblUnmarked]
 
-/-- Each relation: the universal relations, then the subtypes. -/
+/-- Every relation: the universal relations, then the subtypes. -/
 def Relation.all : List Relation := Relation.universal ++ Relation.subtypes
 
 /-- The label of a relation, such as `nsubj` or `nsubj:pass`. -/
@@ -281,7 +281,7 @@ def Relation.name : Relation → String
   | .oblUnmarked => "obl:unmarked"
 
 /-- The universal relation of a relation: the relation itself, or the relation that a subtype
-is a subtype of. -/
+refines. -/
 def Relation.base : Relation → Relation
   | .aclRelcl => .acl
   | .advclRelcl => .advcl
@@ -301,18 +301,19 @@ def Relation.base : Relation → Relation
   | .oblUnmarked => .obl
   | relation => relation
 
-/-- What a label of a relation is. -/
+/-- The result of reading a relation label. -/
 inductive Label where
-  /-- A relation of the closed lists. -/
+  /-- A relation from the closed lists. -/
   | known (relation : Relation)
   /-- A universal relation with a subtype that is not in the list. The label is read as the
   universal relation `base`. -/
   | unknownSubtype (base : Relation) (subtype : String)
-  /-- No relation. -/
+  /-- Not a relation. -/
   | unknown
   deriving DecidableEq, Repr
 
-/-- Read the label of a relation. A label has no capital letter. -/
+/-- Reads a relation label. Labels are lower case, so a label with a capital letter is not a
+relation. -/
 def readLabel (label : String) : Label :=
   match Relation.all.find? (·.name == label) with
   | some relation => .known relation
@@ -325,7 +326,7 @@ def readLabel (label : String) : Label :=
       | none => .unknown
     | _ => .unknown
 
-/-- The relation that a label is read as, if the label has one. -/
+/-- The relation that a label is read as, if there is one. -/
 def Label.relation : Label → Option Relation
   | .known relation => some relation
   | .unknownSubtype base _ => some base
@@ -337,16 +338,16 @@ abbrev Features := List (String × String)
 /-- The value of the feature `name`. -/
 def Features.get (features : Features) (name : String) : Option String := features.lookup name
 
-/-- Read one feature: a name, `=` and a value, each with one character or more. -/
+/-- Parses one feature: a name, `=` and a value, each at least one character long. -/
 private def readFeature (text : List Char) : Option (String × String) :=
   match text.span (· != '=') with
   | (name, '=' :: value) =>
     if name.isEmpty || value.isEmpty then none else some (String.ofList name, String.ofList value)
   | _ => none
 
-/-- Read the features of a word as CoNLL-U writes them: `_` for no feature, or features with
-`|` between them, as in `Mood=Ind|Tense=Pres`. There is no result for a text of another form,
-or for a feature that the text has twice. -/
+/-- Parses the features of a word as CoNLL-U writes them: `_` for none, or features separated
+by `|`, as in `Mood=Ind|Tense=Pres`. Returns `none` for text of any other form, or when a
+feature occurs twice. -/
 def readFeatures (text : String) : Option Features :=
   if text == "_" then some []
   else

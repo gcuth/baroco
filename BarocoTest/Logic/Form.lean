@@ -8,8 +8,7 @@ namespace BarocoTest.Logic.Form
 
 open Baroco.Logic
 
-/-- The signature of the tests: the predicates of the worked example of the specification,
-and one constant. -/
+/-- The signature of the tests: the predicates of the worked example, and one constant. -/
 def sig : Signature :=
   { preds := [⟨"Event", 1, "{0} is an event"⟩, ⟨"Causes", 2, "{0} caused {1}"⟩,
               ⟨"Before", 2, "{0} existed before {1}"⟩]

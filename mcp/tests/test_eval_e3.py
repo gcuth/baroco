@@ -170,19 +170,19 @@ INFERENCE = TYPES[6:]
 
 
 def test_the_set_has_thirty_passages_and_a_variant_of_each_defect_type() -> None:
-    """Each passage has 150 to 300 words, and one variant for each defect type of this build."""
+    """Each passage has 150 to 300 words, and one variant for each defect type."""
     items = e3.load(e3.CORPUS)
     assert e3.faults(items, e3.load_terms(e3.CORPUS)) == []
     clean = [item for item in items if item.defect is None]
     assert [item.name for item in clean] == [f"{number:02d}" for number in range(1, 31)]
     assert all(e3.MIN_WORDS <= e3.word_count(item.text) <= e3.MAX_WORDS for item in clean)
     assert list(e3.DEFECTS) == TYPES
-    # Each type is in one group, and a group has the types of one proposal of the specification.
+    # Each type is in one group, and a group has the types of one threshold.
     assert [defect for group in e3.GROUPS for defect in group.defects] == TYPES
-    assert [(group.milestone, group.proposal) for group in e3.GROUPS] == [
-        ("M3", 0.6),
-        ("M4", 0.8),
-        ("M5", None),
+    assert [(group.name, group.threshold) for group in e3.GROUPS] == [
+        ("reference and attribution", 0.6),
+        ("definition, promise and supposition", 0.8),
+        ("premise, quantifier and sense", None),
     ]
     for defect in e3.DEFECTS:
         variants = [item for item in items if item.defect == defect]
@@ -249,7 +249,7 @@ def test_a_variant_is_its_passage_with_one_change_and_the_places_of_the_defect()
 
 
 def test_the_variants_of_each_passage_have_the_form_of_their_type() -> None:
-    """Each variant of a type of milestone M4 changes its passage in the way of the type."""
+    """Each definition, promise and supposition variant changes its passage as its type requires."""
     items = {item.name: item for item in e3.load(e3.CORPUS)}
     terms = e3.load_terms(e3.CORPUS)
     for name, term in terms.items():
@@ -381,7 +381,7 @@ def test_a_fault_of_a_variant_stops_the_load_with_a_message(
 
 
 def test_the_faults_of_a_set_name_what_is_missing(tmp_path: Path) -> None:
-    """A small set is not the set of the specification, and the faults say why."""
+    """A small set is not a sound set, and the faults say why."""
     corpus = small_corpus(tmp_path / "corpus")
     variants = json.loads((corpus / "variants.json").read_text(encoding="utf-8"))
     # The second passage has two variants of one type, and no variant of another type.
@@ -624,7 +624,7 @@ async def test_measure_counts_the_detections_and_the_findings_of_the_clean_passa
         ),
         (
             "- The reference and attribution defects together: 1 of 2 variants, rate 0.50 (95% "
-            "interval 0.09 to 0.91). The proposal of the specification for M3 is 0.60 at least."
+            "interval 0.09 to 0.91). The threshold is 0.60 at least."
         ),
         f"- deleted-definition (READ-TERM-UNDEF, READ-TERM-LATE): {one}.",
         f"- late-definition (READ-TERM-LATE, READ-TERM-UNDEF): {one}.",
@@ -632,20 +632,19 @@ async def test_measure_counts_the_detections_and_the_findings_of_the_clean_passa
         f"- unkept-promise (READ-PROM-UNPAID): {one}.",
         (
             "- The definition, promise and supposition defects together: 4 of 4 variants, rate "
-            "1.00 (95% interval 0.51 to 1.00). The proposal of the specification for M4 is 0.80 "
-            "at least."
+            "1.00 (95% interval 0.51 to 1.00). The threshold is 0.80 at least."
         ),
         f"- dropped-premise (LOG-GAP): {one}.",
         f"- quantifier-shift (LOG-GAP, LOG-ALT): {none}. Not detected: 01-quantifier-shift.",
         f"- sense-shift (LOG-EQUIVOC, LOG-GAP): {none}. Not detected: 01-sense-shift.",
         (
             "- The premise, quantifier and sense defects together: 1 of 3 variants, rate 0.33 "
-            "(95% interval 0.06 to 0.79). The specification has no proposal for these types."
+            "(95% interval 0.06 to 0.79). These types have no threshold."
         ),
         "",
         (
             f"Clean passages: 0 uptake findings in {entries['01']['words']} words of 1 passage, "
-            "0.0 for each 1,000 words. The proposal of the specification for M3 is 4.0 at most."
+            "0.0 for each 1,000 words. The threshold is 4.0 at most."
         ),
         (
             "Clean passages: 0 findings of the checks of the coherence for the profile "
@@ -703,7 +702,7 @@ async def test_a_finding_of_the_coherence_is_no_uptake_finding(tmp_path: Path) -
     assert e3.render(result).splitlines()[-3:] == [
         (
             f"Clean passages: 0 uptake findings in {words} words of 1 passage, 0.0 for each "
-            "1,000 words. The proposal of the specification for M3 is 4.0 at most."
+            "1,000 words. The threshold is 4.0 at most."
         ),
         (
             "Clean passages: 2 findings of the checks of the coherence for the profile "

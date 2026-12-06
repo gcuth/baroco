@@ -2,39 +2,38 @@ import Baroco.Style.Lexical
 import Baroco.Style.Sentences
 
 /-!
-# Detectors for estimative language
+# Estimative language detectors
 
-An estimate of likelihood uses the terms of one scale. The scale has two
-columns of terms with the same sense, such as `likely` and `probable`. The
-lexicon holds the columns in the classes `estimative-first` and
-`estimative-second`, the levels of confidence in the class `confidence`, and
-the words of certainty in the class `certainty`.
+An estimate of likelihood uses terms from one scale. The scale has two columns of terms with
+the same sense, such as `likely` and `probable`. The lexicon holds the columns in the classes
+`estimative-first` and `estimative-second`, the confidence levels in the class `confidence`,
+and the words of certainty in the class `certainty`.
 -/
 
 namespace Baroco.Style
 
 open Baroco.Source
 
-/-- The classes of the lexicon with the two columns of the estimative scale. -/
+/-- The lexicon classes that hold the two columns of the estimative scale. -/
 def scaleColumns : List String := ["estimative-first", "estimative-second"]
 
-/-- Are the words of `inner` words of `outer`, in one paragraph? -/
+/-- Whether every word of `inner` lies inside `outer`, in the same paragraph. -/
 private def isInside (inner outer : Hit) : Bool :=
   inner.para == outer.para && outer.span.start ≤ inner.span.start &&
   inner.span.stop ≤ outer.span.stop
 
-/-- The hits without each hit whose words are words of a longer hit of the list. -/
+/-- Drops every hit that lies inside a longer hit of the list. -/
 private def outermost (hits : List Hit) : List Hit :=
   hits.filter fun hit =>
     !hits.any fun other => isInside hit other && hit.span != other.span
 
 /-- The terms of the estimative scale in a document, each with its column as the reason. A
-term inside a longer term, such as `likely` in `very likely`, is not a term of its own. -/
+term inside a longer term, such as `likely` in `very likely`, does not count on its own. -/
 def scaleTerms (doc : Doc) : List Hit :=
   outermost (scaleColumns.flatMap fun column => lexical column doc)
 
-/-- The hits of mixed scale terms: when a document has terms of both columns, each term of
-the column that is not the column of the first term of the document. -/
+/-- Hits for mixed scale terms: if a document uses terms from both columns, every term from
+the column other than that of its first term. -/
 def mixedScale (doc : Doc) : List Hit :=
   let terms := inTextOrder doc (scaleTerms doc)
   match terms.head? with
@@ -43,8 +42,9 @@ def mixedScale (doc : Doc) : List Hit :=
     (terms.filter (·.why != first.why)).map fun term =>
       { term with why := s!"{term.why} in a document that starts with {first.why}" }
 
-/-- The hits of likelihood and confidence together: a sentence with a term of the estimative
-scale and a level of confidence. The hit is the words from the first of them to the last. -/
+/-- Hits for likelihood and confidence together: a sentence with both a term of the
+estimative scale and a confidence level. The hit spans from the first of these words to the
+last. -/
 def withConfidence (doc : Doc) : List Hit :=
   let terms := scaleTerms doc
   let levels := lexical "confidence" doc
@@ -63,8 +63,8 @@ def withConfidence (doc : Doc) : List Hit :=
                why := "a term of the estimative scale and a level of confidence in one sentence" }
       | _, _ => none
 
-/-- The hits of words of certainty: each member of the class `certainty` that is not a part
-of a term of the estimative scale, as `certain` is in `almost certain`. -/
+/-- Hits for words of certainty: every member of the class `certainty` that is not part of a
+term of the estimative scale, as `certain` is in `almost certain`. -/
 def certaintyWords (doc : Doc) : List Hit :=
   let terms := scaleTerms doc
   (lexical "certainty" doc).filter fun hit => !terms.any (isInside hit)

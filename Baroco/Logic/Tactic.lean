@@ -2,38 +2,37 @@ import Lean.Elab.Tactic
 import Baroco.Logic.Den
 
 /-!
-# The tactic set of the logic
+# Tactic set
 
-`baroco_fo` proves a statement `Entails Γ φ` whose forms are literals (the
-specification, section 11.6). The server writes such a statement for a step,
-and Lean checks the proof. A client gives no Lean code.
+`baroco_fo` proves a statement `Entails Γ φ` whose forms are literals. The
+server writes such a statement for a step, and Lean checks the proof. A
+client never supplies Lean code.
 
-The macro tries a fixed list of scripts in order, and the first script that
-proves the statement gives the proof. Each script first writes the statement
-as a statement about a model (`baroco_unfold`): the premises are true in the
-model, so the conclusion is true in it.
+The macro tries a fixed list of scripts in order and uses the first that
+succeeds. Every script first unfolds the statement into a claim about a model
+(`baroco_unfold`): if the premises are true in the model, so is the
+conclusion.
 
 1. `grind`.
-2. `simp_all`, if it proves the statement: a script that only makes the
-   statement smaller is no proof.
+2. `simp_all`, but only if it closes the goal: a script that merely
+   simplifies the statement is not a proof.
 3. `grind` with more case splits.
-4. The denial of the conclusion is a hypothesis, each thing that a
-   hypothesis says exists gets a name, each hypothesis about each thing gets
-   an instance for each thing with a name (`baroco_instantiate`, two times),
-   and then `grind`. This script proves a step in which a thing of a premise
-   is the thing that the conclusion needs. The thing of a constant is a thing
-   with a name too: a step can need a hypothesis about each thing for the
-   thing of a constant.
+4. Assume the negated conclusion, name every element that a hypothesis says
+   exists, instantiate every universal hypothesis at every named element
+   (`baroco_instantiate`, twice), then run `grind`. This proves steps where
+   an element from a premise is the witness the conclusion needs. The element
+   a constant denotes also counts as named, since a step can need a universal
+   hypothesis instantiated at a constant.
 
-No module of the executable imports this module: the executable does not
-have the elaborator of Lean. The proof runner and the tests import it.
+No module of the executable imports this one, because the executable does not
+include Lean's elaborator. The proof runner and the tests import it.
 -/
 
 namespace Baroco.Logic
 
-/-- Write a goal `Entails Γ φ` with literal forms as a statement about a model: the premises
-are a conjunction before an arrow, and each form is a statement about the relations of the
-model. -/
+/-- Unfolds a goal `Entails Γ φ` with literal forms into a statement about a model: the
+premises become a conjunction before an arrow, and every form becomes a statement about the
+model's relations. -/
 macro "baroco_unfold" : tactic =>
   `(tactic| (
     intro D _ M
@@ -43,8 +42,8 @@ macro "baroco_unfold" : tactic =>
       List.map_cons, List.map_nil, List.getD_cons_zero, List.getD_cons_succ]))
 
 open Lean Elab Tactic Meta in
-/-- The things of the constants of a model that the hypotheses of a goal name: each term
-`M.const c` of a hypothesis, one time. -/
+/-- The constants of the model that the hypotheses mention: every closed term `M.const c` in
+a hypothesis, without duplicates. -/
 private def namedConstants (context : LocalContext) : MetaM (Array Expr) := do
   let found ← IO.mkRef (#[] : Array Expr)
   for hypothesis in context do
@@ -55,10 +54,9 @@ private def namedConstants (context : LocalContext) : MetaM (Array Expr) := do
   found.get
 
 open Lean Elab Tactic Meta in
-/-- For each hypothesis of the goal that is a statement about each thing of a type, and for
-each thing of this type with a name, add the instance of the hypothesis for this thing. A
-thing with a name is a thing of the context, or the thing of a constant of the model in a
-hypothesis. The tactic adds 200 instances at most. -/
+/-- Instantiates every universal hypothesis over a type at every named element of that type,
+and adds the instances as hypotheses. A named element is a local of the context, or a
+constant of the model that a hypothesis mentions. The tactic adds at most 200 instances. -/
 elab "baroco_instantiate" : tactic => withMainContext do
   let context ← getLCtx
   let constants ← namedConstants context
@@ -87,8 +85,8 @@ elab "baroco_instantiate" : tactic => withMainContext do
     goal := next
   replaceMainGoal [goal]
 
-/-- Make the denial of the conclusion a hypothesis, and give a name to each thing that a
-hypothesis says exists. The goal is then `False`. -/
+/-- Assumes the negated conclusion and names every element that a hypothesis says exists.
+The goal becomes `False`. -/
 macro "baroco_refute" : tactic =>
   `(tactic| (
     intro premises
@@ -100,8 +98,8 @@ macro "baroco_refute" : tactic =>
       Classical.not_not, not_and, not_or, exists_imp, not_true_eq_false, not_false_eq_true]
     intros))
 
-/-- Prove a statement `Entails Γ φ` with literal forms: the first script of the fixed list
-that proves it. -/
+/-- Proves a statement `Entails Γ φ` with literal forms by the first script in the fixed list
+that succeeds. -/
 macro "baroco_fo" : tactic =>
   `(tactic| first
     | (baroco_unfold; grind)

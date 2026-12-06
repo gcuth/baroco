@@ -27,7 +27,7 @@ FILES = {path.stem: path.read_text(encoding="utf-8") for path in MALFORMED.glob(
 """The text of each fixture file, by the name of the file without `.conllu`."""
 
 MINIMUM = 10
-"""The number of malformed files that the milestone asks for."""
+"""The smallest number of malformed files that the fixtures must have."""
 
 ERROR_CHECKS = {"SYN-ECHO", "SYN-COVER", "SYN-ROOT", "SYN-CYCLE", "SYN-LABEL"}
 """The checks of the validation that reject an annotation."""
@@ -68,7 +68,7 @@ async def validated(paragraph: str, annotation: str) -> dict[str, JSON]:
     return await procs.call(BINARY, "syntax_put", request, timeout=30)
 
 
-def test_fixture_directory_has_the_files_of_the_milestone() -> None:
+def test_fixture_directory_has_enough_files() -> None:
     """The directory has ten files or more, and each check that rejects has a file."""
     cases = [case_of(annotation) for annotation in FILES.values()]
     assert len(cases) >= MINIMUM

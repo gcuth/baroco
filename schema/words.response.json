@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:words.response",
   "title": "Response of words",
-  "description": "The words of the paragraphs that the request names.",
+  "description": "The word tables of the paragraphs that the request names.",
   "type": "object",
   "required": [
     "schema",
@@ -15,7 +15,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "paras": {
-      "description": "The paragraphs, in the order of the request.",
+      "description": "The paragraphs, in request order.",
       "type": "array",
       "items": {
         "type": "object",
@@ -29,7 +29,7 @@
             "$ref": "urn:baroco:schema:common#/$defs/paraId"
           },
           "words": {
-            "description": "The forms of the words. The number of a word is its place in this list, from 0.",
+            "description": "The form of each word. A word's number is its index in this list, starting at 0.",
             "type": "array",
             "items": {
               "type": "string",
@@ -40,7 +40,7 @@
       }
     },
     "text": {
-      "description": "The word tables as compact text: for each paragraph, a line with its id, then a line for each word with its number, a tab and its form. A blank line separates two paragraphs.",
+      "description": "The word tables as compact text: for each paragraph, a line with its id, then one line per word with its number, a tab and its form. Paragraphs are separated by a blank line.",
       "type": "string"
     }
   }

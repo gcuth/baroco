@@ -8,8 +8,8 @@ namespace BarocoTest.Logic.Say
 
 open Baroco.Logic
 
-/-- The signature of the worked example of the specification, with a predicate with no
-argument and a constant. -/
+/-- The signature of the worked example, with a predicate with no argument, a constant and two
+modalities. -/
 def sig : Signature :=
   { preds := [⟨"Event", 1, "{0} is an event"⟩, ⟨"Causes", 2, "{0} caused {1}"⟩,
               ⟨"Before", 2, "{0} existed before {1}"⟩, ⟨"Rain", 0, "it rains"⟩]

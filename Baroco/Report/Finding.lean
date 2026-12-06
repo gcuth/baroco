@@ -3,10 +3,9 @@ import Baroco.Source.Block
 /-!
 # Findings
 
-A finding is one reported problem. It names its check and points at the words
-of a span of a paragraph, where the problem is in words. The quoted words of a
-finding are cut from the text of the block, so a finding cannot quote words
-that are not in the source.
+A finding is one reported problem. It names its check and, when the problem
+lies in words, points at a span of a paragraph. Quoted words are cut from the
+block's text, so a finding cannot quote words that are not in the source.
 -/
 
 namespace Baroco.Report
@@ -17,19 +16,19 @@ open Baroco.Source
 inductive Severity where
   /-- The text or the reading must change. -/
   | error
-  /-- The text or the reading probably must change. -/
+  /-- The text or the reading probably needs to change. -/
   | warn
   /-- Information that needs no change. -/
   | note
   deriving DecidableEq, Repr
 
-/-- The place of a severity in the order from `note` to `error`. -/
+/-- Position of a severity in the order from `note` to `error`. -/
 def Severity.rank : Severity → Nat
   | .note => 0
   | .warn => 1
   | .error => 2
 
-/-- The name of a severity on the wire. -/
+/-- Name of a severity on the wire. -/
 def Severity.toString : Severity → String
   | .error => "error"
   | .warn => "warn"
@@ -37,13 +36,13 @@ def Severity.toString : Severity → String
 
 instance : ToString Severity := ⟨Severity.toString⟩
 
-/-- The severity with the name `name`. -/
+/-- Parses a severity from its name. -/
 def Severity.parse (name : String) : Option Severity :=
   [Severity.error, .warn, .note].find? (·.toString == name)
 
 /-- What is at fault for a finding. -/
 inductive Blame where
-  /-- Nobody decided yet. -/
+  /-- Nobody has decided yet. -/
   | «open»
   /-- The text. -/
   | text
@@ -55,7 +54,7 @@ inductive Blame where
   | tool
   deriving DecidableEq, Repr
 
-/-- The name of a blame on the wire. -/
+/-- Name of a blame on the wire. -/
 def Blame.toString : Blame → String
   | .open => "open"
   | .text => "text"
@@ -65,15 +64,15 @@ def Blame.toString : Blame → String
 
 instance : ToString Blame := ⟨Blame.toString⟩
 
-/-- Each blame. -/
+/-- All blames. -/
 def Blame.all : List Blame := [.open, .text, .reading, .lexicon, .tool]
 
-/-- The blame with the name `name`. -/
+/-- Parses a blame from its name. -/
 def Blame.parse (name : String) : Option Blame := Blame.all.find? (·.toString == name)
 
 /-- What the owner decided about a finding. -/
 inductive Status where
-  /-- Nobody decided yet. -/
+  /-- Nobody has decided yet. -/
   | «open»
   /-- The text was corrected. -/
   | fixed
@@ -85,7 +84,7 @@ inductive Status where
   | stale
   deriving DecidableEq, Repr
 
-/-- The name of a status on the wire. -/
+/-- Name of a status on the wire. -/
 def Status.toString : Status → String
   | .open => "open"
   | .fixed => "fixed"
@@ -95,13 +94,13 @@ def Status.toString : Status → String
 
 instance : ToString Status := ⟨Status.toString⟩
 
-/-- Each status. -/
+/-- All statuses. -/
 def Status.all : List Status := [.open, .fixed, .readingError, .waived, .stale]
 
-/-- The status with the name `name`. -/
+/-- Parses a status from its name. -/
 def Status.parse (name : String) : Option Status := Status.all.find? (·.toString == name)
 
-/-- One value of the evidence of a finding. -/
+/-- One value in a finding's evidence. -/
 inductive Datum where
   /-- A text. -/
   | text (value : String)
@@ -113,11 +112,11 @@ inductive Datum where
 
 /-- One reported problem. -/
 structure Finding where
-  /-- The id of the check, such as `STY-W02`. -/
+  /-- Id of the check, such as `STY-W02`. -/
   check : String
   /-- How serious the problem is. -/
   severity : Severity
-  /-- The words that the finding points at, if the problem is in words. -/
+  /-- The words that the finding points at, if the problem lies in words. -/
   place : Option Place
   /-- One or two sentences that state the problem. -/
   message : String
@@ -125,40 +124,38 @@ structure Finding where
   evidence : List (String × Datum) := []
   /-- Ways to repair the problem. -/
   repairs : List String := []
-  /-- The ids of the readers whose layers the finding rests on. -/
+  /-- Ids of the readers whose layers the finding rests on. -/
   readers : List String := []
   /-- Marks such as `not-independent`. -/
   flags : List String := []
   deriving DecidableEq, Repr
 
-/-- Are two findings the same finding for the findings log: the same check at the same
-words, with the same readers and the same evidence? The key of a finding has these parts.
-The message, the severity, the repairs and the flags can change, and the finding keeps its
-id and its decision. -/
+/-- Whether two findings count as the same finding in the findings log: the same check at the
+same words, with the same readers and evidence. These parts make up a finding's key. The
+message, severity, repairs and flags can change while the finding keeps its id and decision. -/
 def Finding.isSame (first second : Finding) : Bool :=
   first.check == second.check && first.place == second.place &&
   first.readers == second.readers && first.evidence == second.evidence
 
-/-- The readers and the flags of a finding, as text after its message: ` Readers: b1, s1.`
-and ` Flags: corroborated.` A finding with no reader has no text for the readers, and a
-finding with no flag has no text for the flags. A line of a tool and an item of a report
-have this text, so that each verdict names its reading. -/
+/-- The readers and flags of a finding, as text to follow its message: ` Readers: b1, s1.` and
+` Flags: corroborated.` Either part is empty if the finding has no readers or no flags. Tool
+lines and report items both carry this text, so that every verdict names its reading. -/
 def Finding.provenance (finding : Finding) : String :=
   (if finding.readers.isEmpty then "" else s!" Readers: {", ".intercalate finding.readers}.") ++
   (if finding.flags.isEmpty then "" else s!" Flags: {", ".intercalate finding.flags}.")
 
-/-- The words of a place, cut from the text of its block. -/
+/-- Words of a place, cut from the text of its block. -/
 def quote (blocks : List Block) (place : Place) : Option String :=
   match blocks.find? (·.id == place.para) with
   | some block => (block.quote place.span).map String.ofList
   | none => none
 
-/-- The largest number of words of a quote that a line of text shows whole. -/
+/-- Maximum number of words that a line of text quotes in full. -/
 def longQuote : Nat := 12
 
-/-- The words of a place for a line of text: a quote of more than `longQuote` words shows
-its first 6 words and its last 3 words, with `...` between them. The record of a finding and
-the report have every word. -/
+/-- Words of a place for a line of text. A quote of more than `longQuote` words shows its
+first 6 words and last 3, with `...` between them. The finding record and the report keep
+every word. -/
 def shortQuote (blocks : List Block) (place : Place) : Option String :=
   let span := place.span
   if span.stop - span.start ≤ longQuote then quote blocks place

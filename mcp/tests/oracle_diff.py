@@ -3,8 +3,8 @@
 The model works on the JSON form of a reading and of an intent sheet. It does
 not read a source: the caller gives the paragraphs of the document in the
 order of the text, the obligations of the document, and a function that
-writes a place with its words. So the model has the rules of the
-specification, section 9.4, and no rule about tokens or triggers.
+writes a place with its words. So the model has the rules for comparing
+readings, and no rule about tokens or triggers.
 
 The rules: where the answers of two readers to one obligation agree (`REF`,
 `CONN`, `ATTR`, `QUEST`); which units of two readers align, and where aligned

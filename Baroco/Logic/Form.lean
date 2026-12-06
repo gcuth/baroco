@@ -1,62 +1,63 @@
 /-!
 # Terms, forms and signatures
 
-The language of the forms is first-order logic with equality (the
-specification, sections 11.3 to 11.5). A reader gives the form of a
-proposition as text. The parser (`Baroco.Logic.Parse`) makes a `Form` from
-this text, and each check of the logic reads the `Form`.
+Forms are written in first-order logic with equality, extended with modal
+operators. A reader writes the form of a proposition as text; the parser
+(`Baroco.Logic.Parse`) turns that text into a `Form`, and every check in the
+logic works on the `Form`.
 
-A form has no names. A variable is a de Bruijn index: the number of
-quantifiers between the variable and the quantifier that binds it. A
-predicate and a constant are the numbers of their declarations in the
-signature. So two forms that differ only in the names of their bound
-variables are one form.
+A form contains no names. A variable is a de Bruijn index: the number of
+quantifiers between the variable and the quantifier that binds it. Predicates
+and constants are indices into the signature. So two forms that differ only in
+the names of their bound variables are the same form.
 
-The modal operators `box` and `dia` are forms too. `Baroco.Logic.Modal` has
-their meaning: the truth of a form at a world of a Kripke model.
+The modal operators `box` and `dia` are ordinary constructors.
+`Baroco.Logic.Modal` gives them their meaning: truth at a world of a Kripke
+model.
 
-A signature declares the predicates and the constants of the forms of one
-reading. A predicate has a number of arguments and a template that says it in
-English, such as `{0} caused {1}`. A constant has the words that name its
-thing.
+A signature declares the predicates, constants and modalities that the forms
+of one reading use. A predicate has an arity and an English template such as
+`{0} caused {1}`; a constant has the words that name it; a modality has a
+frame condition and templates for `necessary` and `possible`.
 -/
 
 namespace Baroco.Logic
 
 /-- A term of a form. -/
 inductive Term where
-  /-- A variable, as a de Bruijn index: the variable of the innermost quantifier has the
+  /-- A variable, as a de Bruijn index: the variable bound by the innermost quantifier has
   index 0. -/
   | var (i : Nat)
-  /-- A constant, as the number of its declaration in the signature. -/
+  /-- A constant, as the index of its declaration in the signature. -/
   | const (c : Nat)
   deriving DecidableEq, Repr
 
-/-- A form: a formula of first-order logic with equality, and with modal operators. -/
+/-- A form: a formula of first-order logic with equality and modal operators. -/
 inductive Form where
-  /-- A predicate, as the number of its declaration in the signature, with its arguments. -/
+  /-- A predicate, as the index of its declaration in the signature, applied to its
+  arguments. -/
   | atom (p : Nat) (args : List Term)
-  /-- The two terms are one thing. -/
+  /-- Both terms denote the same thing. -/
   | eq (a b : Term)
   /-- The form that is never true. -/
   | fls
-  /-- If the first form is true, the second one is true. -/
+  /-- If the first form is true, so is the second. -/
   | imp (a b : Form)
-  /-- The two forms are true. -/
+  /-- Both forms are true. -/
   | and (a b : Form)
-  /-- One of the two forms is true, or the two are. -/
+  /-- At least one of the forms is true. -/
   | or (a b : Form)
   /-- The form is not true. -/
   | not (a : Form)
-  /-- The two forms are true together, or false together. -/
+  /-- Both forms are true, or both are false. -/
   | iff (a b : Form)
-  /-- The body is true of each thing. The body has one variable more. -/
+  /-- The body is true of everything. The body binds one more variable. -/
   | all (body : Form)
-  /-- The body is true of one thing at least. The body has one variable more. -/
+  /-- The body is true of at least one thing. The body binds one more variable. -/
   | ex (body : Form)
-  /-- The form is necessary, for the modality with the number `m`. -/
+  /-- The form is necessary, for modality `m`. -/
   | box (m : Nat) (a : Form)
-  /-- The form is possible, for the modality with the number `m`. -/
+  /-- The form is possible, for modality `m`. -/
   | dia (m : Nat) (a : Form)
   deriving DecidableEq, Repr
 
@@ -65,24 +66,24 @@ namespace Form
 /-- The form that is always true. -/
 def tru : Form := .not .fls
 
-/-- The form that says that two terms are two things. -/
+/-- The form that says two terms denote different things. -/
 def ne (a b : Term) : Form := .not (.eq a b)
 
-/-- The number of the operators, the quantifiers and the atoms of a form. -/
+/-- Number of operators, quantifiers and atoms in a form. -/
 def size : Form → Nat
   | .atom .. | .eq .. | .fls => 1
   | .not a | .all a | .ex a | .box _ a | .dia _ a => a.size + 1
   | .imp a b | .and a b | .or a b | .iff a b => a.size + b.size + 1
 
-/-- Does the form have a modal operator? -/
+/-- Whether the form contains a modal operator. -/
 def isModal : Form → Bool
   | .atom .. | .eq .. | .fls => false
   | .box .. | .dia .. => true
   | .not a | .all a | .ex a => a.isModal
   | .imp a b | .and a b | .or a b | .iff a b => a.isModal || b.isModal
 
-/-- The numbers of the modalities of the modal operators of a form, in the order of the
-form. A modality with two operators is there two times. -/
+/-- The modality of every modal operator in a form, in the order they occur. A modality
+appears once per operator, so it can appear more than once. -/
 def modalities : Form → List Nat
   | .atom .. | .eq .. | .fls => []
   | .box m a | .dia m a => m :: a.modalities
@@ -91,13 +92,14 @@ def modalities : Form → List Nat
 
 end Form
 
-/-- Is a term closed below `depth` quantifiers: is it a constant, or a variable that one of
-these quantifiers binds? -/
+/-- Whether a term is closed under `depth` quantifiers: it is a constant, or a variable that
+one of those quantifiers binds. -/
 def Term.isClosedBelow (depth : Nat) : Term → Bool
   | .var i => i < depth
   | .const _ => true
 
-/-- Is each variable of a form bound, if `depth` quantifiers are around the form? -/
+/-- Whether every variable of a form is bound when the form sits under `depth`
+quantifiers. -/
 def Form.isClosedBelow (depth : Nat) : Form → Bool
   | .atom _ args => args.all (·.isClosedBelow depth)
   | .eq a b => a.isClosedBelow depth && b.isClosedBelow depth
@@ -106,51 +108,50 @@ def Form.isClosedBelow (depth : Nat) : Form → Bool
   | .all a | .ex a => a.isClosedBelow (depth + 1)
   | .imp a b | .and a b | .or a b | .iff a b => a.isClosedBelow depth && b.isClosedBelow depth
 
-/-- Is the form closed: is each of its variables bound by a quantifier of the form? -/
+/-- Whether the form is closed: every variable is bound by a quantifier inside it. -/
 def Form.isClosed (form : Form) : Bool := form.isClosedBelow 0
 
 /-- A predicate of a signature. -/
 structure Pred where
-  /-- The symbol, such as `Causes`. -/
+  /-- Symbol, such as `Causes`. -/
   name : String
-  /-- The number of the arguments. -/
+  /-- Number of arguments. -/
   arity : Nat
-  /-- The template that says the predicate in English: `{0} caused {1}`. The text `{n}` is
-  the place of the argument with the number `n`. -/
+  /-- English template for the predicate, such as `{0} caused {1}`. The text `{n}` marks
+  where argument `n` goes. -/
   say : String
   deriving DecidableEq, Repr
 
 /-- A constant of a signature. -/
 structure Const where
-  /-- The symbol, such as `socrates`. -/
+  /-- Symbol, such as `socrates`. -/
   name : String
-  /-- The words that name the thing in English: `Socrates`. -/
+  /-- English words that name the thing, such as `Socrates`. -/
   say : String
   deriving DecidableEq, Repr
 
-/-- A condition on the frames of a modality: a property of its relation of accessibility. -/
+/-- A frame condition of a modality: a property of its accessibility relation. -/
 inductive Frame where
   /-- No condition. -/
   | k
-  /-- Each world is possible from itself. -/
+  /-- Every world is accessible from itself (reflexive). -/
   | t
-  /-- The condition of `T`, and each world that is possible from a possible world is
-  possible. -/
+  /-- As `T`, and a world accessible from an accessible world is itself accessible
+  (transitive). -/
   | s4
-  /-- The condition of `S4`, and a world is possible from each world that is possible from
-  it. -/
+  /-- As `S4`, and every world is accessible from each world it can access (symmetric). -/
   | s5
-  /-- Each world has a possible world, the relation is transitive, and two worlds that are
-  possible from one world are possible from each other. -/
+  /-- Every world can access some world (serial), the relation is transitive, and two
+  worlds accessible from the same world can access each other (euclidean). -/
   | kd45
   deriving DecidableEq, Repr
 
 namespace Frame
 
-/-- Each condition, in the order of the specification. -/
+/-- Every frame condition, in the order K, T, S4, S5, KD45. -/
 def all : List Frame := [.k, .t, .s4, .s5, .kd45]
 
-/-- The name of a condition. -/
+/-- Name of a frame condition. -/
 def name : Frame → String
   | .k => "K"
   | .t => "T"
@@ -158,30 +159,29 @@ def name : Frame → String
   | .s5 => "S5"
   | .kd45 => "KD45"
 
-/-- The condition with the name `name`. -/
+/-- The frame condition with the given name. -/
 def parse (name : String) : Option Frame := all.find? (·.name == name)
 
 end Frame
 
 /-- A modality of a signature: one sense of `necessary` and `possible`, such as what a
-person knows, or what a rule requires. -/
+person knows or what a rule requires. -/
 structure Modality where
-  /-- The name, such as `know`. -/
+  /-- Name, such as `know`. -/
   name : String
-  /-- The frame condition of the modality: an assumption of each verdict about a form with
-  the modality. -/
+  /-- Frame condition of the modality. Every verdict about a form that uses the modality
+  assumes it. -/
   frame : Frame
-  /-- The template that says in English that a thing is necessary in this sense: `the
-  committee knows that {0}`. The text `{0}` is the place of the thing. -/
+  /-- English template for `necessary` in this sense, such as `the committee knows that
+  {0}`. The text `{0}` marks where the embedded claim goes. -/
   box : String
-  /-- The template that says in English that a thing is possible in this sense: `for all
-  that the committee knows, {0}`. -/
+  /-- English template for `possible` in this sense, such as `for all that the committee
+  knows, {0}`. -/
   dia : String
   deriving DecidableEq, Repr
 
-/-- A signature: the predicates, the constants and the modalities of the forms of one
-reading. A form names a predicate, a constant and a modality by its number in these lists,
-from 0. -/
+/-- A signature: the predicates, constants and modalities used by the forms of one reading.
+A form refers to each of them by its index in these lists, from 0. -/
 structure Signature where
   /-- The predicates. -/
   preds : List Pred := []
@@ -193,38 +193,38 @@ structure Signature where
 
 namespace Signature
 
-/-- The number of the predicate with the symbol `name`, if the signature has one. -/
+/-- Index of the predicate with the given symbol, if the signature declares one. -/
 def predIndex? (sig : Signature) (name : String) : Option Nat :=
   sig.preds.findIdx? (·.name == name)
 
-/-- The number of the constant with the symbol `name`, if the signature has one. -/
+/-- Index of the constant with the given symbol, if the signature declares one. -/
 def constIndex? (sig : Signature) (name : String) : Option Nat :=
   sig.consts.findIdx? (·.name == name)
 
-/-- The number of the modality with the name `name`, if the signature has one. -/
+/-- Index of the modality with the given name, if the signature declares one. -/
 def modalIndex? (sig : Signature) (name : String) : Option Nat :=
   sig.modals.findIdx? (·.name == name)
 
-/-- The frame conditions of the modalities, in the order of their numbers. -/
+/-- The frame conditions of the modalities, in index order. -/
 def frames (sig : Signature) : List Frame := sig.modals.map (·.frame)
 
-/-- The symbols of a signature: those of the predicates, and then those of the constants. -/
+/-- All symbols of a signature: the predicates, then the constants. -/
 def symbols (sig : Signature) : List String :=
   sig.preds.map (·.name) ++ sig.consts.map (·.name)
 
 end Signature
 
-/-- The symbols of a form in a signature: the names of its predicates and of its constants,
-in the order of the form, each one time. A predicate is before the constants of its
-arguments. A number with no declaration in the signature has no name. -/
+/-- The symbols a form uses: the names of its predicates and constants, in the order they
+occur, without duplicates. A predicate comes before the constants among its arguments. An
+index that the signature does not declare is skipped. -/
 def Form.symbols (sig : Signature) (form : Form) : List String :=
   (go form).eraseDups
 where
-  /-- The name of the constant of a term. -/
+  /-- Name of the constant in a term, if any. -/
   ofTerm : Term → List String
     | .var _ => []
     | .const c => (sig.consts[c]?.map (·.name)).toList
-  /-- The names of the symbols of a form, in the order of the form, with repetition. -/
+  /-- Names of the symbols in a form, in order, with duplicates. -/
   go : Form → List String
     | .atom p args => (sig.preds[p]?.map (·.name)).toList ++ args.flatMap ofTerm
     | .eq a b => ofTerm a ++ ofTerm b
@@ -232,15 +232,14 @@ where
     | .not a | .all a | .ex a | .box _ a | .dia _ a => go a
     | .imp a b | .and a b | .or a b | .iff a b => go a ++ go b
 
-/-- A term with other numbers of its constants: the constant `c` becomes the constant
-`const c`. -/
+/-- Renumbers the constants of a term: constant `c` becomes constant `const c`. -/
 def Term.rename (const : Nat → Nat) : Term → Term
   | .var i => .var i
   | .const c => .const (const c)
 
-/-- A form with other numbers of its symbols: the predicate `p` becomes the predicate
-`pred p`, and the constant `c` becomes the constant `const c`. With a function that gives one
-number to two symbols, the form reads the two as one symbol. -/
+/-- Renumbers the symbols of a form: predicate `p` becomes predicate `pred p`, and constant
+`c` becomes constant `const c`. A function that maps two symbols to the same index merges
+them into one symbol. -/
 def Form.rename (pred const : Nat → Nat) : Form → Form
   | .atom p args => .atom (pred p) (args.map (Term.rename const))
   | .eq a b => .eq (a.rename const) (b.rename const)
@@ -255,14 +254,14 @@ def Form.rename (pred const : Nat → Nat) : Form → Form
   | .box m a => .box m (a.rename pred const)
   | .dia m a => .dia m (a.rename pred const)
 
-/-- Does a term fit a signature: is it a variable, or a constant that the signature
-declares? -/
+/-- Whether a term fits a signature: it is a variable, or a constant that the signature
+declares. -/
 def Term.fits (sig : Signature) : Term → Bool
   | .var _ => true
   | .const c => c < sig.consts.length
 
-/-- Does a form fit a signature: does the signature declare each predicate of the form with
-the number of arguments that the form gives it, and each constant of the form? -/
+/-- Whether a form fits a signature: the signature declares every constant of the form, and
+every predicate with the number of arguments the form applies it to. -/
 def Form.fits (sig : Signature) : Form → Bool
   | .atom p args => (sig.preds[p]?.any (·.arity == args.length)) && args.all (·.fits sig)
   | .eq a b => a.fits sig && b.fits sig

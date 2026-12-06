@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:intent_put.response",
   "title": "Response of intent_put",
-  "description": "The result of the validation of an intent sheet. A sheet with no error is accepted. A sheet with an error is rejected, and the workspace does not store it.",
+  "description": "The result of validating an intent sheet. A sheet with no errors is accepted; a sheet with an error is rejected, and the workspace does not store it.",
   "oneOf": [
     {
       "title": "accepted",
-      "description": "The sheet has no error. The response has its record for the workspace.",
+      "description": "The sheet has no errors. The response carries its record for the workspace.",
       "type": "object",
       "required": [
         "schema",
@@ -25,16 +25,16 @@
           "const": true
         },
         "changed": {
-          "description": "Is the record another record than the stored record of the request? A request with no stored record gives `true`.",
+          "description": "Whether the record differs from the stored record that the request carries. It is `true` if the request carries no stored record.",
           "type": "boolean"
         },
         "counts": {
           "$ref": "urn:baroco:schema:common#/$defs/intentCounts",
-          "description": "The numbers of the parts of the sheet."
+          "description": "The size of each part of the sheet."
         },
         "intent": {
           "$ref": "urn:baroco:schema:intent",
-          "description": "The record of the sheet, for the file `intent.json` of the version. The MCP server stores the record and does not give it to the client."
+          "description": "The sheet's record, for the version's file `intent.json`. The MCP server stores the record and does not return it to the client."
         },
         "text": {
           "description": "The same data as text for a reader.",
@@ -44,7 +44,7 @@
     },
     {
       "title": "rejected",
-      "description": "The sheet has an error: an id that names two things, a name that names nothing, or words that the document does not have. The findings say what to correct. They have no id, and the findings log gets no record.",
+      "description": "The sheet has an error: an id that names two things, a name that names nothing, or words that the document does not contain. The findings say what to correct. They have no id, and nothing is added to the findings log.",
       "type": "object",
       "required": [
         "schema",
@@ -62,7 +62,7 @@
           "const": false
         },
         "findings": {
-          "description": "The first 30 errors, in the order of the checks. The field `findings_total` counts all errors.",
+          "description": "The first 30 errors, in check order. `findings_total` counts all of them.",
           "type": "array",
           "minItems": 1,
           "maxItems": 30,
@@ -89,7 +89,7 @@
         },
         "findings_total": {
           "$ref": "urn:baroco:schema:common#/$defs/count",
-          "description": "The number of all findings."
+          "description": "The total number of findings."
         },
         "text": {
           "description": "The same data as text for a reader.",

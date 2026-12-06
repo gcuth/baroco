@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:lexicon.request",
   "title": "Request of lexicon",
-  "description": "Show the lexicon of a request, compare a version of a document with it, or record decisions about words. The field `op` names the operation.",
+  "description": "Show the lexicon of the request, audit a version of a document against it, or record decisions about words. The field `op` names the operation.",
   "oneOf": [
     {
       "title": "get",
-      "description": "Give the merged lexicon, or one class of it.",
+      "description": "Return the merged lexicon, or one of its classes.",
       "type": "object",
       "required": [
         "schema",
@@ -25,7 +25,7 @@
           "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
         },
         "cls": {
-          "description": "The name of one class. The response then has this class only.",
+          "description": "The name of one class. The `classes` field and the text of the response then show only this class; the other fields are unchanged.",
           "oneOf": [
             {
               "type": "string",
@@ -40,7 +40,7 @@
     },
     {
       "title": "audit",
-      "description": "List the words of a version of a document that nobody classified. With the syntax annotations of the version, the audit reads lemmas, and it also lists the verbs and the nouns that need a decision on a class.",
+      "description": "List the words of a version of a document that nobody has classified. Given the version's syntax annotations, the audit reads lemmas and also lists the verbs and nouns that need a decision about a class.",
       "type": "object",
       "required": [
         "schema",
@@ -72,10 +72,10 @@
         },
         "blocks": {
           "$ref": "urn:baroco:schema:blocks",
-          "description": "The record of layer L0 of the version."
+          "description": "The version's layer L0 record."
         },
         "common": {
-          "description": "The list of common words: the key of each form that each reader knows. The MCP server reads it from `lexicon/common-words.txt`.",
+          "description": "The common words: the key of every form that every reader knows. The MCP server reads them from `lexicon/common-words.txt`.",
           "type": "array",
           "items": {
             "type": "string"
@@ -95,7 +95,7 @@
     },
     {
       "title": "put",
-      "description": "Record the decisions of a reader about some words.",
+      "description": "Record a reader's decisions about words.",
       "type": "object",
       "required": [
         "schema",
@@ -116,7 +116,7 @@
           "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
         },
         "entries": {
-          "description": "The decisions: the register of a word, a member of a class, or the senses of a technical term. The request gives one decision at least.",
+          "description": "The decisions: the register of a word, a member of a class, or the senses of a technical term. At least one decision is required.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -137,7 +137,7 @@
               }
             },
             "cls": {
-              "description": "The members that the reader adds to classes: for each class, the members. A member is a form, or a lemma and a part of speech such as `leverage/VERB`.",
+              "description": "The members that the reader adds to classes, keyed by class. A member is a form, or a lemma with a part of speech such as `leverage/VERB`.",
               "type": "object",
               "minProperties": 1,
               "propertyNames": {
@@ -153,7 +153,7 @@
               }
             },
             "sense": {
-              "description": "The senses of each technical term that the text uses in more than one sense: the ids of the senses. The term has the register `technical` in the lexicon or in this request.",
+              "description": "For each technical term that the text uses in more than one sense, the ids of its senses. The term has the register `technical`, either in the lexicon or in this request.",
               "type": "object",
               "minProperties": 1,
               "propertyNames": {
@@ -174,7 +174,7 @@
         },
         "reader": {
           "$ref": "urn:baroco:schema:common#/$defs/reader",
-          "description": "The name of the reader who decided."
+          "description": "The name of the reader who made the decisions."
         }
       }
     }

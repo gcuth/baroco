@@ -1,18 +1,18 @@
-"""Evaluation set E4 of the specification, section 17.2: the agreement of readers.
+"""Evaluation set E4: agreement between readers.
 
-The set has 40 passages of philosophy prose: the 30 clean passages of the set
-E3, and 10 more. Two fresh readers read each passage, a statistical parser
-gives its rows for each paragraph, and a person answers a sample of 100
-obligations. This script measures how frequently the readers agree: the two
-fresh readers by kind of obligation, their chains, the rows of a syntax
-reader and of the parser, and the person with each of the two fresh readers.
-It then says whether readers of one model agree with each other more than
-with the person (the falsification condition F5 of the specification).
+The set has 40 passages of philosophy prose: the 30 clean passages of set E3,
+and 10 more. Two fresh readers read every passage, a statistical parser
+annotates every paragraph, and a person answers a sample of 100 obligations.
+The script measures how often these readers agree: the two fresh readers by
+kind of obligation and in their chains, a syntax reader with the parser, and
+the person with each of the two fresh readers. It then checks forecast F5
+(see `eval/README.md`): whether readers of one model agree with each other
+more than with the person.
 
-The readers are no part of the script. `prepare` opens each passage as a
-document of a workspace. `parse` runs the parser of the server on each
-paragraph. `sample` chooses the obligations for the person. `measure` reads
-the readings and the annotations of the workspace.
+The readers are not part of the script. `prepare` opens each passage as a
+document of a workspace, `parse` runs the server's parser on every paragraph,
+`sample` chooses the obligations for the person, and `measure` reads the
+readings and annotations of the workspace.
 
 Usage, from the root of the repository:
 
@@ -42,48 +42,47 @@ import e3
 Json = dict[str, Any]
 
 CORPUS = Path(__file__).resolve().parent / "corpora" / "e4"
-"""The directory of the passages that only this set has."""
+"""Directory of the passages that belong only to this set."""
 
 INDEX = "e4.json"
-"""The file of a workspace with the handle of the document of each passage."""
+"""Name of the workspace file that records the document handle of every passage."""
 
 SAMPLE = "e4-sample.json"
-"""The file of a workspace with the obligations for the person."""
+"""Name of the workspace file that holds the obligations sampled for the person."""
 
 PASSAGES = 40
 SAMPLE_SIZE = 100
-"""The sizes of the specification, section 17.2: the passages, and the sampled obligations."""
+"""Number of passages in the set, and number of obligations in the sample."""
 
 SEED = "e4"
-"""The text that makes the order of the sample. The same seed gives the same sample."""
+"""Text that fixes the order of the sample. The same seed gives the same sample."""
 
 ANSWERS = ("REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL")
-"""The kinds of obligation whose answers `diff` compares with a rule of agreement."""
+"""Kinds of obligation whose answers `diff` compares with a rule of agreement."""
 
 PARSER = "parser"
-"""The name of the parser as a reader of the syntax layer."""
+"""Reader name of the parser in the syntax layer."""
 
 EXCESS = 0.10
-"""The condition F5 of the specification, section 19: the agreement of the two fresh readers
-is higher than their mean agreement with the person by this much or more."""
+"""Margin of forecast F5 (see `eval/README.md`). The condition F5 occurs if the agreement of
+the two fresh readers exceeds their mean agreement with the person by at least this much."""
 
 Mention = tuple[str, int, int]
-"""A mention of a chain: its paragraph, its first word and the word after its last one."""
+"""A mention of a chain: its paragraph, its first word, and the word after its last."""
 
 Row = tuple[str, int | None, str]
-"""A row of an annotation: its part of speech, the number of its head in the paragraph (none
-for a root), and its relation."""
+"""A row of an annotation: its part of speech, the position of its head in the paragraph
+(`None` for a root), and its relation."""
 
 
 # ---------------------------------------------------------------- the set
 
 
 def load(corpus: Path, clean: Path = e3.CORPUS) -> list[tuple[str, str]]:
-    """Return the passages of the set: the name and the text of each one.
+    """Return the passages of the set, each as a name and a text.
 
-    The first passages are the clean passages of the set E3 in the directory
-    `clean`. The other passages are the files with the ending `.md` in the
-    directory `corpus`, in the order of their names.
+    The first passages are the clean passages of set E3, from `clean`. The
+    others are the `.md` files in `corpus`, in name order.
     """
     first = [(item.name, item.text) for item in e3.load(clean) if item.defect is None]
     own = [(path.stem, path.read_text(encoding="utf-8")) for path in sorted(corpus.glob("*.md"))]
@@ -91,7 +90,7 @@ def load(corpus: Path, clean: Path = e3.CORPUS) -> list[tuple[str, str]]:
 
 
 def faults(passages: Sequence[tuple[str, str]]) -> list[str]:
-    """Return the faults of the set, as text: an empty list for a set with no fault."""
+    """Return the faults of the set as sentences, or an empty list if it has none."""
     found: list[str] = []
     if len(passages) != PASSAGES:
         found.append(f"The set has {e3.counted(len(passages), 'passage')}, and not {PASSAGES}.")
@@ -117,7 +116,7 @@ def faults(passages: Sequence[tuple[str, str]]) -> list[str]:
 
 
 def check(corpus: Path, clean: Path = e3.CORPUS) -> tuple[str, bool]:
-    """Return the size of the set with its faults as text, and whether it has none."""
+    """Return the size and faults of the set as text, and whether it has no fault."""
     passages = load(corpus, clean)
     found = faults(passages)
     words = sum(e3.word_count(text) for _, text in passages)
@@ -131,10 +130,10 @@ def check(corpus: Path, clean: Path = e3.CORPUS) -> tuple[str, bool]:
 
 
 def entries_of(chosen: server.Settings) -> list[Json]:
-    """Return the entries of the documents of the set in a workspace.
+    """Return the entries of the set's documents in a workspace.
 
     Raises:
-        SetError: The workspace has no documents of the set.
+        SetError: The workspace holds no documents of the set.
 
     """
     index = chosen.workspace / INDEX
@@ -147,12 +146,12 @@ def entries_of(chosen: server.Settings) -> list[Json]:
 async def prepare(chosen: server.Settings, corpus: Path, clean: Path = e3.CORPUS) -> list[Json]:
     """Open each passage of the set as a document of a workspace.
 
-    The result has an entry for each passage: its name, the handle of its
-    document, its paragraphs with a word, and its number of words. The file
-    `e4.json` of the workspace gets the entries.
+    The result has one entry for each passage: its name, the handle of its
+    document, its paragraphs that contain a word, and its number of words. The
+    entries are also written to the workspace file `e4.json`.
 
     Raises:
-        SetError: The workspace has the documents of a set.
+        SetError: The workspace already holds the documents of a set.
 
     """
     index = chosen.workspace / INDEX
@@ -180,14 +179,14 @@ async def prepare(chosen: server.Settings, corpus: Path, clean: Path = e3.CORPUS
 
 
 async def parse(chosen: server.Settings) -> list[Json]:
-    """Run the parser of the server on each paragraph of each document of the set.
+    """Run the server's parser on every paragraph of every document of the set.
 
-    The rows of the parser are the annotation of the reader `parser`. The
-    result has, for each paragraph, its document and whether the checks of an
-    annotation accepted the rows.
+    The rows of the parser become the annotation of the reader `parser`. The
+    result lists, for each paragraph, its document and whether the annotation
+    checks accepted the rows.
 
     Raises:
-        SetError: The workspace has no documents of the set, or the server has no parser.
+        SetError: The workspace holds no documents of the set, or the server has no parser.
 
     """
     entries = entries_of(chosen)
@@ -208,10 +207,10 @@ async def parse(chosen: server.Settings) -> list[Json]:
 
 
 def sample_order(passage: str, obligation: str) -> str:
-    """Return the key of an obligation in the order of the sample.
+    """Return the sort key of an obligation in the sample.
 
-    The key is a hash of the seed, the passage and the id of the obligation:
-    the order has no pattern, and it is the same in each run.
+    The key is a hash of the seed, the passage and the obligation id, so the
+    order has no pattern and is the same in every run.
     """
     return hashlib.sha256(f"{SEED}:{passage}:{obligation}".encode()).hexdigest()
 
@@ -219,13 +218,13 @@ def sample_order(passage: str, obligation: str) -> str:
 async def sample(chosen: server.Settings, size: int = SAMPLE_SIZE) -> list[Json]:
     """Choose the obligations of the set for the person, and write them to the workspace.
 
-    The obligations are those of the kinds whose answers have a rule of
-    agreement. The sample has `size` of them, or each of them if the set has
-    fewer, in the order of the passages and of the text. The file
-    `e4-sample.json` of the workspace gets the sample.
+    The candidates are the obligations of the kinds whose answers have a rule
+    of agreement. The sample holds `size` of them (or all of them, if there
+    are fewer), sorted by passage and then by position in the text. It is
+    written to the workspace file `e4-sample.json`.
 
     Raises:
-        SetError: The workspace has no documents of the set.
+        SetError: The workspace holds no documents of the set.
 
     """
     entries = entries_of(chosen)
@@ -260,8 +259,8 @@ async def sample(chosen: server.Settings, size: int = SAMPLE_SIZE) -> list[Json]
 def f1(first: Collection[object], second: Collection[object]) -> float:
     """Return the F1 measure of two sets.
 
-    The measure is 1 for two equal sets, and 0 for two sets with no item in
-    common. Two empty sets agree, so their measure is 1.
+    The measure is 1 for equal sets and 0 for sets with nothing in common. Two
+    empty sets agree, so their measure is 1.
     """
     one, other = set(first), set(second)
     if not one and not other:
@@ -271,7 +270,7 @@ def f1(first: Collection[object], second: Collection[object]) -> float:
 
 
 def mentions_of(reading: Mapping[str, Any]) -> list[list[Mention]]:
-    """Return the mentions of each chain of the record of a reading."""
+    """Return the mentions of each chain in a reading record."""
     return [
         [(mention["para"], *mention["span"]) for mention in chain["mentions"]]
         for chain in reading.get("chains", [])
@@ -279,7 +278,7 @@ def mentions_of(reading: Mapping[str, Any]) -> list[list[Mention]]:
 
 
 def links_of(chains: Sequence[Sequence[Mention]]) -> set[tuple[Mention, Mention]]:
-    """Return the coreference links of some chains: each two mentions of one chain."""
+    """Return the coreference links of some chains: every pair of mentions in one chain."""
     return {
         (min(pair), max(pair)) for chain in chains for pair in combinations(sorted(set(chain)), 2)
     }
@@ -288,8 +287,9 @@ def links_of(chains: Sequence[Sequence[Mention]]) -> set[tuple[Mention, Mention]
 def rows_of(conllu: str) -> list[Row]:
     """Return the rows of the CoNLL-U text of an annotation that the executable accepted.
 
-    A row has its part of speech, the number of its head in the paragraph and
-    its relation. A comment, a blank line and a range line are no rows.
+    Each row holds its part of speech, the position of its head in the
+    paragraph and its relation. Comments, blank lines and range lines are not
+    rows.
     """
     rows: list[Row] = []
     first = 0
@@ -305,12 +305,11 @@ def rows_of(conllu: str) -> list[Row]:
 
 
 def syntax_agreement(first: Sequence[Row], second: Sequence[Row]) -> Json:
-    """Return the agreement of two annotations of one paragraph, as numbers of words.
+    """Return the agreement of two annotations of one paragraph, as word counts.
 
-    The result has the number of words, the words with the same part of
-    speech, the words that neither annotation takes as a punctuation mark,
-    and of these the words with the same head and the words with the same
-    head and the same relation.
+    The result counts all words, the words with the same part of speech, the
+    words that neither annotation tags as punctuation, and among those the
+    words with the same head and the words with the same head and relation.
     """
     pairs = list(zip(first, second, strict=True))
     attached = [(one, other) for one, other in pairs if "PUNCT" not in {one[0], other[0]}]
@@ -324,18 +323,18 @@ def syntax_agreement(first: Sequence[Row], second: Sequence[Row]) -> Json:
 
 
 def added(total: dict[str, int], more: Mapping[str, int]) -> None:
-    """Add the numbers of `more` to the numbers of `total`, by their names."""
+    """Add each number in `more` to the number with the same name in `total`."""
     for name, number in more.items():
         total[name] = total.get(name, 0) + number
 
 
 def syntax_of(annotations: Mapping[str, Any]) -> tuple[str, Json] | None:
-    """Return the agreement of the parser with a reader for the annotations of a document.
+    """Return the agreement of the parser with one reader over the annotations of a document.
 
-    `annotations` has the text of each annotation, by reader and paragraph.
-    The reader is the first one in the order of the names that is not the
-    parser. The numbers are for the paragraphs that the two annotated. There
-    is no result if the document has no such paragraph.
+    `annotations` holds the text of each annotation, by reader and paragraph.
+    The reader is the first one by name that is not the parser, and the counts
+    cover the paragraphs that both annotated. The result is `None` if there is
+    no such paragraph.
     """
     others = sorted(name for name in annotations if name != PARSER)
     if PARSER not in annotations or not others:
@@ -349,10 +348,10 @@ def syntax_of(annotations: Mapping[str, Any]) -> tuple[str, Json] | None:
 
 
 async def rates_of(client: Client, doc: str, first: str, second: str) -> dict[str, int]:
-    """Return the agreement of two readers of a document about answers with a rule.
+    """Return the agreement of two readers of a document on answers with a rule.
 
-    The result has the number of answers that `diff` compared, and the number
-    of them that agree.
+    The result holds the number of answers that `diff` compared and the number
+    that agree.
     """
     arguments = {"doc": doc, "a": first, "b": second, "kinds": list(ANSWERS)}
     rates = cast("list[Json]", (await e3.call(client, "diff", arguments))["rates"])
@@ -363,16 +362,16 @@ async def rates_of(client: Client, doc: str, first: str, second: str) -> dict[st
 
 
 async def measure(chosen: server.Settings) -> Json:
-    """Return the measures of the set for the readings and the annotations of a workspace.
+    """Return the measures of the set for the readings and annotations of a workspace.
 
-    A document is read if two fresh readers gave a complete reading of it:
-    the first two in the order of their names are its pair. The result has
-    the agreement of the pairs by kind, the mean agreement of their chains,
-    the agreement of the parser with a syntax reader, and the agreement of
-    each person with the two readers of a pair.
+    A document counts as read if two fresh readers have given a complete
+    reading of it; the first two by name form its pair. The result holds the
+    agreement of the pairs by kind, the mean agreement of their chains, the
+    agreement of the parser with a syntax reader, and the agreement of every
+    person with both readers of a pair.
 
     Raises:
-        SetError: The workspace has no documents of the set.
+        SetError: The workspace holds no documents of the set.
 
     """
     entries = entries_of(chosen)
@@ -429,7 +428,7 @@ async def measure(chosen: server.Settings) -> Json:
 
 
 def rate_text(agreed: int, compared: int) -> str:
-    """Return a number of agreements as text, with its rate and the interval of the rate."""
+    """Return a number of agreements as text, with its rate and the 95% interval of the rate."""
     if not compared:
         return "nothing to compare"
     low, high = e3.interval(agreed, compared)
@@ -440,13 +439,13 @@ def rate_text(agreed: int, compared: int) -> str:
 
 
 def answers_of(result: Json) -> tuple[int, int]:
-    """Return the agreement of the pairs about answers with a rule: agreed, and compared."""
+    """Return the agreement of the pairs on answers with a rule: agreed, and compared."""
     own = [item for item in result["kinds"] if item["kind"] in ANSWERS]
     return sum(item["agreed"] for item in own), sum(item["compared"] for item in own)
 
 
 def person_lines(result: Json) -> list[str]:
-    """Return the lines about the person, and about the condition F5 of the specification."""
+    """Return the lines about the person and about forecast F5 (see `eval/README.md`)."""
     first, second = result["person"]
     agreed, compared = answers_of(result)
     if not (first["compared"] and second["compared"] and compared):
@@ -471,7 +470,7 @@ def person_lines(result: Json) -> list[str]:
 
 
 def render(result: Json) -> str:
-    """Return the measures of `measure` as text for a reader."""
+    """Return the measures from `measure` as text for a reader."""
     documents = result["documents"]
     lines = [
         (
@@ -513,7 +512,7 @@ def render(result: Json) -> str:
 
 
 def settings_for(home: Path, environ: Mapping[str, str]) -> server.Settings:
-    """Return the settings of a server for the workspace `home`, with the parser of `environ`."""
+    """Return server settings for the workspace `home`, with the parser command of `environ`."""
     own = {store.HOME_VARIABLE: str(home)}
     if parser.VARIABLE in environ:
         own[parser.VARIABLE] = environ[parser.VARIABLE]
@@ -521,7 +520,7 @@ def settings_for(home: Path, environ: Mapping[str, str]) -> server.Settings:
 
 
 def run(command: str, chosen: server.Settings, corpus: Path) -> str:
-    """Run a command of the script on a workspace, and return its text."""
+    """Run a command of the script on a workspace, and return its output."""
     if command == "prepare":
         entries = anyio.run(prepare, chosen, corpus)
         opened = e3.counted(len(entries), "document")

@@ -21,10 +21,10 @@
     },
     "last_id": {
       "$ref": "urn:baroco:schema:common#/$defs/paraId",
-      "description": "The highest paragraph id that this version, or a version before it, uses. A later version gives a new paragraph the id after it, so no id is used for two paragraphs."
+      "description": "The highest paragraph id used by this version or any earlier one. A later version gives a new paragraph the next id, so no id is ever used for two paragraphs."
     },
     "blocks": {
-      "description": "The blocks, in source order. They do not overlap. A byte outside every block is whitespace.",
+      "description": "The blocks, in source order. They do not overlap, and every byte outside them is whitespace.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/block"
@@ -42,7 +42,7 @@
       "additionalProperties": false,
       "properties": {
         "kind": {
-          "description": "`para`, `heading`, `item` (list item), `quote` (block quotation) and `footnote` (footnote definition) hold text. `code` is a code block. `comment` is an HTML comment. `unsupported` is a construct that the segmenter does not read.",
+          "description": "`para`, `heading`, `item` (list item), `quote` (block quotation) and `footnote` (footnote definition) hold text. `code` is a code block. `comment` is an HTML comment. `unsupported` is a construct the segmenter does not read.",
           "enum": [
             "para",
             "heading",
@@ -60,27 +60,27 @@
         },
         "end": {
           "$ref": "urn:baroco:schema:common#/$defs/offset",
-          "description": "The byte after the last byte of the block. The line end is not in the block."
+          "description": "The offset just past the last byte of the block. The line end is not part of the block."
         },
         "id": {
           "$ref": "urn:baroco:schema:common#/$defs/paraId",
-          "description": "Only for a block that holds text."
+          "description": "The paragraph id. Present only for a block that holds text."
         },
         "level": {
-          "description": "Only for a heading: 1 to 6.",
+          "description": "Heading level, 1 to 6. Present only for a heading.",
           "type": "integer",
           "minimum": 1,
           "maximum": 6
         },
         "spans": {
-          "description": "Only for a block that holds text: the typed spans, in order of `start`.",
+          "description": "The typed spans, ordered by `start`. Present only for a block that holds text.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/span"
           }
         },
         "what": {
-          "description": "Only for an unsupported block: the name of the construct.",
+          "description": "Name of the construct. Present only for an `unsupported` block.",
           "type": "string",
           "minLength": 1
         }
@@ -154,7 +154,7 @@
       ]
     },
     "span": {
-      "description": "A typed span of a block of text. Byte offsets count from the start of the block. `marker` is the markup of the block: `#` of a heading, `>` of a block quotation, the bullet or the number of a list item, or the label of a footnote definition. `emph`, `strong` and `link` hold text between their delimiters: the delimiters are markup, and the text is tokenized. `code`, `cite` (citation), `note` (footnote reference), `math` and `comment` are opaque: the tokenizer does not read them. A span can be inside another span.",
+      "description": "A typed span within a text block. Byte offsets count from the start of the block. `marker` is the block's own markup: the `#` of a heading, the `>` of a block quotation, the bullet or number of a list item, or the label of a footnote definition. `emph`, `strong` and `link` hold text between delimiters: the delimiters are markup, and the text between them is tokenized. `code`, `cite` (citation), `note` (footnote reference), `math` and `comment` are opaque: the tokenizer does not read them. Spans can nest.",
       "type": "object",
       "required": [
         "type",
@@ -184,7 +184,7 @@
         },
         "text_end": {
           "$ref": "urn:baroco:schema:common#/$defs/offset",
-          "description": "Only for a link: the offset of the byte that ends the link text. The first byte of the link and the bytes from this offset on are markup."
+          "description": "Offset of the byte that ends the link text. Present only for a link. The link's first byte, and every byte from this offset on, are markup."
         }
       },
       "allOf": [

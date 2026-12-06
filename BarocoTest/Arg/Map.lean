@@ -22,9 +22,8 @@ open Baroco.Read
 
 /-! ## A map -/
 
-/-- The map of the worked example of the specification, appendix C: the first step has the
-marker `So`, and the second one has the marker `Therefore`. A third step is not signalled,
-and it attacks the first one. -/
+/-- The map of the worked example: the first step has the marker `So`, and the second one has
+the marker `Therefore`. A third step is not signalled, and it attacks the first one. -/
 def worked : ArgMap :=
   { props := [{ id := "P1", gloss := "Each event has some cause." },
               { id := "C1", gloss := "One thing caused each event." },

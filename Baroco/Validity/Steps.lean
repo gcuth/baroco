@@ -3,73 +3,63 @@ import Baroco.Logic.Verdict
 import Baroco.Validity.LexMap
 
 /-!
-# The steps of tier T4: their forms and their verdicts
+# Tier T4 steps: forms and verdicts
 
-Tier T4 reads the steps of the argument map that the text presents as
-necessary (`mode: deductive`), and the forms of their propositions (layer
-L6). `resultsOf` gives what the tier knows of each such step (the
-specification, section 11.6):
+Tier T4 reads the steps of the argument map that the text presents as necessary
+(`mode: deductive`), together with the forms of their propositions (layer L6). `resultsOf`
+reports what the tier knows of each such step:
 
-* a step with a form of each of its propositions has the result of the
-  verdict procedure (`Baroco.Logic.resultOf`) for the forms of its premises
-  and of its conclusion. A premise that the step names two times is one
-  premise;
-* a step with a proposition that has no form has no verdict: the reading has
-  no form of the proposition, or the reader cannot state the proposition in
-  the language of the forms (`"form": null`).
+* if every proposition of the step has a form, the result is that of the verdict procedure
+  (`Baroco.Logic.resultOf`) on the forms of its premises and conclusion. A premise that the
+  step names twice counts once;
+* if some proposition has no form, the step has no verdict. Either the reading gives no form
+  for the proposition, or the reader cannot state it in the language of forms
+  (`"form": null`).
 
-A step that the text presents as probable (`mode: defeasible`) has no
-verdict: the text does not say that its conclusion follows of necessity.
+A step that the text presents as probable (`mode: defeasible`) gets no verdict: the text does
+not claim that its conclusion follows of necessity.
 
-A result has the liberties of the forms of its step: each verdict lists the
-simplifications that it rests on (the specification, section 11.4).
+A result carries the liberties of its step's forms, so every verdict lists the simplifications
+it rests on.
 
-For a valid step, the result says two more things (the specification,
-section 11.6, step 4):
+For a valid step, the result also reports (`stepFour`):
 
-* the premises that the conclusion repeats: a premise that is the conclusion,
-  or a premise with the form of the conclusion. A form has no names of bound
-  variables, so two texts that differ only in these names have one form;
-* for each premise, if the conclusion needs it (`Baroco.Logic.needOf`). A
-  step whose conclusion repeats a premise has no such answer: this premise
-  is enough. A step with premises that are inconsistent has none: each
-  premise is then idle for a trivial reason.
+* the premises that the conclusion repeats: a premise that is the conclusion, or one that has
+  the conclusion's form. Forms carry no names of bound variables, so two texts that differ
+  only in those names have the same form;
+* for each premise, whether the conclusion needs it (`Baroco.Logic.needOf`). There is no such
+  answer when the conclusion repeats a premise, since that premise is enough on its own, nor
+  when the premises are inconsistent, since every premise is then idle for a trivial reason.
 
-The result has the live alternatives of the forms of the step (step 6). The
-tier gives the step to the verdict procedure with one proposition in its
-alternative form, and each other proposition in its first form. An
-alternative that makes valid a step that is not valid has the answers of
-step 4 for its forms.
+The result includes the live alternatives of the step's forms. The tier passes the step to the
+verdict procedure with one proposition in its alternative form and every other proposition in
+its first form. An alternative that makes an invalid step valid also gets the answers about
+repeated and needed premises.
 
-For a step that is not valid, the result says what each bridge premise of the
-reading does to the gap (the specification, section 11.6, step 5). A bridge
-premise is a premise that the text does not state, and that the reader
-proposes for the step. The tier gives the step with this premise to the
-verdict procedure: the premise closes the gap if the step is then valid, with
-premises that are not inconsistent. A bridge premise that is the conclusion,
-or the conditional from the premises to the conclusion, closes each gap: it
-is the step itself as a premise (`isStepItself`), and the tier asks nothing
-more about it.
+For an invalid step, the result reports what each bridge premise of the reading does to the
+gap. A bridge premise is one that the text does not state and that the reader proposes for the
+step. The tier runs the verdict procedure on the step with that premise added: the premise
+closes the gap if the step becomes valid and its premises are not inconsistent. A bridge
+premise that is the conclusion, or the conditional from the premises to the conclusion,
+closes every gap: it is the step itself restated as a premise (`isStepItself`), and the tier
+asks nothing more about it.
 
-For a step that is not valid, the result says too if the step is valid with
-one symbol for two symbols of one word (step 7). The tier reads each pair of
-symbols of the forms of the step that the lexical maps of its propositions
-give to one lemma in two places (`Baroco.Validity.sharedWord`). The two are
-two predicates with one number of arguments, or two constants. The tier puts
-the first symbol in each place of the second one, and gives the step to the
-verdict procedure.
+For an invalid step, the result also reports whether the step becomes valid when two symbols
+for one word are merged into one. The tier considers every pair of symbols in the step's forms
+that the lexical maps of its propositions tie to the same lemma at two places
+(`Baroco.Validity.sharedWord`). Both must be predicates of the same arity, or both constants.
+The tier puts the first symbol in place of every occurrence of the second, and runs the
+verdict procedure again.
 
-A step with a modal operator is a modal step (the specification, section
-11.9). The verdict procedure reads such a step as a first-order step
-(`Baroco.Logic.Signature.pose`), with the frame condition of each modality
-of the signature of the reading as a premise. The frame conditions of the
-modalities of a step are assumptions of its verdict
-(`StepResult.frames`). This build reads modal forms with letters only: a
-step with a modal operator and with a term, an equality or a quantifier has
-no verdict.
+A step with a modal operator is a modal step. The verdict procedure reads it as a first-order
+step (`Baroco.Logic.Signature.pose`), with the frame condition of every modality in the
+reading's signature as a premise. The frame conditions of the modalities in a step are
+assumptions of its verdict (`StepResult.frames`). Modal forms are read only when they use
+letters alone: a step with a modal operator and a term, an equality or a quantifier gets no
+verdict.
 
-The functions read a well-formed reading: each text of a form is a form of
-the language for the signature of the reading (`READ-WF-FORM`).
+These functions expect a well-formed reading: every form text is a form of the language for
+the reading's signature (`READ-WF-FORM`).
 -/
 
 namespace Baroco.Validity
@@ -77,34 +67,33 @@ namespace Baroco.Validity
 open Baroco.Read
 open Baroco.Logic (Form FinModel Runs Result)
 
-/-- The form of a proposition of a reading: the form of the text that the reading gives,
-for the signature of the reading. A proposition with no text has no form, and a text that
-is no form of the language has none: a well-formed reading has no such text. -/
+/-- The form of a proposition: the reading's text for it, parsed with the reading's
+signature. A proposition without a text has no form, and neither does a text that does not
+parse; a well-formed reading contains no such text. -/
 def formOf? (reading : Reading) (prop : String) : Option Form :=
   ((reading.forms.of? prop).bind (·.text)).bind fun text =>
     (Logic.parse reading.forms.sig text).toOption
 
-/-- The forms of the premises of a step, each premise one time, and the form of its
-conclusion, if `formOf` gives a form for each of these propositions. -/
+/-- The forms of a step's premises (each premise once) and of its conclusion, if `formOf`
+returns a form for every one of these propositions. -/
 def formsBy (formOf : String → Option Form) (step : Arg.Step) : Option (List Form × Form) := do
   let premises ← step.prems.eraseDups.mapM formOf
   let conclusion ← formOf step.concl
   pure (premises, conclusion)
 
-/-- The forms of the step with the id `id` of a reading: each proposition has its first
-form. -/
+/-- The forms of the reading's step `id`, with every proposition in its first form. -/
 def stepForms (reading : Reading) (id : String) : Option (List Form × Form) :=
   (reading.map.steps.find? (·.id == id)).bind (formsBy (formOf? reading))
 
-/-- The form of the alternative `number` of the form of a proposition, from 1, if the
-alternative is live. -/
+/-- The form of a proposition's alternative `number` (counted from 1), if that alternative is
+live. -/
 def alternativeForm? (reading : Reading) (prop : String) (number : Nat) : Option Form := do
   let alt ← (((reading.forms.of? prop).map (·.alts)).getD [])[number - 1]?
   if number == 0 || alt.status != .live then none
   else (Logic.parse reading.forms.sig alt.text).toOption
 
-/-- The forms of the step with the id `id` of a reading, where the proposition `prop` has
-its live alternative `number` and each other proposition has its first form. -/
+/-- The forms of the reading's step `id`, with `prop` in its live alternative `number` and
+every other proposition in its first form. -/
 def alternativeForms (reading : Reading) (id prop : String) (number : Nat) :
     Option (List Form × Form) := do
   let step ← reading.map.steps.find? (·.id == id)
@@ -113,32 +102,32 @@ def alternativeForms (reading : Reading) (id prop : String) (number : Nat) :
 
 /-- What tier T4 knows of the forms of a step. -/
 inductive Judged where
-  /-- Some propositions of the step have no form, so the step has no verdict: these
-  propositions, in the order of the step, each one time. -/
+  /-- Some propositions of the step have no form, so the step has no verdict. Lists those
+  propositions in step order, each once. -/
   | unformalised (props : List String)
-  /-- The result of the verdict procedure for the forms of the premises and the form of the
+  /-- The result of the verdict procedure on the forms of the premises and of the
   conclusion. -/
   | judged (premises : List Form) (conclusion : Form) (result : Result)
   deriving DecidableEq, Repr
 
-/-- What tier T4 knows of the need for one premise of a valid step. -/
+/-- What tier T4 knows about whether a valid step needs one of its premises. -/
 structure PremiseNeed where
   /-- The premise. -/
   prop : String
-  /-- The forms of the other premises of the step. -/
+  /-- The forms of the step's other premises. -/
   rest : List Form
-  /-- Does the conclusion need the premise? -/
+  /-- Whether the conclusion needs the premise. -/
   need : Logic.Need
   deriving DecidableEq, Repr
 
-/-- The parts of a form that the connective `and` joins, in the order of the form. -/
+/-- The parts of a form joined by `and`, in order, with nested conjunctions flattened. -/
 def conjuncts : Form → List Form
   | .and first second => conjuncts first ++ conjuncts second
   | form => [form]
 
-/-- Is a bridge premise the step itself as a premise: the conclusion of the step, or the
-conditional from each premise of the step to its conclusion? Such a premise closes each
-gap. The premises of the conditional can be in each order. -/
+/-- Whether a bridge premise is the step itself restated as a premise: either the step's
+conclusion, or the conditional from all the step's premises to its conclusion. Such a premise
+closes every gap. The antecedent may list the premises in any order. -/
 def isStepItself (premises : List Form) (conclusion bridge : Form) : Bool :=
   bridge == conclusion ||
   match bridge with
@@ -148,40 +137,39 @@ def isStepItself (premises : List Form) (conclusion bridge : Form) : Bool :=
       (conjuncts given).all needed.contains && needed.all (conjuncts given).contains
   | _ => false
 
-/-- What tier T4 knows of a bridge premise for the gap of a step. -/
+/-- What tier T4 knows about a bridge premise for a step's gap. -/
 inductive Closing where
-  /-- The bridge premise is the step itself as a premise (`isStepItself`). -/
+  /-- The bridge premise is the step itself restated as a premise (`isStepItself`). -/
   | trivial
-  /-- The result of the verdict procedure for the step with the bridge premise as one more
-  premise. -/
+  /-- The result of the verdict procedure on the step with the bridge premise added. -/
   | judged (result : Result)
   deriving DecidableEq, Repr
 
-/-- What a bridge premise does to the gap of its step. -/
+/-- What a bridge premise does to its step's gap. -/
 inductive BridgeOutcome where
-  /-- With the bridge premise, the step is valid, and its premises are consistent. -/
+  /-- With the bridge premise, the step is valid and its premises are consistent. -/
   | closes
-  /-- The bridge premise is the step itself as a premise. -/
+  /-- The bridge premise is the step itself restated as a premise. -/
   | trivial
-  /-- The bridge premise is inconsistent with the premises of the step. -/
+  /-- The bridge premise is inconsistent with the step's premises. -/
   | clashes
-  /-- With the bridge premise, the step is not valid. -/
+  /-- With the bridge premise, the step is still invalid. -/
   | stays
-  /-- The checks do not know. -/
+  /-- The checks cannot tell. -/
   | unknown
   deriving DecidableEq, Repr
 
-/-- A bridge premise that the reader proposes for a step that is not valid. -/
+/-- A bridge premise that the reader proposes for an invalid step. -/
 structure Bridge where
-  /-- The text of the form, as the reader gave it. -/
+  /-- The text of the form, as the reader wrote it. -/
   text : String
-  /-- The form. -/
+  /-- The parsed form. -/
   form : Form
-  /-- What the tier knows of the step with this premise. -/
+  /-- What the tier knows of the step with this premise added. -/
   closing : Closing
   deriving DecidableEq, Repr
 
-/-- What the bridge premise does to the gap of its step. -/
+/-- What the bridge premise does to its step's gap. -/
 def Bridge.outcome (bridge : Bridge) : BridgeOutcome :=
   match bridge.closing with
   | .trivial => .trivial
@@ -192,45 +180,45 @@ def Bridge.outcome (bridge : Bridge) : BridgeOutcome :=
     | .invalid _ => .stays
     | .unknown _ => .unknown
 
-/-- A live alternative of the form of a proposition of a step, with what tier T4 knows of
-the step if the proposition has this form and each other proposition has its first form. -/
+/-- A live alternative form of one of a step's propositions, with what tier T4 knows of the
+step when that proposition takes this form and every other proposition keeps its first
+form. -/
 structure Alternative where
   /-- The proposition. -/
   prop : String
-  /-- The number of the alternative among the alternatives of the form of the proposition,
-  from 1. -/
+  /-- Position of the alternative among the proposition's alternatives, counted from 1. -/
   number : Nat
-  /-- The text of the form, as the reader gave it. -/
+  /-- The text of the form, as the reader wrote it. -/
   text : String
-  /-- The form. -/
+  /-- The parsed form. -/
   form : Form
-  /-- The forms of the premises of the step with this form of the proposition. -/
+  /-- The forms of the step's premises when the proposition takes this form. -/
   premises : List Form
-  /-- The form of the conclusion of the step with this form of the proposition. -/
+  /-- The form of the step's conclusion when the proposition takes this form. -/
   conclusion : Form
-  /-- The result of the verdict procedure for these forms. -/
+  /-- The result of the verdict procedure on these forms. -/
   result : Result
-  /-- If the alternative makes valid a step that is not valid: the premises that the
-  conclusion then repeats. -/
+  /-- If the alternative makes an invalid step valid: the premises that the conclusion then
+  repeats. -/
   repeats : List String := []
-  /-- If the alternative makes valid a step that is not valid, and the conclusion then
-  repeats no premise: what the tier knows of the need for each premise. -/
+  /-- If the alternative makes an invalid step valid and the conclusion then repeats no
+  premise: what the tier knows about the need for each premise. -/
   needs : List PremiseNeed := []
   deriving DecidableEq, Repr
 
-/-- Two symbols of a step that the reading gives to one word in two places, with what tier
-T4 knows of the step if the two are one symbol. -/
+/-- Two symbols of a step that the reading ties to the same word at two places, with what
+tier T4 knows of the step when both are merged into one symbol. -/
 structure Identified where
   /-- The symbol that stays, with its word. -/
   first : LexWord
-  /-- The symbol that becomes the first symbol, with its word: the word has the lemma of
-  the word of the first symbol. -/
+  /-- The symbol that the first replaces, with its word, which has the same lemma as the
+  first symbol's word. -/
   second : LexWord
-  /-- The forms of the premises of the step with one symbol for the two, each one time. -/
+  /-- The forms of the step's premises after the merge, each once. -/
   premises : List Form
-  /-- The form of the conclusion of the step with one symbol for the two. -/
+  /-- The form of the step's conclusion after the merge. -/
   conclusion : Form
-  /-- The result of the verdict procedure for these forms. -/
+  /-- The result of the verdict procedure on these forms. -/
   result : Result
   deriving DecidableEq, Repr
 
@@ -240,9 +228,9 @@ def verdictName : Logic.Verdict → String
   | .invalid _ => "invalid"
   | .unknown _ => "unknown"
 
-/-- The name of the certificate of a verdict: `table` for the truth table, `script` for a
-proof of the tactic set that Lean checked, `trivial` for premises that are inconsistent, and
-`model` for a countermodel. A step with no verdict has no certificate. -/
+/-- The name of a verdict's certificate: `table` for a truth table, `script` for a proof by
+the tactic set that Lean checked, `trivial` for inconsistent premises, and `model` for a
+countermodel. An `unknown` verdict has no certificate. -/
 def certificateOf? : Logic.Verdict → Option String
   | .valid .table => some "table"
   | .valid .script => some "script"
@@ -250,9 +238,9 @@ def certificateOf? : Logic.Verdict → Option String
   | .invalid _ => some "model"
   | .unknown _ => none
 
-/-- The name of the stage at which the procedure stopped with no verdict: `unsupported` for a
-modal step that this build does not read, `pending` for a proof file with no run, and `budget` for a search and a run
-that gave no answer. -/
+/-- The name of the stage at which the procedure stopped without a verdict: `unsupported` for
+a modal step that the checks do not read, `pending` for a proof file that has not been run,
+and `budget` for a search and a run that found no answer. -/
 def stageOf? : Logic.Verdict → Option String
   | .unknown .modal => some "unsupported"
   | .unknown (.pending _) => some "pending"
@@ -265,34 +253,32 @@ structure StepResult where
   step : Arg.Step
   /-- The forms of the step and their result, or the propositions with no form. -/
   judged : Judged
-  /-- The liberties of the forms of the propositions of the step, in the order of the step,
-  each one time. -/
+  /-- The liberties of the forms of the step's propositions, in step order, each once. -/
   liberties : List Liberty
-  /-- For a valid step: the premises that the conclusion repeats, in the order of the step.
-  Such a premise is the conclusion, or it has the form of the conclusion. -/
+  /-- For a valid step: the premises that the conclusion repeats, in step order. Such a
+  premise is either the conclusion itself or has the conclusion's form. -/
   repeats : List String := []
-  /-- For a valid step whose conclusion repeats no premise: what the tier knows of the need
-  for each premise, in the order of the step. -/
+  /-- For a valid step whose conclusion repeats no premise: what the tier knows about the
+  need for each premise, in step order. -/
   needs : List PremiseNeed := []
-  /-- For a step that is not valid: the bridge premises that the reader proposes for it, in
-  the order of the reading. -/
+  /-- For an invalid step: the bridge premises that the reader proposes for it, in reading
+  order. -/
   bridges : List Bridge := []
-  /-- For a step with a form of each proposition: the live alternatives of these forms, in
-  the order of the step, each with the result of the step with it. -/
+  /-- For a step whose propositions all have forms: the live alternatives of those forms, in
+  step order, each with the step's result under it. -/
   alternatives : List Alternative := []
-  /-- For a step that is not valid: each pair of symbols of its forms that the reading gives
-  to one word in two places, in the order of the forms, with the result of the step if the
-  two are one symbol. -/
+  /-- For an invalid step: every pair of symbols in its forms that the reading ties to the
+  same word at two places, in form order, with the step's result when both are merged into
+  one symbol. -/
   identified : List Identified := []
-  /-- For a modal step that the checks read: the assumptions of the verdict. They are the
-  name and the frame condition of each modality of the forms of the step, in the order of
-  the signature. -/
+  /-- For a modal step that the checks read: the assumptions of the verdict, namely the name
+  and frame condition of every modality in the step's forms, in signature order. -/
   frames : List (String × Logic.Frame) := []
   deriving DecidableEq, Repr
 
-/-- The assumptions of the verdict of a step with some forms of the signature `sig`: for a
-modal step that the checks read, the name and the frame condition of each modality of the
-forms, in the order of the signature. Each other step has none. -/
+/-- The assumptions of a step's verdict, given its forms under the signature `sig`: for a
+modal step that the checks read, the name and frame condition of every modality its forms
+use, in signature order. Any other step has none. -/
 def framesOf (sig : Logic.Signature) (premises : List Form) (conclusion : Form) :
     List (String × Logic.Frame) :=
   if !Logic.isModalStep premises conclusion then [] else
@@ -302,11 +288,11 @@ def framesOf (sig : Logic.Signature) (premises : List Form) (conclusion : Form) 
 
 namespace StepResult
 
-/-- The proof files that the result waits for, each as the premises and the conclusion of
-the file: the file of the verdict, the files of the answers about the premises, the files of the step
-with each bridge premise and with each live alternative, and the files of the step with one
-symbol for two symbols of one word. `sig` is the signature of the reading: a file has the
-forms of a step as the signature poses it. -/
+/-- The proof files that the result waits for, each given as its premises and conclusion: the
+file for the verdict, the files for the answers about the premises, the files for the step
+with each bridge premise and with each live alternative, and the files for the step with two
+symbols of one word merged. `sig` is the reading's signature; a file holds the step's forms
+as the signature poses them. -/
 def awaited (sig : Logic.Signature) (result : StepResult) : List (List Form × Form) :=
   match result.judged with
   | .judged premises conclusion found =>
@@ -323,15 +309,15 @@ def awaited (sig : Logic.Signature) (result : StepResult) : List (List Form × F
         sig.awaits pair.premises pair.conclusion pair.result
   | .unformalised _ => []
 
-/-- Is the step a modal step that the checks read: has a form of it a modal operator, and
-has each of its forms letters only? -/
+/-- Whether the step is a modal step that the checks read: at least one of its forms has a
+modal operator, and all of its forms use letters only. -/
 def isModal (result : StepResult) : Bool :=
   match result.judged with
   | .judged premises conclusion _ => Logic.isModalStep premises conclusion
   | .unformalised _ => false
 
 
-/-- The premises that the conclusion of the step does not need: the other premises entail
+/-- The premises that the step's conclusion does not need, because the other premises entail
 it. -/
 def idle (result : StepResult) : List String :=
   result.needs.filterMap fun item =>
@@ -339,35 +325,35 @@ def idle (result : StepResult) : List String :=
     | .idle _ => some item.prop
     | _ => none
 
-/-- The verdict of the step, if the step has a form of each proposition. -/
+/-- The step's verdict, if every proposition of the step has a form. -/
 def verdict? (result : StepResult) : Option Logic.Verdict :=
   match result.judged with
   | .judged _ _ found => some found.verdict
   | .unformalised _ => none
 
-/-- The countermodel of a step that is not valid. -/
+/-- The countermodel of an invalid step. -/
 def countermodel? (result : StepResult) : Option FinModel :=
   match result.verdict? with
   | some (.invalid model) => some model
   | _ => none
 
-/-- The name of the verdict of the step: `valid`, `invalid` or `unknown`. A step with a
-proposition that has no form has the verdict `unknown`. -/
+/-- The name of the step's verdict: `valid`, `invalid` or `unknown`. A step with a
+proposition that has no form is `unknown`. -/
 def verdictName (result : StepResult) : String :=
   (result.verdict?.map Validity.verdictName).getD "unknown"
 
-/-- The name of the certificate of the verdict of the step (`certificateOf?`). -/
+/-- The name of the certificate for the step's verdict (`certificateOf?`). -/
 def certificate? (result : StepResult) : Option String :=
   result.verdict?.bind certificateOf?
 
-/-- The name of the stage at which the procedure stopped with no verdict: `unformalised` for
-a proposition with no form, or the stage of the verdict (`stageOf?`). -/
+/-- The name of the stage at which the procedure stopped without a verdict: `unformalised`
+when a proposition has no form, otherwise the verdict's stage (`stageOf?`). -/
 def stage? (result : StepResult) : Option String :=
   match result.verdict? with
   | some verdict => stageOf? verdict
   | none => some "unformalised"
 
-/-- The name of what the checks know of the consistency of the premises: `consistent`,
+/-- What the checks know of the consistency of the premises, by name: `consistent`,
 `inconsistent` or `unknown`. A step with a proposition that has no form has none. -/
 def consistency? (result : StepResult) : Option String :=
   match result.judged with
@@ -380,9 +366,9 @@ def consistency? (result : StepResult) : Option String :=
 
 end StepResult
 
-/-- Step 4 for a valid step whose propositions have the forms `formOf`: the premises that the
-conclusion repeats and, if it repeats none, what the tier knows of the need for each
-premise. -/
+/-- Computes the further answers for a valid step whose propositions have the forms `formOf`:
+the premises that the conclusion repeats and, if it repeats none, what the tier knows about
+the need for each premise. -/
 def stepFour (sig : Logic.Signature) (runs : Runs) (limits : Logic.Search.Limits)
     (step : Arg.Step) (formOf : String → Option Form) (conclusion : Form) :
     List String × List PremiseNeed :=
@@ -395,11 +381,10 @@ def stepFour (sig : Logic.Signature) (runs : Runs) (limits : Logic.Search.Limits
       { prop, rest, need := sig.needOf runs rest conclusion limits }
   (repeats, needs)
 
-/-- The live alternatives of the forms of the propositions of a step, each with the result
-of the step with it (the specification, section 11.6, step 6). One proposition has its
-alternative, and each other proposition has its first form. `deep` says if the step is not
-valid with its first forms: then an alternative that makes it valid has the answers of step
-4 too. -/
+/-- The live alternatives of the forms of a step's propositions, each with the step's result
+under it. One proposition takes its alternative and every other proposition keeps its first
+form. `deep` tells whether the step is invalid in its first forms; if so, an alternative that
+makes it valid also gets the answers of `stepFour`. -/
 def alternativesOf (runs : Runs) (limits : Logic.Search.Limits) (reading : Reading)
     (step : Arg.Step) (deep : Bool) : List Alternative :=
   let premises := step.prems.eraseDups
@@ -417,11 +402,11 @@ def alternativesOf (runs : Runs) (limits : Logic.Search.Limits) (reading : Readi
           { prop, number := index + 1, text := alt.text, form, premises := forms
             conclusion, result, repeats, needs }
 
-/-- The pairs of symbols of the forms of a step that the reading gives to one word in two
-places, each with the result of the step if the two are one symbol (the specification,
-section 11.6, step 7). The symbols are in the order of the forms. The two symbols of a pair
-are two predicates with one number of arguments, or two constants: the first one is then in
-each place of the second one. `doc` gives the lemma of each word. -/
+/-- The pairs of symbols in a step's forms that the reading ties to the same word at two
+places, each with the step's result when both are merged into one symbol. Symbols come in
+form order. Both symbols of a pair are predicates of the same arity, or both are constants;
+the first then replaces every occurrence of the second. `doc` supplies the lemma of every
+word. -/
 def identifiedOf (runs : Runs) (limits : Logic.Search.Limits) (doc : Doc) (reading : Reading)
     (step : Arg.Step) (premises : List Form) (conclusion : Form) : List Identified :=
   let sig := reading.forms.sig
@@ -447,8 +432,8 @@ def identifiedOf (runs : Runs) (limits : Logic.Search.Limits) (doc : Doc) (readi
       pure { first := one, second := other, premises := forms, conclusion := goal
              result := sig.resultOf runs forms goal limits }
 
-/-- What tier T4 knows of a step of a reading of a document, with the runs of proof files
-that the server has. -/
+/-- What tier T4 knows of one step of a reading, given the runs of proof files that the
+server holds. -/
 def resultOf (runs : Runs) (doc : Doc) (reading : Reading) (step : Arg.Step)
     (limits : Logic.Search.Limits := {}) : StepResult :=
   let props := (step.prems ++ [step.concl]).eraseDups
@@ -484,8 +469,7 @@ def resultOf (runs : Runs) (doc : Doc) (reading : Reading) (step : Arg.Step)
       alternatives := alternativesOf runs limits reading step false }
   | .unformalised _ => { step, judged, liberties }
 
-/-- What tier T4 knows of each step that the text presents as necessary, in the order of
-the map. -/
+/-- What tier T4 knows of every step that the text presents as necessary, in map order. -/
 def resultsOf (runs : Runs) (doc : Doc) (reading : Reading)
     (limits : Logic.Search.Limits := {}) : List StepResult :=
   (reading.map.steps.filter (·.mode == .deductive)).map (resultOf runs doc reading · limits)

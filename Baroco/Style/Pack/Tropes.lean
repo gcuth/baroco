@@ -7,14 +7,16 @@ import Baroco.Style.Structural
 import Baroco.Style.Units
 
 /-!
-# The pack `tropes`
+# Tropes pack
 
-The rules of the pack `tropes` of the specification, appendix A.
+Rules against the tropes of formulaic prose: stock words and phrases, stock sentence
+patterns, staged framings, and moves across the whole text such as restated points and
+signposting.
 -/
 
 namespace Baroco.Style.Pack
 
-/-- A rule that bans what a detector finds. -/
+/-- A rule on the words that bans every hit of a detector. -/
 private def banned (id title repair : String) (detect : Doc → List Hit) : Rule :=
   { id, title, detect
     needs := [.words]
@@ -36,8 +38,9 @@ def styW03 : Rule :=
     "Name the thing itself. If the word is a term of the field, register it as technical."
     (lexicalNonTechnical "grand-noun")
 
-/-- `STY-W04`: "doing work". On words, the rule finds a form of `do`, at most three words
-and `work`. A syntax annotation limits it to a subject that is not a person. -/
+/-- `STY-W04`: "doing work". On the words alone, the rule finds a form of `do`, at most three
+words, then `work`. A syntax annotation limits it to clauses whose subject is not a
+person. -/
 def styW04 : Rule :=
   { banned "STY-W04" "Doing work" "Say what the thing does." doingWorkRefined
     with refines := [.syntax], built := [.syntax] }
@@ -49,9 +52,9 @@ def styW05 : Rule :=
      "as technical.")
     (lexicalNonTechnical "force-word")
 
-/-- `STY-W06`: copula substitutes. On words, the rule finds the members of the class
-`copula-substitute`, such as `serves as`. A syntax annotation adds `mark` and `represent`
-with a predicate noun phrase. -/
+/-- `STY-W06`: copula substitutes. On the words alone, the rule finds the members of the
+class `copula-substitute`, such as `serves as`. A syntax annotation adds verbs such as `mark`
+and `represent` with a predicate noun phrase. -/
 def styW06 : Rule :=
   { banned "STY-W06" "Copula substitute" "Use a form of \"be\"."
       (fun doc => lexical "copula-substitute" doc ++ copulaVerbs doc)
@@ -71,8 +74,8 @@ def styW08 : Rule :=
     budget := some (.rate 1 200)
     detect := lexical "intensifier" }
 
-/-- `STY-W09`: adverb load. The rule needs a syntax annotation: it finds the adverbs in
-`-ly`, more than 2 for each 100 words of the paragraphs with an annotation. -/
+/-- `STY-W09`: adverb load. The rule needs a syntax annotation: it finds `-ly` adverbs, beyond
+2 for each 100 words of the annotated paragraphs. -/
 def styW09 : Rule :=
   { id := "STY-W09"
     title := "Adverb load"
@@ -82,13 +85,13 @@ def styW09 : Rule :=
     budget := some (.rate 2 100)
     detect := adverbLoad }
 
-/-- A rule that gives a warning for what a detector finds. -/
+/-- A rule on the words that warns about every hit of a detector. -/
 private def warned (id title repair : String) (detect : Doc → List Hit) : Rule :=
   { banned id title repair detect with severity := .warn }
 
-/-- `STY-S01`: denial then correction. The rule needs a reading: the answer of a reader to
-an obligation of the kind `NEGC` says whether a unit of the text puts the denied claim
-forward. The hit is a ban if no unit does. -/
+/-- `STY-S01`: denial then correction. The rule needs a reading: a reader's answer to a `NEGC`
+obligation says whether a unit of the text puts the denied claim forward. The hit is a ban
+if no unit does. -/
 def styS01 : Rule :=
   { warned "STY-S01" "Denial then correction"
       "State the claim of the correction without the denial, or name who holds the denied claim."
@@ -100,8 +103,9 @@ def styS02 : Rule :=
   onSentences <| banned "STY-S02" "Countdown of denials" "State the positive claim first."
     countdown
 
-/-- `STY-S03`: question answered at once. On words, the rule finds a question before a short
-sentence. A reading adds the questions that its reader takes as rhetorical. -/
+/-- `STY-S03`: question answered at once. On the words alone, the rule finds a question
+followed by a short sentence. A reading adds the questions that its reader takes as
+rhetorical. -/
 def styS03 : Rule :=
   onSentences { banned "STY-S03" "Question answered at once" "State the answer as a claim."
                   answered with refines := [.reading], built := [.reading] }
@@ -111,9 +115,9 @@ def styS04 : Rule :=
   onSentences <| banned "STY-S04" "Repeated openings" "Vary the openings, or join the sentences."
     repeatedOpenings
 
-/-- `STY-S05`: triads and semicolon chains. On words, the rule finds a sentence with two
-semicolons or more: each is a finding. A syntax annotation adds the coordinations of three
-like conjuncts, more than 1 for each 300 words: the budget counts these hits only. -/
+/-- `STY-S05`: triads and semicolon chains. On the words alone, the rule finds sentences with
+two or more semicolons, and each is a finding. A syntax annotation adds coordinations of
+three like conjuncts, beyond 1 for each 300 words; the budget counts only these hits. -/
 def styS05 : Rule :=
   onSentences
     { warned "STY-S05" "Triad or semicolon chain" "Divide the sentence."
@@ -128,9 +132,8 @@ def styS07 : Rule :=
       trailingParticiples
     with needs := [.words, .syntax] }
 
-/-- `STY-S08`: range without a scale. The rule needs a reading: the answer of a reader to an
-obligation of the kind `RANGE` says which scale joins the two ends of the range, or that no
-scale joins them. -/
+/-- `STY-S08`: range without a scale. The rule needs a reading: a reader's answer to a `RANGE`
+obligation names the scale that joins the two ends of the range, or says that none does. -/
 def styS08 : Rule :=
   { warned "STY-S08" "Range without a scale"
       "Name the things that the text speaks of, or give the scale that joins the two ends."
@@ -156,8 +159,8 @@ def styP01 : Rule :=
                 with budget := some (.rate 1 300) }
 
 /-- `STY-P02`: short abstract claim. The rule needs a syntax annotation: it finds a sentence
-of at most 6 words with a word of the class `significance`. A reading adds the sentences
-with an abstract subject: a subject of a chain that the reader gives the kind `abstract`. -/
+of at most 6 words with a word of the class `significance`. A reading adds sentences with an
+abstract subject: one that belongs to a chain the reader gives the kind `abstract`. -/
 def styP02 : Rule :=
   { banned "STY-P02" "Short abstract claim"
       "Give the grounds of the claim, or remove the sentence." shortClaims
@@ -185,32 +188,33 @@ def styT03 : Rule :=
 def styT04 : Rule :=
   banned "STY-T04" "Invitation to imagine" "State the case as a supposition." (lexical "imagine")
 
-/-- `STY-T05`: asserted obviousness. On words, each member of the class `obvious` gives a
-warning. A reading makes the hit a ban where its reader finds nothing in the text that
+/-- `STY-T05`: asserted obviousness. On the words alone, every member of the class `obvious`
+is a warning. A reading makes the hit a ban where its reader finds nothing in the text that
 supports the claim. -/
 def styT05 : Rule :=
   { warned "STY-T05" "Asserted obviousness" "Remove the word, or give the reason."
       (unsupported "obvious") with refines := [.reading], built := [.reading] }
 
-/-- `STY-T06`: inflated stakes. On words, the rule finds a word of the class `significance`
-directly before a word of the class `vague`, and a word of the class `scope` directly before
-a word of the class `trend`. With a syntax annotation, the rule finds a word of the first
-class in a modifier of a noun of the second class. -/
+/-- `STY-T06`: inflated stakes. On the words alone, the rule finds a word of the class
+`significance` directly before a word of the class `vague`, or a word of the class `scope`
+directly before a word of the class `trend`. With a syntax annotation, it finds a word of
+the first class anywhere in a modifier of a noun of the second. -/
 def styT06 : Rule :=
   { banned "STY-T06" "Inflated stakes" "State the fact that makes the thing important."
       (modified [("significance", "vague"), ("scope", "trend")])
     with refines := [.syntax], built := [.syntax] }
 
-/-- `STY-T07`: vague attribution. The rule needs a syntax annotation, and it reads the
-citations of the Markdown structure. -/
+/-- `STY-T07`: vague attribution. The rule needs a syntax annotation, and reads citations
+from the Markdown structure. -/
 def styT07 : Rule :=
   { banned "STY-T07" "Vague attribution" "Name the source, or give a citation of it."
       vagueAttributions
     with needs := [.words, .syntax, .markdown] }
 
-/-- `STY-T08`: coined label. The rule needs a syntax annotation: it finds a noun phrase with
-a head of the class `problem-noun` and a word that says what the label is about. A reading
-makes the hit a ban where the label recurs and no unit of the reader defines it. -/
+/-- `STY-T08`: coined label. The rule needs a syntax annotation: it finds a noun phrase
+headed by a noun of the class `problem-noun`, with a word that says what the label is about.
+A reading makes the hit a ban where the label recurs and no unit of the reading defines
+it. -/
 def styT08 : Rule :=
   { warned "STY-T08" "Coined label"
       "Say in plain words what the label names, or define the label at its first use."
@@ -236,8 +240,8 @@ def styC02 : Rule :=
   banned "STY-C02" "Duplicated text" "Remove the second copy, or refer to the first place."
     duplicates
 
-/-- A rule that needs a reading, and that gives a warning for what a detector finds in the
-units of the reading. -/
+/-- A rule that needs a reading and warns about every hit of a detector on the units of the
+reading. -/
 private def onUnits (id title repair : String) (detect : Doc → List Hit) : Rule :=
   { warned id title repair detect with needs := [.words, .reading] }
 

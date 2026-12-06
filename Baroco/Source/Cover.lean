@@ -1,40 +1,40 @@
 import Baroco.Source.Block
 
 /-!
-# The check of the segmentation
+# Segmentation check
 
-The segmenter and the inline scanner are search: they can be wrong. This
-module is the small check of what they give. It does not call them, and it
-reads their result as data:
+The segmenter and the inline scanner are search, so they can be wrong. This
+module is the small checker for their output. It never calls them, and it
+treats their result as data. It checks that:
 
-* The blocks are in order, each block is the slice of the source at its byte
-  range, and each byte outside the blocks is whitespace.
-* In a block of text, each byte is in one token, in one stretch of markup, or
-  is whitespace. A token is the slice of the block at its byte range and has
-  no whitespace.
-* The words of a token are the slices of the token that follow each other
-  from its first byte to its last byte.
-* Each typed span has the shape of its type, and two spans do not cross.
+* the blocks are in order, every block is the slice of the source at its byte
+  range, and every byte outside the blocks is whitespace;
+* in a text block, every byte is in exactly one token or stretch of markup, or
+  is whitespace, and every token is the slice of the block at its byte range
+  and contains no whitespace;
+* the words of a token are consecutive slices of it, from its first byte to
+  its last;
+* every typed span has the shape of its type, and no two spans cross.
 
-`check` gives the faults that it finds. No fault means that no byte of the
-source is left out or read twice.
+`check` returns the faults it finds. No faults means that no byte of the
+source is skipped or read twice.
 -/
 
 namespace Baroco.Source.Cover
 
-/-- A stretch of bytes of a text that must be there: its byte range, and the characters that
-it must have, if they are known. -/
+/-- A stretch of bytes that a text must contain: its byte range and, if they are known, the
+characters it must hold. -/
 structure Stretch where
   /-- The first byte. -/
   start : Nat
-  /-- The byte after the last byte. -/
+  /-- The byte after the last one. -/
   stop : Nat
-  /-- The characters of the stretch, for a stretch that must have these characters. -/
+  /-- The characters that the stretch must hold, if they are fixed. -/
   form : Option (List Char) := none
 
-/-- The characters of a text from the byte `offset` up to the byte `target`, and the
-characters after them. There is no result if the text ends before `target`, or if `target`
-is inside a character. -/
+/-- Splits a text that starts at byte `offset` at byte `target`, and returns the characters
+before and after the cut. Returns `none` if the text ends before `target` or `target` falls
+inside a character. -/
 def upTo (target : Nat) : Nat → List Char → Option (List Char × List Char)
   | offset, [] => if offset == target then some ([], []) else none
   | offset, c :: rest =>
@@ -44,11 +44,11 @@ def upTo (target : Nat) : Nat → List Char → Option (List Char × List Char)
     else none
 
 /--
-Do the stretches tile the text? The stretches are in order, each has a byte or
-more and the characters that it must have, and each character outside the
-stretches is whitespace.
+Whether the stretches tile the text: they are in order, each holds at least one
+byte and the characters it must hold, and every character outside them is
+whitespace.
 
-`offset` is the byte offset of the first of the characters `chars`.
+`offset` is the byte offset of the first character in `chars`.
 -/
 def tiles (offset : Nat) (chars : List Char) : List Stretch → Bool
   | [] => chars.all isSpace
@@ -63,15 +63,15 @@ def tiles (offset : Nat) (chars : List Char) : List Stretch → Bool
       | none => false
     | none => false
 
-/-! ## The shape of a typed span -/
+/-! ## Span shapes -/
 
-/-- Do the characters start and end with the characters `first` and `last`, with one
-character or more between them? -/
+/-- Whether the text starts with `first` and ends with `last`, with at least one character
+between them. -/
 private def isBetween (first last : List Char) (text : List Char) : Bool :=
   first.isPrefixOf text && last.isSuffixOf text && text.length > first.length + last.length
 
-/-- Does the text of the marker of a block of the kind `kind` have the shape of such a
-marker? A paragraph has no marker. -/
+/-- Whether `text` has the shape of the marker of a block of kind `kind`. A paragraph has no
+marker. -/
 def markerShape (kind : TextKind) (text : List Char) : Bool :=
   match kind with
   | .para => false
@@ -84,8 +84,8 @@ def markerShape (kind : TextKind) (text : List Char) : Bool :=
     | [] => false
   | .footnote => isBetween ['[', '^'] [']', ':'] text
 
-/-- Does the text of an inline span of the kind `kind` have the shape of this kind? `offset`
-is the byte offset of the first byte of the span in its block. -/
+/-- Whether the text of an inline span has the shape of its kind. `offset` is the byte offset
+of the span in its block. -/
 def inlineShape (kind : MarkKind) (offset : Nat) (text : List Char) : Bool :=
   match kind with
   | .marker => false
@@ -105,16 +105,16 @@ def inlineShape (kind : MarkKind) (offset : Nat) (text : List Char) : Bool :=
   | .math => isBetween ['$'] ['$'] text
   | .comment => "<!--".toList.isPrefixOf text && "-->".toList.isSuffixOf text && text.length ≥ 7
 
-/-- Do the two marks not cross: is one of them before the other, or inside the other? -/
+/-- Whether two marks do not cross, that is, one lies before or inside the other. -/
 def apart (first second : Mark) : Bool :=
   first.stop ≤ second.start || second.stop ≤ first.start ||
   (first.start ≤ second.start && second.stop ≤ first.stop) ||
   (second.start ≤ first.start && first.stop ≤ second.stop)
 
-/-! ## The check of one block of text -/
+/-! ## Checking a text block -/
 
-/-- The faults of the words of some tokens: the words of a token must be slices of the token
-that follow each other from its first byte to its last byte. -/
+/-- Reports faults in the words of some tokens. The words of a token must be consecutive
+slices of it, from its first byte to its last. -/
 private def wordFaults (text : List Char) : List Token → List Word → List String
   | [], [] => []
   | [], word :: _ => [s!"the word {word.index} is in no token"]
@@ -134,10 +134,10 @@ private def wordFaults (text : List Char) : List Token → List Word → List St
       wordFaults text tokens (words.drop own.length)
 
 /--
-The faults of one block of text: of its marks, of its tokens `tokens` and of
-its words `words`.
+Reports the faults of one text block: in its marks, its `tokens` and its
+`words`.
 
-The tokens and the words are arguments, so that the check reads them as data.
+The tokens and words are arguments, so that the check treats them as data.
 -/
 def blockFaults (block : Block) (tokens : List Token) (words : List Word) : List String :=
   let textOf (mark : Mark) : Option (List Char) := slice block.text mark.start mark.stop
@@ -165,14 +165,16 @@ def blockFaults (block : Block) (tokens : List Token) (words : List Word) : List
     else ["a token has whitespace"]
   shapes ++ crossing ++ partition ++ spaces ++ wordFaults block.text tokens words
 
-/-! ## The check of a source -/
+/-! ## Checking a source -/
 
 /--
-The faults of the segmentation of a source into the blocks `parts`. Each fault
-is a sentence that starts with the place of the fault.
+Reports the faults in the segmentation of a source into the blocks `parts`.
+Every fault is a sentence. A fault in a text block starts with the block's id
+(`In p03, …`); the two faults of the whole source (the blocks do not fit it,
+or two blocks share an id) name no block.
 
-The check reads the tokens and the words of each block of text. No fault means
-that the blocks, the spans, the tokens and the words fit the source.
+The check reads the tokens and words of every text block. No faults means that
+the blocks, spans, tokens and words all fit the source.
 -/
 def check (source : List Char) (parts : List Part) : List String :=
   let stretches : List Stretch := parts.map fun

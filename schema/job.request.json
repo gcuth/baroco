@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:job.request",
   "title": "Request of job",
-  "description": "Give the state of the job of a certificate: the run of Lean on the certificate file of a version.",
+  "description": "Report the state of a certificate job: the run of Lean on a version's certificate file.",
   "type": "object",
   "required": [
     "schema",
@@ -14,7 +14,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "job": {
-      "description": "The handle of a job: the handle of the version, the character `#`, and the first 8 digits of the SHA-256 of the certificate file. The executable mints it.",
+      "description": "A job handle: the version handle, the character `#`, and the first 8 hex digits of the SHA-256 of the certificate file. The executable mints it.",
       "type": "string",
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}@v[0-9]{3,}#[0-9a-f]{8}$"
     },
@@ -27,7 +27,7 @@
           "type": "null"
         }
       ],
-      "description": "The record of the last job of the version. The MCP server reads the file `cert/job.json` of the version. A version with no certificate file has no record."
+      "description": "The record of the version's latest job. The MCP server reads it from `cert/job.json` in the version. A version with no certificate file has no record."
     },
     "run": {
       "anyOf": [
@@ -38,10 +38,10 @@
           "type": "null"
         }
       ],
-      "description": "The end of the run of Lean, if the run ended. The MCP server reads the file `cert/run.json` of the version."
+      "description": "How the run of Lean ended, if it has ended. The MCP server reads it from `cert/run.json` in the version."
     },
     "running": {
-      "description": "Does the server run Lean for the job now? Without this field, it does not.",
+      "description": "Whether the server is running Lean for the job now. If the field is absent or `null`, it is not.",
       "type": [
         "boolean",
         "null"

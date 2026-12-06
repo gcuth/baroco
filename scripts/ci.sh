@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run every check of the project. CI runs this script. Run it before each commit.
+# Run every check of the project. CI runs this script; run it before every commit.
 set -eu
 
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)

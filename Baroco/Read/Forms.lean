@@ -3,26 +3,25 @@ import Baroco.Read.Answer
 import Baroco.Sort
 
 /-!
-# The forms of a reading
+# Forms
 
-Layer L6 of a reading has the forms of its propositions (the specification,
-sections 7.4 and 11.4):
+Layer L6 of a reading holds the forms of its propositions:
 
-* The signature declares each predicate and each constant of the forms.
-* A proposition has its form as text in the language of the forms, or it has
-  no form and a reason: the reader cannot state the proposition in the
-  language.
+* The signature declares every predicate, constant and modality the forms
+  use.
+* A proposition has a form, written as text in the language of the forms, or
+  no form and a reason why the reader cannot state it in that language.
 * A form can have alternatives: other forms that a careful reader could give
-  to the words. An alternative is `live` or `remote`.
-* A liberty is a simplification that a form makes. The list is closed, and
-  the liberty `other` has a note.
-* The lexical map links a symbol of a form to the words that express it. A
-  symbol with no words in the text is `implicit`.
+  the same words. An alternative is `live` or `remote`.
+* A liberty is a simplification that a form makes. The list of liberties is
+  closed; the liberty `other` carries a note.
+* The lexical map links each symbol of a form to the words that express it.
+  A symbol with no words in the text is `implicit`.
 
-A reading keeps a form as the text that the reader gave. The checks read the
-form of the text for the signature of the reading (`Baroco.Logic.parse`), so
-a later change of the signature changes what a text means, and the checks
-find a text that is no form.
+A reading keeps each form as the text the reader wrote. The checks parse that
+text against the reading's signature (`Baroco.Logic.parse`), so a later change
+to the signature changes what the text means, and the checks catch a text
+that no longer parses.
 -/
 
 namespace Baroco.Read
@@ -33,48 +32,48 @@ open Baroco.Source
 inductive Liberty where
   /-- The form has no tense. -/
   | tenseDropped
-  /-- The quantifiers of the form are about a smaller domain than the words. -/
+  /-- The quantifiers of the form range over a smaller domain than the words do. -/
   | domainRestricted
-  /-- A generic sentence is a statement about each thing. -/
+  /-- A generic sentence becomes a statement about every thing. -/
   | genericAsUniversal
-  /-- A conditional of the text is the material conditional. -/
+  /-- A conditional in the text becomes the material conditional. -/
   | conditionalAsMaterial
-  /-- An indefinite in the antecedent of a conditional is a universal quantifier. -/
+  /-- An indefinite in the antecedent of a conditional becomes a universal quantifier. -/
   | donkeyAsUniversal
-  /-- A definite description says that one thing exists, and only one. -/
+  /-- A definite description says that exactly one thing exists. -/
   | definiteAsUniqueExistential
-  /-- A definite description is a constant. -/
+  /-- A definite description becomes a constant. -/
   | definiteAsConstant
-  /-- A plural is a statement about each thing of the plural. -/
+  /-- A plural becomes a statement about every member of the plural. -/
   | pluralAsDistributive
-  /-- An event is a thing of the domain. -/
+  /-- An event becomes an object of the domain. -/
   | eventReified
-  /-- A sentence about an attitude is an atom. -/
+  /-- A sentence about an attitude becomes an atom. -/
   | attitudeAsAtom
-  /-- A vague word has a sharp boundary. -/
+  /-- A vague word gets a sharp boundary. -/
   | vagueAsSharp
-  /-- The word `or` permits the two parts together. -/
+  /-- The word `or` allows both parts together. -/
   | orAsInclusive
-  /-- The word `or` does not permit the two parts together. -/
+  /-- The word `or` excludes both parts together. -/
   | orAsExclusive
-  /-- A modal word of the text is not in the form. -/
+  /-- A modal word in the text is left out of the form. -/
   | modalDropped
-  /-- Another simplification, with a note that says which. -/
+  /-- Any other simplification, with a note that names it. -/
   | other (note : String)
   deriving DecidableEq, Repr
 
 namespace Liberty
 
-/-- Each liberty with no note, in the order of the specification. -/
+/-- Every liberty that takes no note. -/
 def plain : List Liberty :=
   [.tenseDropped, .domainRestricted, .genericAsUniversal, .conditionalAsMaterial,
    .donkeyAsUniversal, .definiteAsUniqueExistential, .definiteAsConstant, .pluralAsDistributive,
    .eventReified, .attitudeAsAtom, .vagueAsSharp, .orAsInclusive, .orAsExclusive, .modalDropped]
 
-/-- The name on the wire of the liberty with a note. -/
+/-- Wire name of the liberty that takes a note. -/
 def otherName : String := "other"
 
-/-- The name of a liberty on the wire. -/
+/-- Wire name of a liberty. -/
 def name : Liberty → String
   | .tenseDropped => "tense-dropped"
   | .domainRestricted => "domain-restricted"
@@ -92,35 +91,35 @@ def name : Liberty → String
   | .modalDropped => "modal-dropped"
   | .other _ => otherName
 
-/-- The liberty with no note that has the name `name`. -/
+/-- Parses the wire name of a liberty that takes no note. -/
 def parse (name : String) : Option Liberty := plain.find? (·.name == name)
 
 end Liberty
 
-/-- An entry of the lexical map of a form: a symbol, and the words that express it. -/
+/-- An entry in the lexical map of a form: a symbol and the words that express it. -/
 structure LexEntry where
   /-- The symbol: a predicate or a constant of the signature. -/
   sym : String
-  /-- The words that express the symbol. A symbol with no words in the text is implicit. -/
+  /-- The words that express the symbol, or `none` for a symbol that is implicit. -/
   place : Option Place
   deriving DecidableEq, Repr
 
-/-- An alternative of a form: another form that a careful reader could give to the words. -/
+/-- An alternative to a form: another form that a careful reader could give the words. -/
 structure FormAlt where
   /-- The other form, as text. -/
   text : String
   /-- How probable the other form is. -/
   status : Status
-  /-- Why the reader names it. -/
+  /-- Why the reader mentions it. -/
   why : String := ""
   deriving DecidableEq, Repr
 
 /-- The form of a proposition. -/
 structure PropForm where
-  /-- The id of the proposition. -/
+  /-- Id of the proposition. -/
   prop : String
-  /-- The form as text, or nothing if the reader cannot state the proposition in the
-  language of the forms. -/
+  /-- The form as text, or `none` if the reader cannot state the proposition in the language
+  of the forms. -/
   text : Option String
   /-- For a proposition with no form: why the reader cannot state it. -/
   reason : String := ""
@@ -132,45 +131,42 @@ structure PropForm where
   lex : List LexEntry := []
   deriving DecidableEq, Repr
 
-/-- Each text of a form of a proposition: its own form, and then its alternatives. -/
+/-- Every form text of a proposition: its own form first, then its alternatives. -/
 def PropForm.texts (form : PropForm) : List String :=
   form.text.toList ++ form.alts.map (·.text)
 
-/-- Layer L6 of a reading: the signature, and the forms of the propositions. -/
+/-- Layer L6 of a reading: the signature and the forms of the propositions. -/
 structure Forms where
   /-- The signature. -/
   sig : Logic.Signature := {}
-  /-- The forms, in the order of the ids of their propositions. -/
+  /-- The forms, sorted by proposition id. -/
   props : List PropForm := []
-  /-- The bridge premises that the reader proposes for the gaps of steps: the id of a step,
-  and the texts of the forms, in the order of the ids of the steps. A bridge premise is a
-  premise that the text does not state, and that the step needs to be valid. -/
+  /-- Bridge premises the reader proposes to close the gaps of steps: a step id with the form
+  texts, sorted by step id. A bridge premise is a premise that the text does not state but
+  that the step needs to be valid. -/
   bridges : List (String × List String) := []
   deriving DecidableEq, Repr
 
 namespace Forms
 
-/-- Has the layer nothing: no symbol, no form and no bridge premise? -/
+/-- Whether the layer is empty: no symbol, no form and no bridge premise. -/
 def isEmpty (forms : Forms) : Bool :=
   forms.sig.preds.isEmpty && forms.sig.consts.isEmpty && forms.sig.modals.isEmpty &&
     forms.props.isEmpty && forms.bridges.isEmpty
 
-/-- The texts of the bridge premises that the reader proposes for the step with the id
-`step`. -/
+/-- Texts of the bridge premises the reader proposes for the step `step`. -/
 def bridgesOf (forms : Forms) (step : String) : List String :=
   (forms.bridges.lookup step).getD []
 
-/-- The form of the proposition with the id `prop`, if the layer has one. -/
+/-- The form of the proposition `prop`, if the layer has one. -/
 def of? (forms : Forms) (prop : String) : Option PropForm := forms.props.find? (·.prop == prop)
 
-/-- The stored layer with the layer of a call. A symbol of the call takes the place of the
-stored symbol with its name, a form of the call takes the place of the stored form of its
-proposition, and the bridge premises of a step of the call take the place of the stored ones
-of this step. A stored form goes if its proposition is one of the ids `remove`, and the
-stored bridge premises of a step go if the step is one of the ids `steps`. A step with no
-bridge premise has no line. The symbols are then in the order of their names, the forms in
-the order of the ids of their propositions, and the bridge premises in the order of the ids
-of their steps. -/
+/-- Merges the layer sent in a call into the stored layer. A symbol in the call replaces the
+stored symbol of the same name, a form replaces the stored form of its proposition, and the
+bridge premises of a step replace the stored ones for that step. Stored forms of the
+propositions in `remove` are dropped, and so are stored bridge premises of the steps in
+`steps`. A step left with no bridge premise gets no entry. Symbols end up sorted by name,
+forms by proposition id, and bridge premises by step id. -/
 def merged (stored sent : Forms) (remove : List String := []) (steps : List String := []) :
     Forms :=
   let kept {α : Type} (key : α → String) (old new : List α) : List α :=
@@ -188,7 +184,7 @@ def merged (stored sent : Forms) (remove : List String := []) (steps : List Stri
       ((kept (·.1) (stored.bridges.filter (!steps.contains ·.1)) sent.bridges ++
         sent.bridges).filter (!·.2.isEmpty)) }
 
-/-- The paragraphs of the words that the lexical maps of the forms name. -/
+/-- Paragraphs of the words named in the lexical maps of the forms. -/
 def namedParas (forms : Forms) : List ParaId :=
   forms.props.flatMap fun form => form.lex.filterMap fun entry => entry.place.map (·.para)
 

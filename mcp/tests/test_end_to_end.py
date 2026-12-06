@@ -21,7 +21,7 @@ from mcp.types import (
 
 from baroco_mcp import procs, server, store
 from tests import oracle, oracle_state
-from tests.helpers import PENDING_TOOLS, PROTOCOL_TOOLS, settings, text_of
+from tests.helpers import PROTOCOL_TOOLS, settings, text_of
 from tests.test_parser import stand_in
 
 pytestmark = pytest.mark.anyio
@@ -42,18 +42,12 @@ def built_binary() -> None:
 
 
 async def test_tools_are_the_subcommands_of_the_executable(tmp_path: Path) -> None:
-    """The tool list and `baroco --help` name the same subcommands in the same order.
-
-    A subcommand whose tool is not yet written is listed in `PENDING_TOOLS`.
-    """
+    """The tool list and `baroco --help` name the same subcommands in the same order."""
     usage = (await procs.run([str(BINARY), "--help"], stdin="")).stdout
     subcommands = [line.strip() for line in usage.split("subcommands:\n")[1].splitlines()]
     async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
         tools = (await client.list_tools()).tools
-    assert set(subcommands) >= PENDING_TOOLS
-    assert [tool.name for tool in tools] == [
-        name for name in subcommands if name not in PENDING_TOOLS
-    ]
+    assert [tool.name for tool in tools] == subcommands
 
 
 async def test_guide_lists_the_topics(tmp_path: Path) -> None:
@@ -64,7 +58,7 @@ async def test_guide_lists_the_topics(tmp_path: Path) -> None:
     assert result.structured_content["first_call"]["tool"] == "doc_open"
     topics = result.structured_content["topics"]
     assert [(topic["name"], topic["title"]) for topic in topics] == [
-        ("usage", "Usage of baroco"),
+        ("usage", "Using baroco"),
         ("read-blind", "Protocol: read as a blind reader"),
         ("annotate-syntax", "Protocol: annotate the syntax of a document"),
         ("formalise", "Protocol: give the forms of the propositions"),
@@ -122,7 +116,7 @@ async def test_guide_serves_each_section_of_the_usage_text(tmp_path: Path) -> No
             await client.call_tool("guide", {"topic": "usage", "section": name})
             for name, _ in sections
         ]
-        unknown = await client.call_tool("guide", {"topic": "usage", "section": "Style rules"})
+        unknown = await client.call_tool("guide", {"topic": "usage", "section": "No such section"})
     assert [result.structured_content["text"] for result in results] == [
         text for _, text in sections
     ]
@@ -136,7 +130,7 @@ async def test_guide_serves_each_section_of_the_usage_text(tmp_path: Path) -> No
     assert unknown.is_error
     (block,) = unknown.content
     assert isinstance(block, TextContent)
-    assert 'The topic "usage" has no section "Style rules". Its sections are: ' in block.text
+    assert 'The topic "usage" has no section "No such section". Its sections are: ' in block.text
 
 
 @pytest.mark.parametrize(
@@ -1149,10 +1143,10 @@ async def test_style_rules_read_the_annotation_of_a_reader(tmp_path: Path) -> No
 
 
 async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: Path) -> None:
-    """The specification, appendix C: 15 obligations, and 3 silent places.
+    """The worked example raises 15 obligations, and has 3 silent places.
 
-    The server reads the triggers of the repository, which are those of
-    appendix B. A call can name paragraphs and kinds.
+    The server reads the starting triggers of the repository. A call can name
+    paragraphs and kinds.
     """
     async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
         opened = await client.call_tool("doc_open", {"text": oracle.WORKED_EXAMPLE + "\n"})
@@ -1777,7 +1771,7 @@ async def test_check_gives_the_findings_of_the_technical_terms(tmp_path: Path) -
         "F-0003",
         "F-0004",
     ]
-    # A tier of a later build is an error that names the tier of this build.
+    # A tier that `check` does not run is an error that names the tiers it runs.
     (text,) = other.content
     assert other.is_error
     assert isinstance(text, TextContent)
@@ -2311,7 +2305,7 @@ async def test_executable_has_the_version_of_the_package() -> None:
 
 
 async def test_a_client_lists_the_tools_over_stdio(tmp_path: Path) -> None:
-    """Acceptance of milestone M0: a client starts the server and lists the tools."""
+    """Acceptance test: a client starts the server and lists the tools."""
     parameters = StdioServerParameters(
         command=str(SERVER), env={"BAROCO_HOME": str(tmp_path / "workspace")}, cwd=str(tmp_path)
     )
@@ -2342,7 +2336,7 @@ def request(number: int, method: str, params: dict[str, Any]) -> bytes:
 async def test_results_on_the_wire_have_the_fields_of_the_revision(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Each result has `resultType`; a list result has `ttlMs` and `cacheScope` (section 6.3)."""
+    """Each result has `resultType`, and a list result has `ttlMs` and `cacheScope`."""
     monkeypatch.setenv("BAROCO_HOME", str(tmp_path / "workspace"))
     exchanges: list[tuple[str, dict[str, Any]]] = [
         ("server/discover", {}),

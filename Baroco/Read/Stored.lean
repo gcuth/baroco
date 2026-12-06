@@ -1,29 +1,29 @@
 import Baroco.Read.Reading
 
 /-!
-# A stored reading and the text that it reads
+# Stored readings and staleness
 
-The workspace keeps a reading with a stamp for each paragraph that the
-reading names: the SHA-256 of the text of the paragraph (the specification,
-section 6.5). A reading names a paragraph if it has a unit, a mention or an
-answer in it, or if an answer names words of it. A paragraph whose text has another stamp now is stale for the
-reading, and so is a paragraph that the document does not have.
+The workspace stores a reading with a stamp for every paragraph the reading
+names: the SHA-256 of the paragraph's text. A reading names a paragraph if it
+has a unit, a mention or an answer there, or if an answer or the lexical map
+of a form names words in it.
+A named paragraph is stale for the reading if its text now has a different
+stamp, or if the document no longer has it.
 
-The items of a stale paragraph take no part in a check: its units, the
-mentions of chains in it, the answers to its obligations and each answer
-that names words of it. An item of another paragraph that names a removed
-item goes too: a unit in the context of a removed supposition, an answer
-that names a removed unit or a removed chain, and a gist whose thesis is
-removed. A step of the map goes if its marker is the obligation of a removed
-answer, or if its context is a removed unit, and an attack goes if one of its
-steps is removed. A proposition is in no paragraph: it stays. So the part
-that stays is a well-formed reading again. The removed answers leave their
-obligations open, and the reader answers them again.
+Items in a stale paragraph take no part in any check: its units, the chain
+mentions in it, the answers to its obligations, and every answer that names
+words in it. Items elsewhere that depend on a removed item go too: a unit in
+the context of a removed supposition, an answer that names a removed unit or
+chain, and a gist whose thesis is removed. A step goes if its marker is the
+obligation of a removed answer or its context is a removed unit, and an
+attack goes if either of its steps does. Propositions belong to no paragraph,
+so they stay. What remains is again a well-formed reading. The removed
+answers leave their obligations open for the reader to answer again.
 
-A form of layer L6 names the words of its lexical map. The form of a
-proposition goes if one of these words is in a stale paragraph, or if the
-words were in a unit that expresses the proposition and no such unit stays.
-The signature stays.
+A form in layer L6 names the words of its lexical map. A proposition's form
+goes if any of those words lies in a stale paragraph, or if the words lay in a
+unit that expresses the proposition and no such unit remains. The signature
+stays.
 -/
 
 namespace Baroco.Read
@@ -31,10 +31,9 @@ namespace Baroco.Read
 open Baroco.Source
 open Baroco.Oblig
 
-/-- The paragraphs that a reading names: those of its units, of the mentions of its chains,
-of its answers, of the words that its answers name and of the words of the lexical maps of
-its forms, in the order of their numbers. The reading depends on the text of each of
-them. -/
+/-- Paragraphs that a reading names, in numeric order: those of its units, chain mentions and
+answers, of the words its answers name, and of the words in the lexical maps of its forms.
+The reading depends on the text of each of them. -/
 def Reading.namedParas (reading : Reading) : List ParaId :=
   let found :=
     reading.units.map (·.place.para) ++
@@ -44,9 +43,9 @@ def Reading.namedParas (reading : Reading) : List ParaId :=
     reading.forms.namedParas
   sortBy (fun first second => first.number < second.number) found.eraseDups
 
-/-- The units whose context is the root or one of the units, after each unit with no such
-context is removed, and then each unit in the context of a removed unit. `fuel` is not
-smaller than the number of units. -/
+/-- Repeatedly drops every unit whose context is a unit no longer in the list, until each
+remaining unit is in the root context or in the context of a remaining unit. `fuel` must be
+at least the number of units. -/
 private def settled : Nat → List TextUnit → List TextUnit
   | 0, units => units
   | fuel + 1, units =>
@@ -57,12 +56,12 @@ private def settled : Nat → List TextUnit → List TextUnit
       | .within opener => ids.contains opener
     if kept.length == units.length then units else settled fuel kept
 
-/-- The reading without the items of the paragraphs `stale`, and without each item that
-names a removed item. A chain goes if each of its mentions is removed. A gist goes if its
-thesis is removed. A step goes if the answer to its marker or the unit of its context is
-removed, and an attack goes with each of its two steps. A form goes if a place of its
-lexical map is removed, or if the place was in a unit that expresses the proposition and
-is in no such unit now. The bridge premises of a step go with the step. -/
+/-- Removes from a reading the items in the `stale` paragraphs, and every item that names a
+removed item. A chain goes if all its mentions go. A gist goes if its thesis goes. A step
+goes if the answer to its marker or the unit of its context goes, and an attack goes with
+either of its steps. A form goes if a place in its lexical map goes, or if the place lay in
+a unit that expresses the proposition and now lies in no such unit. The bridge premises of
+a step go with the step. -/
 def Reading.without (reading : Reading) (stale : List ParaId) : Reading :=
   let gone (place : Place) : Bool := stale.contains place.para
   let chains := reading.chains.filterMap fun chain =>
@@ -100,22 +99,23 @@ def Reading.without (reading : Reading) (stale : List ParaId) : Reading :=
                          unargued := gist.unargued.filter hasUnit }
       else none }
 
-/-- A stored reading: a reading, and the stamp of each paragraph that it names. -/
+/-- A reading as stored, with the stamp of every paragraph it names. -/
 structure Stored where
   /-- The reading. -/
   reading : Reading
-  /-- For a paragraph, the SHA-256 of its text when the server stored the reading. -/
+  /-- For each named paragraph, the SHA-256 of its text when the server stored the
+  reading. -/
   stamps : List (ParaId × String)
   deriving DecidableEq, Repr
 
-/-- A reading with the stamp of each paragraph that it names. `stampOf` gives the stamp of a
-paragraph of the document. -/
+/-- Stamps every paragraph a reading names. `stampOf` returns the stamp of a paragraph of the
+document. -/
 def stamp (stampOf : ParaId → Option String) (reading : Reading) : Stored :=
   { reading, stamps := reading.namedParas.filterMap fun para => (stampOf para).map (para, ·) }
 
-/-- The part of a stored reading that is current for a document, and the stale paragraphs. A
-paragraph that the reading names is stale if the document has no such paragraph, or if its
-stamp is not the stamp of the stored reading. -/
+/-- Splits a stored reading into the part that is current for a document and the list of
+stale paragraphs. A named paragraph is stale if the document lacks it, or if its stamp
+differs from the stored one. -/
 def Stored.current (stored : Stored) (stampOf : ParaId → Option String) :
     Reading × List ParaId :=
   let stale := stored.reading.namedParas.filter fun para =>

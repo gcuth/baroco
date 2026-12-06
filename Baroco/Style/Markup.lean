@@ -1,18 +1,18 @@
 import Baroco.Style.Rule
 
 /-!
-# Rules about the Markdown structure
+# Markdown structure rules
 
-Some rules read the markup of a block and not its words: the kind of the
-block and its inline spans. The hit of such a rule still points at words.
+Some rules read the markup of a block instead of its words: the block kind and its inline
+spans. Their hits still point at words.
 -/
 
 namespace Baroco.Style
 
 open Baroco.Source
 
-/-- The offset of the first byte of a text that is not whitespace and not in one of the
-stretches `skipped`. `offset` is the offset of the first byte of `text`. -/
+/-- Offset of the first byte of a text that is neither whitespace nor inside one of the
+`skipped` ranges. `offset` is the offset at which the text starts. -/
 private def firstByte (skipped : List (Nat × Nat)) (offset : Nat) : List Char → Option Nat
   | [] => none
   | c :: rest =>
@@ -20,8 +20,8 @@ private def firstByte (skipped : List (Nat × Nat)) (offset : Nat) : List Char �
       firstByte skipped (offset + c.utf8Size) rest
     else some offset
 
-/-- The mark of emphasis or of strong emphasis at the start of a block: the mark starts at
-the first byte of the content of the block, after the marker of the block. -/
+/-- The emphasis or strong-emphasis mark that opens a block: one that starts at the first
+byte of the block's content, after any block marker. -/
 def openingEmphasis (block : Block) : Option Mark :=
   let markers := (block.marks.filter (·.kind == .marker)).map fun mark => (mark.start, mark.stop)
   (firstByte markers 0 block.text).bind fun first =>
@@ -29,11 +29,11 @@ def openingEmphasis (block : Block) : Option Mark :=
       mark.start == first && (mark.kind == .emph || mark.kind == .strong)
 
 /--
-The hits of the blocks that start with emphasis. `reason` gives the reason for
-a hit in a block of a kind, for emphasis (`false`) or strong emphasis
-(`true`), or no reason when such a block is no hit.
+Hits for blocks that start with emphasis. Given the block kind and whether the mark is
+strong emphasis (`true`) or plain emphasis (`false`), `reason` returns the reason for the
+hit, or `none` if such a block is not a hit.
 
-The hit is the words of the mark. A mark with no word gives no hit.
+The hit spans the words inside the mark; a mark with no words yields no hit.
 -/
 def emphasisAtStart (reason : TextKind → Bool → Option String) (doc : Doc) : List Hit :=
   doc.paras.filterMap fun para => do
@@ -44,8 +44,8 @@ def emphasisAtStart (reason : TextKind → Bool → Option String) (doc : Doc) :
     let last ← inside.getLast?
     pure { para := para.block.id, span := ⟨first.index, last.index + 1⟩, why }
 
-/-- The hits of the headings: each heading with one word or more. The hit is the words of
-the heading, and the reason is its level. -/
+/-- One hit for every heading with at least one word. The hit spans the words of the heading,
+and its reason is the heading level. -/
 def headings (doc : Doc) : List Hit :=
   doc.paras.filterMap fun para =>
     match para.block.kind with

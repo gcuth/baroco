@@ -3,20 +3,18 @@ import Baroco.Syntax.Row
 /-!
 # CoNLL-U text
 
-A syntax annotation comes as CoNLL-U text, with one file for each paragraph. A
-row is one word: ten columns with tabs between them. A blank line ends a
-sentence, and the ids of the words start again at 1 in each sentence. A line
-that starts with `#` is a comment. A range line, such as `2-3`, gives the form
+A syntax annotation arrives as CoNLL-U text, one file per paragraph. Each row is one word: ten
+columns separated by tabs. A blank line ends a sentence, and word ids restart at 1 in every
+sentence. A line that starts with `#` is a comment. A range line such as `2-3` holds the form
 of a token that is two words, such as `doesn't`.
 
-This module reads the text into raw rows (`Baroco/Syntax/Row.lean`): the
-columns as text, with the numbers of the columns ID and HEAD and with the
-features of the column FEATS. It does not know the words of the paragraph or
-the lists of parts of speech and of relations; the checks of the syntax layer
-compare the rows with them. A fault of the form names its line, and the
-reader gives each line with a fault.
+This module parses the text into raw rows (`Baroco/Syntax/Row.lean`): the columns as text,
+except that ID and HEAD become numbers and FEATS becomes a feature list. It knows nothing of
+the paragraph's words or of the lists of parts of speech and relations; the syntax-layer
+checks compare the rows with those. A malformed line is reported with its line number, and
+the parser reports every such line, not only the first.
 
-A reader of a text can give a second analysis for a word in the column MISC:
+A reader can give a second analysis of a word in the MISC column:
 `Alt=<head>:<relation>:<live|remote>`.
 -/
 
@@ -24,19 +22,19 @@ namespace Baroco.Wire
 
 open Baroco.Syntax
 
-/-- A fault of the form of a CoNLL-U text. -/
+/-- A malformed line in a CoNLL-U text. -/
 structure ConlluFault where
-  /-- The number of the line. -/
+  /-- Line number, counting from 1. -/
   line : Nat
   /-- What is wrong, and how to correct it. -/
   message : String
   deriving DecidableEq, Repr
 
-/-- The number of columns of a row. -/
+/-- Number of columns in a row. -/
 def columnCount : Nat := 10
 
-/-- Read one alternative: the text after `Alt=`. The head is before the first colon, and
-`live` or `remote` is after the last colon. -/
+/-- Parses one alternative from the text after `Alt=`. The head comes before the first colon
+and `live` or `remote` after the last one; the relation between them may contain colons. -/
 private def readAlt (text : String) : Option RawAlt :=
   match text.splitOn ":" with
   | head :: rest =>
@@ -48,26 +46,26 @@ private def readAlt (text : String) : Option RawAlt :=
     | [] => none
   | [] => none
 
-/-- The alternatives in the column MISC, or the first item that starts with `Alt=` and has
-not the form of an alternative. An item of another kind is not read. -/
+/-- Parses the alternatives in the MISC column, or returns the first malformed `Alt=` item.
+Items of other kinds are ignored. -/
 private def readAlts (misc : String) : Except String (List RawAlt) :=
   ((misc.splitOn "|").filter (·.startsWith "Alt=")).mapM fun item =>
     match readAlt (item.drop 4).toString with
     | some alt => pure alt
     | none => throw item
 
-/-- What the column ID of a line says. -/
+/-- Content of the ID column. -/
 private inductive Id where
   /-- The id of a word. -/
   | word (id : Nat)
-  /-- The ids of a token of two words or more. -/
+  /-- The id range of a token of at least two words. -/
   | range (first last : Nat)
-  /-- The id of an empty node, which an annotation does not have. -/
+  /-- The id of an empty node, which an annotation must not contain. -/
   | emptyNode
-  /-- No id. -/
+  /-- Not a valid id. -/
   | none
 
-/-- Read the column ID. -/
+/-- Parses the ID column. -/
 private def readId (text : String) : Id :=
   match text.toNat? with
   | some id => .word id
@@ -80,7 +78,7 @@ private def readId (text : String) : Id :=
     | _, [whole, part] => if whole.toNat?.isSome && part.toNat?.isSome then .emptyNode else .none
     | _, _ => .none
 
-/-- What a line of a text is. -/
+/-- Kind of a CoNLL-U line. -/
 private inductive Line where
   /-- A blank line: the end of a sentence. -/
   | blank
@@ -90,10 +88,10 @@ private inductive Line where
   | word (row : RawRow)
   /-- A range line. -/
   | range (range : RawRange)
-  /-- A line with a fault. -/
+  /-- A malformed line, with the message that explains the fault. -/
   | fault (message : String)
 
-/-- Read one line. `number` is the number of the line. -/
+/-- Parses one line. `number` is its line number. -/
 private def readLine (number : Nat) (text : String) : Line :=
   if text.trimAscii.isEmpty then .blank
   else if text.startsWith "#" then .comment
@@ -130,19 +128,19 @@ private def readLine (number : Nat) (text : String) : Line :=
         s!"A row has {columnCount} columns with a tab between each two of them, and no spaces " ++
         "in their place."
 
-/-- The state of the reader between two lines. -/
+/-- Parser state between lines. -/
 private structure State where
-  /-- The sentences that are complete, last sentence first. -/
+  /-- Completed sentences, most recent first. -/
   done : List RawSentence := []
-  /-- The rows of the current sentence, last row first. -/
+  /-- Rows of the current sentence, most recent first. -/
   rows : List RawRow := []
-  /-- The range lines of the current sentence, last line first. -/
+  /-- Range lines of the current sentence, most recent first. -/
   ranges : List RawRange := []
-  /-- The faults, last fault first. -/
+  /-- Faults found so far, most recent first. -/
   faults : List ConlluFault := []
 
-/-- The state after the end of a sentence. A range line whose last id has no row is a fault.
-A sentence with no row is no sentence. -/
+/-- Closes the current sentence. A range line whose last id has no row is a fault. A sentence
+with no rows is dropped. -/
 private def State.close (state : State) : State :=
   let count := state.rows.length
   let open_ := state.ranges.reverse.filter (·.last > count)
@@ -154,7 +152,7 @@ private def State.close (state : State) : State :=
             else { rows := state.rows.reverse, ranges := state.ranges.reverse } :: state.done
     faults := faults.reverse ++ state.faults }
 
-/-- The state after one more line. -/
+/-- Advances the state by one line. -/
 private def State.step (state : State) (number : Nat) (text : String) : State :=
   let next := state.rows.length + 1
   let fault (message : String) : State :=
@@ -174,14 +172,14 @@ private def State.step (state : State) (number : Nat) (text : String) : State :=
       fault s!"The range {range.first}-{range.last} must end after its first id."
     else { state with ranges := range :: state.ranges }
 
-/-- The lines of a text. A line ends with a line feed, or with a carriage return and a line
-feed. -/
+/-- Splits a text into lines. A line ends with a line feed, or with a carriage return and a
+line feed. -/
 private def linesOf (text : String) : List String :=
   (text.splitOn "\n").map fun line =>
     if line.endsWith "\r" then (line.dropEnd 1).toString else line
 
-/-- Read a CoNLL-U text into its sentences. If the text has a fault of the form, the result
-is each line with a fault, in the order of the lines. -/
+/-- Parses a CoNLL-U text into sentences. If any line is malformed, returns every fault
+instead, in line order. -/
 def readConllu (text : String) : Except (List ConlluFault) (List RawSentence) :=
   let start : State := {}
   let final : State :=
@@ -190,19 +188,19 @@ def readConllu (text : String) : Except (List ConlluFault) (List RawSentence) :=
   if final.faults.isEmpty then .ok final.done.reverse
   else .error (final.faults.reverse.mergeSort fun first second => first.line ≤ second.line)
 
-/-- The text of the column FEATS for some features. -/
+/-- Renders features as the FEATS column. -/
 private def featuresText (features : Features) : String :=
   if features.isEmpty then "_"
   else "|".intercalate (features.map fun (name, value) => s!"{name}={value}")
 
-/-- The text of the column MISC for some alternatives. -/
+/-- Renders alternatives as the MISC column. -/
 private def altsText (alts : List RawAlt) : String :=
   if alts.isEmpty then "_"
   else "|".intercalate <| alts.map fun alt =>
     s!"Alt={alt.head}:{alt.relation}:{if alt.live then "live" else "remote"}"
 
-/-- The lines of a sentence: the row of each word, with each range line before the row of
-its first word. -/
+/-- Renders a sentence as lines: one row per word, with each range line just before the row
+of its first word. -/
 private def sentenceLines (sentence : RawSentence) : List String :=
   sentence.rows.flatMap fun row =>
     ((sentence.ranges.filter (·.first == row.id)).map fun range =>
@@ -210,15 +208,15 @@ private def sentenceLines (sentence : RawSentence) : List String :=
     [s!"{row.id}\t{row.form}\t{row.lemma}\t{row.upos}\t_\t{featuresText row.features}\t" ++
      s!"{row.head}\t{row.deprel}\t_\t{altsText row.alts}"]
 
-/-- The rows of some sentences as the lines of a CoNLL-U text, with an empty line between
-two sentences. The lines have what the reader of a text reads, and nothing else: the columns
-XPOS and DEPS are `_`, the column MISC has the alternatives only, and there is no comment. -/
+/-- Renders sentences as CoNLL-U lines, with an empty line between sentences. The lines hold
+only what the parser reads: XPOS and DEPS are `_`, MISC holds only the alternatives, and there
+are no comments. -/
 def conlluLines (sentences : List RawSentence) : List String :=
   ((sentences.map sentenceLines).intersperse [""]).flatten
 
-/-- The text of an annotation for a file: each line of `text` with a line feed after it, and
-no blank line at the end. The file of an annotation with no row is empty. The rows, the
-comments and the blank lines between the sentences do not change. -/
+/-- Normalises annotation text for storage: every line of `text` ends with a line feed, and
+blank lines at the end are dropped. A text of blank lines only yields an empty file. Rows,
+comments and the blank lines between sentences are kept. -/
 def conlluFile (text : String) : String :=
   let lines := ((linesOf text).reverse.dropWhile (·.trimAscii.isEmpty)).reverse
   String.join (lines.map (· ++ "\n"))

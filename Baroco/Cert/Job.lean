@@ -2,62 +2,61 @@ import Baroco.Cert.Run
 import Baroco.Wire.Sha256
 
 /-!
-# The job of a certificate
+# Certificate jobs
 
-`certify` writes a certificate file, and the MCP server runs Lean on it. This
-run is a job: it can take minutes, so the client asks for its state with the
-handle of the job (the specification, section 6.3 and 16).
+`certify` writes a certificate file, and the MCP server runs Lean on it. The run is a job: it
+can take minutes, so the client asks for its state by the job's handle.
 
-A job has a record: the version and the reader that the certificate is for,
-the versions of the executable and of Lean, the hashes of the data that the
-file restates, and each theorem of the file with the result that it states.
-The record does not change. With what the server read of the run of Lean,
-it gives the state of the job and the certificate of the document.
+A job has a record: the version and the reader that the certificate is for, the versions of
+the executable and of Lean, the hashes of the data that the file restates, and every theorem
+in the file with the result it states. The record never changes. Together with what the
+server read from the Lean run, it determines the job's state and the document's certificate.
 -/
 
 namespace Baroco.Cert
 
-/-- The record of the job of a certificate file. -/
+/-- The record of a certificate file's job. -/
 structure Job where
-  /-- The handle of the job. -/
+  /-- The job's handle. -/
   id : String
-  /-- The handle of the version of the document. -/
+  /-- The handle of the document version. -/
   doc : String
-  /-- The name of the reader of the reading. -/
+  /-- Name of the reader whose reading the certificate covers. -/
   reader : String
   /-- The version of the executable that wrote the file. -/
   baroco : String
   /-- The version of Lean that the executable was built with. -/
   lean : String
-  /-- The SHA-256 of each part of the data: the name of the part, and the hash. -/
+  /-- The SHA-256 of each part of the data, as pairs of part name and hash. -/
   hashes : List (String × String)
-  /-- The theorems of the file: the name of each one, and the result that it states. -/
+  /-- The file's theorems, each as its name and the result it states. -/
   theorems : List (String × String)
-  /-- The reasons why a step or an alternative of a step has no theorem. -/
+  /-- The reasons why a step, or an alternative of a step, has no theorem. -/
   omitted : List String
   deriving DecidableEq, Repr
 
-/-- The handle of the job of a certificate file: the handle of the version, and the first
-digits of the SHA-256 of the file. A second file for the version has another handle. -/
+/-- The handle of a certificate file's job: the version handle followed by the first digits
+of the file's SHA-256. A different file for the same version gets a different handle. -/
 def jobId (doc cert : String) : String :=
   s!"{doc}#{String.ofList ((Wire.sha256 cert).toList.take 8)}"
 
 /-- The state of a job. -/
 inductive State where
-  /-- Lean runs on the file. -/
+  /-- Lean is running on the file. -/
   | running
-  /-- The job has no result, and Lean does not run: the server that started the job stopped
-  before the end of the run. -/
+  /-- The job has no result and Lean is not running: the server that started the job stopped
+  before the run ended. -/
   | lost
-  /-- Lean accepted the file, and each theorem is proved with permitted axioms only. -/
+  /-- Lean accepted the file, every theorem is proved with permitted axioms only, and the
+  kernel checker did not reject its replay. -/
   | certified
   /-- The run ended, and it does not certify the file. -/
   | failed
-  /-- The run used its time, and the server stopped it. -/
+  /-- The run used up its time, and the server stopped it. -/
   | stopped
   deriving DecidableEq, Repr
 
-/-- The name of a state on the wire. -/
+/-- The wire name of a state. -/
 def State.name : State → String
   | .running => "running"
   | .lost => "lost"
@@ -65,57 +64,56 @@ def State.name : State → String
   | .failed => "failed"
   | .stopped => "stopped"
 
-/-- What the replay of a certificate file by the kernel checker gave. -/
+/-- The outcome of the kernel checker's replay of a certificate file. -/
 inductive Replayed where
-  /-- The checker accepted each declaration of the file and of the modules that it
-  imports. -/
+  /-- The checker accepted every declaration in the file and in the modules it imports. -/
   | passed
-  /-- The checker did not accept the replay. -/
+  /-- The checker rejected the replay. -/
   | failed
-  /-- The checker used its time, and the server stopped it. -/
+  /-- The checker used up its time, and the server stopped it. -/
   | stopped
   /-- The toolchain has no kernel checker. -/
   | absent
   deriving DecidableEq, Repr
 
-/-- The name of the result of a replay on the wire. -/
+/-- The wire name of a replay outcome. -/
 def Replayed.name : Replayed → String
   | .passed => "passed"
   | .failed => "failed"
   | .stopped => "stopped"
   | .absent => "absent"
 
-/-- The replay of a certificate file by the kernel checker of the toolchain: a second check
-of the file, after Lean accepted it (the specification, section 16). -/
+/-- The replay of a certificate file by the toolchain's kernel checker: a second check of the
+file, after Lean has accepted it. -/
 structure Replay where
-  /-- What the replay gave. -/
+  /-- The outcome of the replay. -/
   result : Replayed
-  /-- The time of the replay, in tenths of a second. -/
+  /-- How long the replay took, in tenths of a second. -/
   tenths : Nat
-  /-- The start of the output of the checker. -/
+  /-- The start of the checker's output. -/
   output : String
   deriving DecidableEq, Repr
 
-/-- What the server read of the end of a run of Lean on a certificate file. -/
+/-- What the server read when a Lean run on a certificate file ended. -/
 structure Ended where
-  /-- What Lean said of the file and of its theorems. -/
+  /-- What Lean reported about the file and its theorems. -/
   run : Run
-  /-- The time of the run, in tenths of a second. -/
+  /-- How long the run took, in tenths of a second. -/
   tenths : Nat
-  /-- The start of the output of Lean, without the lines of axioms. -/
+  /-- The start of Lean's output, without the axiom lines. -/
   output : String
-  /-- The replay of the file by the kernel checker, if the server started one: it starts
-  none for a file that Lean did not accept. -/
+  /-- The kernel checker's replay of the file, if the server started one; it starts none for
+  a file that Lean rejected. -/
   replay : Option Replay := none
   deriving DecidableEq, Repr
 
 namespace Job
 
-/-- The names of the theorems of the job. -/
+/-- The names of the job's theorems. -/
 def names (job : Job) : List String := job.theorems.map (·.1)
 
-/-- The state of the job. `ended` has the end of the run, if the run ended, and `running`
-says if the server runs Lean for the job now. -/
+/-- The state of the job. `ended` holds the end of the run, if it has ended, and `running`
+tells whether the server is running Lean for the job now. -/
 def stateOf (job : Job) (ended : Option Ended) (running : Bool) : State :=
   match ended with
   | none => if running then .running else .lost
@@ -125,12 +123,11 @@ def stateOf (job : Job) (ended : Option Ended) (running : Bool) : State :=
       .certified
     else .failed
 
-/-- The first digits of the hash of a part of the data, for a sentence. -/
+/-- The first digits of a data part's hash, for use in a sentence. -/
 def shortHash (job : Job) (part : String) : String :=
   String.ofList (((job.hashes.lookup part).getD "").toList.take 12)
 
-/-- The sentence of a certificate (the specification, section 4): what the theorems are
-about. -/
+/-- The certificate sentence: what the theorems are about. -/
 def sentence (job : Job) : String :=
   s!"For source {job.shortHash "source"}, reading {job.reader}@{job.shortHash "reading"}, " ++
   s!"lexicon {job.shortHash "lexicon"} and baroco {job.baroco} on Lean {job.lean}: the file " ++
@@ -139,7 +136,7 @@ def sentence (job : Job) : String :=
 /-- A time in tenths of a second, as seconds with one decimal place. -/
 def seconds (tenths : Nat) : String := s!"{tenths / 10}.{tenths % 10}"
 
-/-- The line of a theorem after a run: its result if the theorem is proved, and if not, why
+/-- The line for a theorem after a run: its result if the theorem is proved, otherwise why
 the result is not established. -/
 def theoremLine (run : Run) (name states : String) : String :=
   match run.statusOf name with
@@ -150,7 +147,7 @@ def theoremLine (run : Run) (name states : String) : String :=
   | .unchecked =>
     s!"- {name}: not checked. Lean printed no axioms for it. The file states: {states}"
 
-/-- The line of the text about the replay of the file by the kernel checker. -/
+/-- The line of text about the kernel checker's replay of the file. -/
 def replayLine (replay : Replay) : String :=
   let time := seconds replay.tenths
   match replay.result with
@@ -163,7 +160,7 @@ def replayLine (replay : Replay) : String :=
     "the file has no replay."
   | .absent => "The toolchain has no kernel checker: the file has no replay."
 
-/-- The lines of the text about the job in a state. -/
+/-- The lines of text that describe the job, given how its run stands. -/
 def lines (job : Job) (ended : Option Ended) (running : Bool) : List String :=
   let count := job.theorems.length
   let theorems := s!"{count} theorem{if count == 1 then "" else "s"}"

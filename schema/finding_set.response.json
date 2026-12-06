@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:finding_set.response",
   "title": "Response of finding_set",
-  "description": "The record of the decision.",
+  "description": "The recorded decision about a finding.",
   "type": "object",
   "required": [
     "schema",

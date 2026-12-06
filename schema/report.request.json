@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:report.request",
   "title": "Request of report",
-  "description": "Give every current finding of a version of a document, as Markdown or as JSON.",
+  "description": "Return every current finding of a version of a document, as Markdown or JSON, or the argument maps of its readings as Argdown.",
   "type": "object",
   "required": [
     "schema",
@@ -19,7 +19,7 @@
     },
     "doc": {
       "$ref": "urn:baroco:schema:common#/$defs/handle",
-      "description": "The handle of the version. The report names it."
+      "description": "The handle of the version, which the report names."
     },
     "source": {
       "description": "The source text of the version.",
@@ -27,7 +27,7 @@
     },
     "blocks": {
       "$ref": "urn:baroco:schema:blocks",
-      "description": "The record of layer L0 of the version."
+      "description": "The version's layer L0 record."
     },
     "lexicon": {
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
@@ -48,10 +48,10 @@
         "json",
         "argdown"
       ],
-      "description": "The form of the report: `markdown` and `json` give every current finding, and `argdown` gives the argument map of each well-formed reading as an Argdown document (argdown.org)."
+      "description": "The format of the report: `markdown` and `json` list every current finding; `argdown` returns the argument map of every well-formed reading as an Argdown document (argdown.org)."
     },
     "min_severity": {
-      "description": "The lowest severity that the report shows. Without this field: `note`. The report counts the findings that it does not show.",
+      "description": "The lowest severity that the report shows; `note` if the field is absent or `null`. The report counts the findings that it leaves out.",
       "enum": [
         "error",
         "warn",
@@ -79,10 +79,10 @@
           "type": "null"
         }
       ],
-      "description": "The readings of the version: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version."
+      "description": "The readings of the version, keyed by reader name. The MCP server reads them from `readings/<reader>/reading.json` in the version."
     },
     "intent": {
-      "description": "The record of the intent sheet of the version, if the workspace has one. The MCP server reads the file `intent.json` of the version.",
+      "description": "The record of the version's intent sheet, if the workspace has one. The MCP server reads it from `intent.json` in the version.",
       "oneOf": [
         {
           "$ref": "urn:baroco:schema:intent"
@@ -93,7 +93,7 @@
       ]
     },
     "profile": {
-      "description": "The profile of the reader that tier T3 assumes. With a profile, the response has the findings of the checks of the coherence of the text for each well-formed reading. The MCP server reads the file `<name>.json` of the directory `profiles/`; without a name, it reads the profile `specialist`.",
+      "description": "The profile of the reader that tier T3 assumes. With a profile, the response includes the coherence findings of every well-formed reading. The MCP server reads `profiles/<name>.json`; if the call names no profile, it reads `specialist`.",
       "oneOf": [
         {
           "$ref": "urn:baroco:schema:profile"
@@ -104,7 +104,7 @@
       ]
     },
     "proofs": {
-      "description": "The runs of proof files that the server has: for the id of a proof file, the record of the run of Lean on it. The labelling of the steps for tier T3 reads the verdicts of the logic, and a verdict can rest on the run of a proof file. The MCP server reads the files `proofs/<id>.json` of the document.",
+      "description": "The proof-file runs that the server holds, keyed by proof-file id; each value records a run of Lean on that file. A verdict of the logic can rest on such a run: tier T4 reports its findings from these verdicts, and tier T3 labels steps from them. The MCP server reads them from `proofs/<id>.json` in the document.",
       "type": [
         "object",
         "null"
@@ -125,7 +125,7 @@
           "type": "null"
         }
       ],
-      "description": "The registered source texts. Without a source text, the rule `STY-Q02` does not run. The MCP server reads the files `sources/<key>.txt` of the workspace."
+      "description": "The registered source texts. Without any, the rule `STY-Q02` does not run. The MCP server reads them from `sources/<key>.txt` in the workspace."
     }
   }
 }

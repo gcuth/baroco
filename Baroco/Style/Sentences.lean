@@ -1,15 +1,14 @@
 import Baroco.Style.Rule
 
 /-!
-# Detectors that read sentences
+# Sentence detectors
 
-The detectors here read the sentences of each paragraph. Without a syntax
-annotation, these are the provisional sentences: a split by end marks and a
-list of abbreviations, which can be wrong. A rule that uses one of these
-detectors names the syntax layer as a layer that refines it, so each report
-says that the rule ran without it.
+These detectors read the sentences of each paragraph. Without a syntax annotation, these are
+the provisional sentences, cut at end marks with the help of a list of abbreviations, and
+they can be wrong. A rule that uses one of these detectors names the syntax layer as a
+refining layer, so a report says when the rule ran without it.
 
-A count of words is a count of the words with a letter or a digit.
+Word counts include only words that contain a letter or digit.
 -/
 
 namespace Baroco.Style
@@ -20,46 +19,46 @@ open Baroco.Source
 def _root_.Baroco.Sentence.opening (sentence : Sentence) : Option Word :=
   sentence.lexical.head?
 
-/-- The first two words of a sentence, if the sentence has two words. -/
+/-- The first two words of a sentence, if it has at least two. -/
 def _root_.Baroco.Sentence.firstTwo (sentence : Sentence) : Option (Word × Word) :=
   match sentence.lexical with
   | first :: second :: _ => some (first, second)
   | _ => none
 
-/-- The numbers of the keys of the first two words of a sentence, if the sentence has two
-words: two sentences open with the same words if they have the same numbers. -/
+/-- The key codes of the first two words of a sentence, if it has at least two. Two sentences
+open with the same words if these codes are equal. -/
 def _root_.Baroco.Sentence.firstTwoCodes (sentence : Sentence) : Option (Nat × Nat) :=
   sentence.firstTwo.map fun (first, second) => (first.code, second.code)
 
-/-- The largest number of words of a short sentence. -/
+/-- Maximum number of words in a short sentence. -/
 def _root_.Baroco.Sentence.shortLimit : Nat := 8
 
-/-- Is the sentence short: does it have a word, and at most `shortLimit` words? -/
+/-- Whether the sentence is short: it has at least one word and at most `shortLimit`. -/
 def _root_.Baroco.Sentence.isShort (sentence : Sentence) : Bool :=
   0 < sentence.length && sentence.length ≤ Sentence.shortLimit
 
-/-- The maximal runs of sentences that follow each other and have one key. -/
+/-- Splits sentences into maximal runs of consecutive sentences with the same key. -/
 private def runs {κ : Type} [BEq κ] (key : Sentence → κ) (sentences : List Sentence) :
     List (List Sentence) :=
   sentences.splitBy fun first second => key first == key second
 
-/-- The span from the first word of the first sentence of a run to the last word of its last
-sentence. -/
+/-- The span of a run of sentences, from the first word of its first sentence to the last word
+of its last. -/
 private def spanOf (first : Sentence) (rest : List Sentence) : Span :=
   ⟨first.span.start, ((rest.getLast?.getD first).span.stop)⟩
 
-/-- Does the first word of the sentence belong to a class of the lexicon? `forms` are the
-numbers of the members of the class (`Lexicon.formCodes`). -/
+/-- Whether the first word of the sentence belongs to a lexicon class. `forms` are the codes
+of the class members (`Lexicon.formCodes`). -/
 private def opensWith (forms : List Nat) (sentence : Sentence) : Bool :=
   sentence.opening.any fun word => forms.contains word.code
 
 /-! ## Sentences that open with a denial, then a short sentence -/
 
-/-- The smallest number of sentences that open with a denial. -/
+/-- Minimum number of consecutive sentences that open with a denial. -/
 def denialRun : Nat := 2
 
-/-- The hits for the run of sentences `previous` and the runs after it. A hit is a run of
-sentences that open with a denial, with the short sentence after it. -/
+/-- Hits for the run of sentences `previous` and the runs after it. A hit is a run of
+sentences that open with a denial, together with the short sentence that follows. -/
 private def countdownFrom (denials : List Nat) (para : ParaId) (previous : List Sentence) :
     List (List Sentence) → List Hit
   | [] => []
@@ -74,8 +73,8 @@ private def countdownFrom (denials : List Nat) (para : ParaId) (previous : List 
       | _, _ => []
     here ++ countdownFrom denials para run rest
 
-/-- The hits of the countdown of denials: two sentences or more in a row that open with a
-word of the class `denial`, then a short sentence that does not. -/
+/-- Hits for a countdown of denials: two or more consecutive sentences that open with a word
+of the class `denial`, then a short sentence that does not. -/
 def countdown (doc : Doc) : List Hit :=
   let denials := doc.lexicon.formCodes "denial"
   doc.paras.flatMap fun para =>
@@ -83,7 +82,7 @@ def countdown (doc : Doc) : List Hit :=
 
 /-! ## A question, then a short sentence -/
 
-/-- The hits for the sentence `previous` and the sentences after it. -/
+/-- Hits for the sentence `previous` and the sentences after it. -/
 private def answeredFrom (para : ParaId) (previous : Sentence) : List Sentence → List Hit
   | [] => []
   | sentence :: rest =>
@@ -94,15 +93,15 @@ private def answeredFrom (para : ParaId) (previous : Sentence) : List Sentence �
       else []
     here ++ answeredFrom para sentence rest
 
-/-- The reason of the hit of a question that a reader takes as rhetorical. -/
+/-- Reason for the hit on a question that a reader takes as rhetorical. -/
 def rhetoricalQuestion : String := "a rhetorical question"
 
-/-- The hits of the question that is answered at once: a sentence that ends in a question
-mark, then a short sentence that is not a question, in one paragraph.
+/-- Hits for a question answered at once: within one paragraph, a sentence that ends in a
+question mark, followed by a short sentence that is not a question.
 
-In the view of a reader, a question that the reader takes as rhetorical is a hit too, at the
-words of the question: the answer of the reading to its obligation of the kind `QUEST` is
-`rhetorical`. A question with a hit on words has no second hit. -/
+In a reader's view, a question that the reader takes as rhetorical is a hit too, on the words
+of the question: the reading answers its `QUEST` obligation with `rhetorical`. A question
+that already has a hit on the words gets no second hit. -/
 def answered (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
     let sentences := para.sentenceWords
@@ -121,11 +120,11 @@ def answered (doc : Doc) : List Hit :=
 
 /-! ## Sentences with the same first two words -/
 
-/-- The smallest number of sentences in a row that make a repeated pattern. -/
+/-- Minimum number of consecutive sentences that make a repeated pattern. -/
 def repeatRun : Nat := 3
 
-/-- The hits of repeated openings: three sentences or more in a row, in one paragraph, with
-the same first two words. -/
+/-- Hits for repeated openings: three or more consecutive sentences in one paragraph with the
+same first two words. -/
 def repeatedOpenings (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
     (runs Sentence.firstTwoCodes para.sentenceWords).filterMap fun run =>
@@ -142,10 +141,10 @@ def repeatedOpenings (doc : Doc) : List Hit :=
 
 /-! ## Semicolons in one sentence -/
 
-/-- The smallest number of semicolons that make a chain. -/
+/-- Minimum number of semicolons that make a chain. -/
 def semicolonRun : Nat := 2
 
-/-- The hits of semicolon chains: a sentence with two semicolons or more. -/
+/-- Hits for semicolon chains: sentences with two or more semicolons. -/
 def semicolonChains (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
     para.sentenceWords.filterMap fun sentence =>
@@ -157,13 +156,13 @@ def semicolonChains (doc : Doc) : List Hit :=
 
 /-! ## Short sentences -/
 
-/-- The largest number of words of a sentence that is short for effect. -/
+/-- Maximum number of words in a sentence that is short for effect. -/
 def effectLimit : Nat := 4
 
-/-- A number of words in words: `1 word` or `3 words`. -/
+/-- Writes out a word count: `1 word` or `3 words`. -/
 private def wordsText (count : Nat) : String := s!"{count} word{if count == 1 then "" else "s"}"
 
-/-- The hits of one paragraph. -/
+/-- Hits for short sentences in one paragraph. -/
 private def shortIn (para : Para) : List Hit :=
   match para.sentenceWords with
   | [only] =>
@@ -179,37 +178,37 @@ private def shortIn (para : Para) : List Hit :=
       else none
 
 /--
-The hits of short sentences for effect.
+Hits for sentences that are short for effect.
 
-A sentence of at most `effectLimit` words in a paragraph of more than one
-sentence is a hit with the reaction of the rule. A paragraph of one sentence
-with at most `Sentence.shortLimit` words is a hit with a ban. A sentence ends
-in an end mark here: a title is not a sentence. A heading, a list item, a block
-quotation and a footnote definition are not paragraphs for the second kind.
+In a paragraph of several sentences, a sentence of at most `effectLimit` words is a hit at
+the rule's own severity. A paragraph of a single sentence with at most `Sentence.shortLimit`
+words is a hit with a ban. Here a sentence must end in an end mark, so a title is not a
+sentence. For the second kind, headings, list items, block quotations and footnote
+definitions do not count as paragraphs.
 -/
 def shortSentences (doc : Doc) : List Hit := doc.paras.flatMap shortIn
 
-/-! ## Sentences of nearly one length -/
+/-! ## Sentences of nearly equal length -/
 
-/-- The smallest number of sentences for a judgement of the rhythm of a document. -/
+/-- Minimum number of sentences needed to judge the rhythm of a document. -/
 def rhythmSentences : Nat := 12
 
 /--
-Is the coefficient of variation of the lengths under 0.35?
+Whether the coefficient of variation of the lengths is under 0.35.
 
-The coefficient is the standard deviation of the lengths divided by their
-mean. Its square is `(count × squares − sum²) / sum²`, where `squares` is the
-sum of the squares of the lengths. The test compares this square with
-`0.35² = 49/400` by cross-multiplication, so it uses whole numbers only.
+The coefficient is the standard deviation of the lengths divided by their mean. Its square
+is `(count × squares − sum²) / sum²`, where `squares` is the sum of the squared lengths. The
+test compares this square with `0.35² = 49/400` by cross-multiplication, so it uses only
+whole numbers.
 -/
 def isFlat (lengths : List Nat) : Bool :=
   let sum := lengths.sum
   let squares := (lengths.map fun length => length * length).sum
   400 * (lengths.length * squares - sum * sum) < 49 * (sum * sum)
 
-/-- The reason for a finding of flat rhythm, or no reason: the document has 12 sentences or
-more, and the coefficient of variation of their lengths is under 0.35. A sentence with no
-word does not count. -/
+/-- The reason for a flat-rhythm finding, if there is one: the document has at least 12
+sentences, and the coefficient of variation of their lengths is under 0.35. Sentences with
+no words do not count. -/
 def flatRhythm (doc : Doc) : List String :=
   let lengths := ((doc.paras.flatMap (·.sentenceWords)).map (·.length)).filter (0 < ·)
   if lengths.length ≥ rhythmSentences && isFlat lengths then
@@ -218,7 +217,7 @@ def flatRhythm (doc : Doc) : List String :=
 
 /-! ## Sentences or paragraphs that open with ordinals -/
 
-/-- The hits in one paragraph: three sentences or more in a row that open with a word of the
+/-- Hits in one paragraph: three or more consecutive sentences that open with a word of the
 class `ordinal`. -/
 private def ordinalSentences (ordinals : List Nat) (para : Para) : List Hit :=
   (runs (opensWith ordinals) para.sentenceWords).filterMap fun run =>
@@ -230,14 +229,15 @@ private def ordinalSentences (ordinals : List Nat) (para : Para) : List Hit :=
       else none
     | [] => none
 
-/-- The first word of a paragraph, if it is a word of the class `ordinal` and opens the
-first sentence. A list item is not a paragraph: a list is not a list written as prose. -/
+/-- The first word of a paragraph, if it opens the first sentence and belongs to the class
+`ordinal`. A list item does not count as a paragraph, because a real list is not a list
+written as prose. -/
 private def openingOrdinal (ordinals : List Nat) (para : Para) : Option Word :=
   (para.sentenceWords.head?.bind (·.lexical.head?)).filter fun word =>
     para.block.kind == .para && ordinals.contains word.code
 
-/-- The hits of paragraphs: three paragraphs or more in a row that open with an ordinal. The
-hit is the ordinal of the first of these paragraphs. -/
+/-- Hits for three or more consecutive paragraphs that open with an ordinal. The hit is the
+ordinal of the first of them. -/
 private def ordinalParagraphs (ordinals : List Nat) (doc : Doc) : List Hit :=
   (doc.paras.splitBy fun first second =>
     (openingOrdinal ordinals first).isSome == (openingOrdinal ordinals second).isSome
@@ -250,8 +250,8 @@ private def ordinalParagraphs (ordinals : List Nat) (doc : Doc) : List Hit :=
       else none
     | _, _ => none
 
-/-- The hits of a list that is written as prose: three sentences of one paragraph, or three
-paragraphs, in a row that open with a word of the class `ordinal`. -/
+/-- Hits for a list written as prose: three or more consecutive sentences of one paragraph,
+or three or more consecutive paragraphs, that open with a word of the class `ordinal`. -/
 def ordinalRuns (doc : Doc) : List Hit :=
   let ordinals := doc.lexicon.formCodes "ordinal"
   (doc.paras.flatMap (ordinalSentences ordinals)) ++ ordinalParagraphs ordinals doc

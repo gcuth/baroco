@@ -1,7 +1,8 @@
 """An independent model of the logic of the forms.
 
-The model follows the specification, sections 11.3 to 11.6, and the
-documents of the library, and not the Lean source.
+The model follows the rules of the formula language, the signature and the
+verdict procedure, and the documents of the library, and not the Lean
+source.
 
 `parse` gives the form of a text for a signature, or raises the fault of the
 text with the number of its character. The form is a tree of tuples with the

@@ -27,7 +27,7 @@
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
         },
         "message": {
-          "description": "Text that says how to correct the request.",
+          "description": "Explains how to correct the request.",
           "type": "string",
           "minLength": 1
         }

@@ -2,17 +2,16 @@ import Baroco.Command.Version
 import Baroco.Wire.Lexicon
 
 /-!
-# The subcommand `doc_open`
+# The `doc_open` subcommand
 
-`doc_open` makes the first version of a document from its text: the handle,
-the blocks (layer L0) and the words of each block of text (layer L1). It
-reports each construct of the source that the segmenter does not read. It also
-runs the style rules that need only these layers; the request can name the
-packs that run. The findings log of a new document is empty, so each finding
-is new and its record is in the field `append`.
+`doc_open` creates the first version of a document from its text: the handle, the blocks
+(layer L0) and the words of every text block (layer L1). It reports every source construct that
+the segmenter does not read. It also runs the style rules that need only these layers; the
+request may name the packs to run. A new document's findings log is empty, so every finding is
+new and its record goes in the `append` field.
 
-The request can hold the registered source texts in the field `sources`, for
-the rule `STY-Q02` (see `style_check`).
+The request may carry the registered source texts in `sources`, for the rule `STY-Q02` (see
+`style_check`).
 -/
 
 namespace Baroco.Command
@@ -20,7 +19,7 @@ namespace Baroco.Command
 open Lean (Json)
 open Baroco.Source
 
-/-- The subcommand `doc_open`. -/
+/-- The `doc_open` subcommand. -/
 def docOpen : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object ["text", "title", "packs", "lexicon", "sources"]
   let text ← (← fields.required "text").string

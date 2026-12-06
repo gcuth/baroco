@@ -1,23 +1,26 @@
-"""The evaluation set E2: short arguments with a known status.
+"""Evaluation set E2: short arguments with a known status.
 
-The set shows how frequently the checks of tier T4 give a verdict, and that a
-verdict is never wrong (the specification, section 17.2). An argument of the
-set has some premises and a conclusion as sentences of English and as forms,
-and its status: the premises entail the conclusion (`valid`), or they do not
-(`invalid`). The arguments are of three classes: propositional forms, forms
-with predicates of one argument, and forms with relations or identity.
+The set measures how often the checks of tier T4 reach a verdict, and shows
+that no verdict is wrong. Each argument states its premises and conclusion
+twice, as English sentences and as forms, and records its status: `valid` if
+the premises entail the conclusion, `invalid` otherwise. The arguments fall
+into three classes: propositional forms, forms with one-place predicates, and
+forms with relations or identity.
+
+The targets are a verdict for at least 0.70 of the arguments and no wrong
+verdict.
 
 The script has two commands:
 
-* `check` reads the set and prints its size, or its faults;
-* `measure WORKSPACE` gives each argument to the tools of the server as a
+* `check` reads the set and prints its size, or its faults.
+* `measure WORKSPACE` opens each argument through the server's tools as a
   document with a reading, runs the checks of tier T4 with Lean, and prints
-  the share of the arguments with a verdict, the wrong verdicts, and the
-  coverage of the tactic set.
+  the share of arguments with a verdict, the wrong verdicts, and the coverage
+  of the tactic set.
 
 The reading of an argument has a unit for each sentence, a proposition for
-each unit, one step from the premises to the conclusion, and the forms of
-the set. It answers no other obligation: the verdict of a step does not
+each unit, one step from the premises to the conclusion, and the forms of the
+set. It answers no other obligation, because the verdict of a step does not
 depend on the answers.
 """
 
@@ -37,28 +40,28 @@ from mcp import Client
 Json = dict[str, Any]
 
 CORPUS = Path(__file__).resolve().parent / "corpora" / "e2"
-"""The directory of the set."""
+"""Directory of the set."""
 
 ARGUMENTS = "arguments.json"
-"""The file of the arguments, in the directory of a set."""
+"""Name of the arguments file inside the set directory."""
 
 CLASSES = ("propositional", "monadic", "relational")
-"""The classes of the arguments, by their forms: forms with no quantifier and no term,
-forms with predicates of one argument, and forms with a relation or with identity."""
+"""Classes of argument, by their forms: forms with no quantifier and no term, forms with
+one-place predicates, and forms with a relation or identity."""
 
 STATUSES = ("valid", "invalid")
-"""The status of an argument: its premises entail its conclusion, or they do not."""
+"""Statuses of an argument: its premises entail its conclusion, or they do not."""
 
 SMALLEST = 60
-"""The smallest number of arguments of a set (the specification, section 17.2)."""
+"""The set must have at least this many arguments."""
 
 BALANCE = 0.1
-"""How far the share of the valid arguments of a set can be from one half."""
+"""Largest allowed distance between one half and the share of valid arguments in the set."""
 
 THRESHOLD = 0.7
-"""The threshold of milestone M5: the share of the arguments with a verdict (section 17.3).
-It is the threshold for the coverage of the tactic set too: under it, the specification asks
-for a tableau prover (section 11.6)."""
+"""Smallest share of the arguments that must get a verdict. The same value bounds the
+coverage of the tactic set: if it proves a smaller share of the valid arguments that need a
+proof, the logic needs a tableau prover."""
 
 READER: Json = {
     "id": "e2",
@@ -66,14 +69,14 @@ READER: Json = {
     "independence": "shared",
     "saw": ["text", "files"],
 }
-"""The record of the reader of the script: it has the forms of the set."""
+"""Record of the reader that the script submits, which takes its forms from the set."""
 
 NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
-"""A name of the language of the forms."""
+"""A name in the language of the forms."""
 
 
 class SetError(Exception):
-    """A fault of the set, or of a call of a tool."""
+    """A fault in the set, or a failed tool call."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,23 +85,23 @@ class Item:
 
     name: str
     kind: str
-    """The class of the argument."""
+    """Class of the argument."""
     status: str
     title: str
-    """What the argument is, in some words."""
+    """Short description of the argument."""
     text: str
-    """The argument as text: a sentence for each premise, and then the conclusion."""
+    """The argument as text: one sentence for each premise, then the conclusion."""
     signature: Json
     premises: tuple[str, ...]
     conclusion: str
 
 
 def load(corpus: Path) -> list[Item]:
-    """Return the arguments of the set in the directory `corpus`.
+    """Return the arguments of the set in `corpus`.
 
     Raises:
-        SetError: The file of the arguments is not there, or it is not a list of records
-            with the fields of an argument.
+        SetError: The arguments file is missing, or it is not a list of records with the
+            fields of an argument.
 
     """
     path = corpus / ARGUMENTS
@@ -126,7 +129,7 @@ def load(corpus: Path) -> list[Item]:
 
 
 def class_of(item: Item) -> str:
-    """Return the class that the signature and the forms of an argument give it."""
+    """Return the class of an argument, as its signature and forms determine it."""
     preds = cast("dict[str, Json]", item.signature.get("preds") or {})
     arities = [int(pred["arity"]) for pred in preds.values()]
     forms = " ".join([*item.premises, item.conclusion])
@@ -136,7 +139,7 @@ def class_of(item: Item) -> str:
 
 
 def item_faults(item: Item) -> list[str]:
-    """Return the faults of one argument of a set, as sentences."""
+    """Return the faults of one argument, as sentences."""
     found: list[str] = []
     if item.status not in STATUSES:
         found.append(f"The argument {item.name} has the status {item.status!r}.")
@@ -153,11 +156,11 @@ def item_faults(item: Item) -> list[str]:
 
 
 def faults(items: Sequence[Item]) -> list[str]:
-    """Return what a set of arguments does not have, as sentences.
+    """Return the faults of a set of arguments, as sentences.
 
-    A set has 60 arguments or more, each with a name of its own. About one
-    half of them are valid. Each class has valid and invalid arguments, and
-    the class of an argument is the class of its forms.
+    A sound set has at least 60 arguments, each with a unique name, and about
+    half of them are valid. Every class has both valid and invalid arguments,
+    and the class of each argument matches its forms.
     """
     found: list[str] = []
     names = [item.name for item in items]
@@ -181,7 +184,7 @@ def faults(items: Sequence[Item]) -> list[str]:
 
 
 def symbols_of(item: Item, form: str) -> list[str]:
-    """Return the symbols of the signature of an argument that a form has, each one time."""
+    """Return the signature symbols that occur in a form, each once, in order of occurrence."""
     declared = {
         *cast("dict[str, Json]", item.signature.get("preds") or {}),
         *cast("dict[str, Json]", item.signature.get("consts") or {}),
@@ -192,13 +195,14 @@ def symbols_of(item: Item, form: str) -> list[str]:
 def reading_of(item: Item, sentences: Sequence[Json]) -> Json:
     """Return the reading of an argument: its units, its map and its forms.
 
-    `sentences` has the paragraph and the words of each sentence of the text,
-    in the order of the text. The last sentence is the conclusion, and each
-    other sentence is a premise. A symbol of a form has no words: the script
-    does not say which words express it.
+    `sentences` holds the paragraph and the span of each sentence of the text,
+    in text order. The last sentence is the conclusion and the others are
+    premises. The lexical map marks every symbol as implicit, because the
+    script does not know which words express it.
 
     Raises:
-        SetError: The text does not have a sentence for each premise and for the conclusion.
+        SetError: The text does not have one sentence for each premise and one for the
+            conclusion.
 
     """
     props = [*(f"P{number}" for number in range(1, len(item.premises) + 1)), "C"]
@@ -253,10 +257,10 @@ def reading_of(item: Item, sentences: Sequence[Json]) -> Json:
 
 
 async def call(client: Client, tool: str, arguments: Json) -> Json:
-    """Return the structured content of the result of a tool of the server.
+    """Return the structured content of the result of a server tool.
 
     Raises:
-        SetError: The tool gave an error.
+        SetError: The tool returned an error.
 
     """
     result = await client.call_tool(tool, arguments)
@@ -267,15 +271,15 @@ async def call(client: Client, tool: str, arguments: Json) -> Json:
 
 
 async def judge(client: Client, item: Item) -> Json:
-    """Return what tier T4 knows of an argument: its verdict, and what the verdict rests on.
+    """Return what tier T4 finds for an argument: its verdict, and what the verdict rests on.
 
-    The argument becomes a document of the workspace with a reading, and the
-    server runs the proof files of its step. The result has the name, the
-    class and the status of the argument, the verdict, and the certificate of
-    the verdict or the stage at which the procedure stopped.
+    The argument becomes a workspace document with a reading, and the server
+    runs the proof files of its step. The result holds the name, class and
+    status of the argument, the verdict, and either the certificate of the
+    verdict or the stage at which the procedure stopped.
 
     Raises:
-        SetError: A tool gave an error, or the server did not accept the reading.
+        SetError: A tool returned an error, or the server rejected the reading.
 
     """
     opened = await call(client, "doc_open", {"text": item.text + "\n", "title": f"e2-{item.name}"})
@@ -305,13 +309,14 @@ async def judge(client: Client, item: Item) -> Json:
 
 
 async def measure(chosen: server.Settings, corpus: Path) -> list[Json]:
-    """Return what tier T4 knows of each argument of the set in `corpus`.
+    """Return what tier T4 finds for each argument of the set in `corpus`.
 
-    The documents of the arguments are in the workspace of the settings.
+    The documents of the arguments go into the workspace of `chosen`.
 
     Raises:
-        SetError: A fault of the set, or of a call of a tool. The fault leaves the session
-            with the server first: an error inside the session has another type.
+        SetError: A fault in the set, or a failed tool call. It is raised after the session
+            with the server closes, because an error raised inside the session reaches the
+            caller with a different type.
 
     """
     results: list[Json] = []
@@ -332,17 +337,18 @@ def counted(count: int, noun: str) -> str:
 
 
 def share(part: int, whole: int) -> str:
-    """Return a share as text: `17 of 20 (0.85)`, or `0 of 0` for a share of nothing."""
+    """Return a share as text: `17 of 20 (0.85)`, or `0 of 0` if the whole is empty."""
     return f"{part} of {whole}" + (f" ({part / whole:.2f})" if whole else "")
 
 
 def summary(results: Sequence[Json]) -> Json:
-    """Return the measures of the set from what tier T4 knows of each argument.
+    """Return the measures of the set, from what tier T4 finds for each argument.
 
-    * `decided`: the arguments with a verdict other than `unknown`.
-    * `wrong`: the arguments with a verdict that is not their status.
-    * `proved` and `needed`: the valid arguments that the truth table does not
-      show, and those of them with a proof of the tactic set.
+    * `decided`: the number of arguments with a verdict other than `unknown`.
+    * `wrong`: the arguments whose verdict is not their status.
+    * `needed` and `proved`: the number of valid arguments that the truth
+      table does not show to be valid, and how many of them the tactic set
+      proves.
     """
     decided = [result for result in results if result["verdict"] != "unknown"]
     needed = [
@@ -386,13 +392,12 @@ def render(results: Sequence[Json]) -> str:
         f"{items - int(found['valid'])} invalid."
     )
     verdicts = (
-        f"With a verdict: {share(decided, items)}. The threshold of milestone M5 is "
+        f"With a verdict: {share(decided, items)}. The threshold is "
         f"{THRESHOLD:.2f}: {'met' if is_met else 'not met'}."
     )
     tactics = (
         f"Tactic set: a proof for {share(proved, needed)} of the valid arguments that the truth "
-        f"table does not show. Under {THRESHOLD:.2f}, the specification asks for a tableau "
-        "prover."
+        f"table does not show. Under {THRESHOLD:.2f}, the logic needs a tableau prover."
     )
     lines = [
         size,
@@ -409,7 +414,7 @@ def render(results: Sequence[Json]) -> str:
 
 
 def check(corpus: Path) -> tuple[str, bool]:
-    """Return what the set in `corpus` has, as text, and the answer to "is it sound?"."""
+    """Return the size of the set in `corpus` as text, or its faults, and whether it is sound."""
     try:
         items = load(corpus)
     except SetError as fault:

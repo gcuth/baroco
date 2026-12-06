@@ -1,8 +1,8 @@
 """The profiles of the repository have the form of the schema.
 
 A profile is a reader that a check assumes: its background terms, and the
-sorts of ground that count as support (the specification, section 10.1). The
-owner writes the background lists, so they are empty in the repository.
+sorts of ground that count as support. The owner writes the background
+lists, so they are empty in the repository.
 """
 
 import json
@@ -21,10 +21,10 @@ PROFILES: dict[str, dict[str, Any]] = {
 }
 
 STRICT = ["background", "defined", "argued", "sourced"]
-"""The sorts of ground that the profile `sceptic` accepts: those of the specification."""
+"""The sorts of ground that the profile `sceptic` accepts."""
 
 
-def test_the_three_profiles_of_the_specification_exist() -> None:
+def test_the_three_profiles_exist() -> None:
     """The repository has the profiles `specialist`, `layperson` and `sceptic`."""
     assert sorted(PROFILES) == ["layperson", "sceptic", "specialist"]
 

@@ -1,61 +1,60 @@
 import Baroco.Logic.FinModel
 
 /-!
-# The search for finite models
+# Finite model search
 
-`satisfy` looks for a finite model in which each form of a list is true (the
-specification, section 11.6). A model of the premises of a step shows that
-they are consistent. A model of the premises and of the denial of the
-conclusion is a countermodel: it shows that the step is not valid
-(`countermodel`).
+`satisfy` looks for a finite model where every form in a list is true. A
+model of a step's premises shows that they are consistent. A model of the
+premises and the negated conclusion is a countermodel: it shows that the step
+is not valid (`countermodel`).
 
-The search reads the domains with 1 thing, with 2 things, and so on to
-`maxDomain` things. For a domain and a thing for each constant, it writes
-each form without quantifiers: a form about each thing is a conjunction, and
-a form about some thing is a disjunction. What stays is a question about the
-truth values of the ground atoms: the predicates with things as their
-arguments. The search gives a value to one ground atom at a time, reads the
-forms with the values that it has, and goes back when a form is false.
+The search tries domains of 1, 2, … up to `maxDomain` elements. For each
+domain and each assignment of elements to constants, it removes the
+quantifiers: a universal becomes a conjunction over the domain, and an
+existential a disjunction. What remains is a problem over the truth values of
+ground atoms (predicates applied to elements). The search assigns one ground
+atom at a time, evaluates the forms under the values so far, and backtracks
+when a form becomes false.
 
-The result of a search needs no trust. A model that the search gives is true
-of each form by computation (`Form.evalFin`): `satisfy` computes this before
-it gives a model, and a certificate computes it again in the kernel.
+The result needs no trust. Every form is true in a returned model by
+computation (`Form.evalFin`): `satisfy` checks this before it returns a
+model, and a certificate checks it again in the kernel.
 
-The search has a budget: the number of values that it can give to ground
-atoms. The specification gives the search a time. A count of steps gives
-each run the same result on each machine, and the server stops a process
-that takes too much time. With the budget at its end, the search has no
-answer (`Outcome.stopped`). With each domain read to its end, no model with
-at most `maxDomain` things exists (`Outcome.absent`).
+The search has a budget: the number of values it may assign to ground atoms.
+A step count instead of a clock makes every run return the same result on
+every machine; the server separately stops a process that runs too long. If
+the budget runs out, the search has no answer (`Outcome.stopped`). If every
+domain is exhausted, no model with at most `maxDomain` elements exists
+(`Outcome.absent`).
 -/
 
 namespace Baroco.Logic.Search
 
-/-- A form without quantifiers and without terms: ground atoms and connectives. -/
+/-- A form without quantifiers or terms: ground atoms and connectives. -/
 inductive Ground where
-  /-- The predicate with the number `p` is true of these things. -/
+  /-- Predicate `p` is true of the given elements. -/
   | atom (p : Nat) (things : List Nat)
   /-- A form with a known truth value. -/
   | known (value : Bool)
   /-- The form is not true. -/
   | not (a : Ground)
-  /-- The two forms are true. -/
+  /-- Both forms are true. -/
   | and (a b : Ground)
-  /-- One of the two forms is true. -/
+  /-- At least one of the forms is true. -/
   | or (a b : Ground)
-  /-- The two forms have one truth value. -/
+  /-- Both forms have the same truth value. -/
   | iff (a b : Ground)
   deriving DecidableEq, Repr
 
 namespace Ground
 
-/-- The denial of a ground form, with a known value where the form has one. -/
+/-- Negates a ground form, simplifying to a known value where possible. -/
 def neg : Ground → Ground
   | .known value => .known !value
   | .not a => a
   | a => .not a
 
-/-- The conjunction of two ground forms, with a known value where the parts give one. -/
+/-- Conjoins two ground forms, simplifying to a known value where the parts allow it. -/
 def conj : Ground → Ground → Ground
   | .known true, b => b
   | .known false, _ => .known false
@@ -63,7 +62,7 @@ def conj : Ground → Ground → Ground
   | _, .known false => .known false
   | a, b => .and a b
 
-/-- The disjunction of two ground forms, with a known value where the parts give one. -/
+/-- Disjoins two ground forms, simplifying to a known value where the parts allow it. -/
 def disj : Ground → Ground → Ground
   | .known false, b => b
   | .known true, _ => .known true
@@ -71,7 +70,8 @@ def disj : Ground → Ground → Ground
   | _, .known true => .known true
   | a, b => .or a b
 
-/-- The ground form that says that two ground forms have one truth value. -/
+/-- The ground form that says two ground forms have the same truth value, simplified where a
+part is known. -/
 def same : Ground → Ground → Ground
   | .known true, b => b
   | .known false, b => b.neg
@@ -81,14 +81,15 @@ def same : Ground → Ground → Ground
 
 end Ground
 
-/-- The thing of a term in a domain, for the things of the constants and an environment. A
-variable or a constant with no thing has the thing 0. -/
+/-- The element a term denotes, given the elements of the constants and an environment. A
+variable or constant without an element denotes 0. -/
 def thingOf (consts env : List Nat) : Term → Nat
   | .var i => env.getD i 0
   | .const c => consts.getD c 0
 
-/-- A form without its quantifiers, for a domain of `size` things, the things of the
-constants and an environment. A modal operator is read as its body, as in `Form.den`. -/
+/-- Removes the quantifiers of a form over a domain of `size` elements, given the elements
+of the constants and an environment. A modal operator reads as its body, as in
+`Form.den`. -/
 def ground (size : Nat) (consts : List Nat) : List Nat → Form → Ground
   | env, .atom p args => .atom p (args.map (thingOf consts env))
   | env, .eq a b => .known (thingOf consts env a == thingOf consts env b)
@@ -107,11 +108,11 @@ def ground (size : Nat) (consts : List Nat) : List Nat → Form → Ground
   | env, .box _ a => ground size consts env a
   | env, .dia _ a => ground size consts env a
 
-/-- The values that a search gave to ground atoms: the predicate, its things and the
+/-- The values a search has assigned to ground atoms: the predicate, its arguments and the
 value. -/
 abbrev Values := List ((Nat × List Nat) × Bool)
 
-/-- The truth value of a ground form with some values, if these values give it one. -/
+/-- The truth value of a ground form under the assigned values, if they determine one. -/
 def Ground.value (values : Values) : Ground → Option Bool
   | .atom p things => values.lookup (p, things)
   | .known value => some value
@@ -131,8 +132,11 @@ def Ground.value (values : Values) : Ground → Option Bool
     | some left, some right => some (left == right)
     | _, _ => none
 
-/-- A ground atom with no value on which the value of a ground form depends, if the form has
-no value yet: the first such atom in a part of the form with no value. -/
+/-- An unassigned ground atom of a form, for the search to assign next. It descends through a
+negation, and into the left part of a binary connective if that part has no value, otherwise
+into the right part. A form without a value always yields an atom. A form with a value may
+yield one too, from a part that no longer matters, such as the right part of an `or` whose left
+part is true. -/
 def Ground.pending (values : Values) : Ground → Option (Nat × List Nat)
   | .atom p things => if (values.lookup (p, things)).isSome then none else some (p, things)
   | .known _ => none
@@ -142,17 +146,17 @@ def Ground.pending (values : Values) : Ground → Option (Nat × List Nat)
 
 /-- What a search found. -/
 inductive Outcome where
-  /-- A model in which each form is true. -/
+  /-- A model where every form is true. -/
   | found (model : FinModel)
-  /-- No model with at most `maxDomain` things makes each form true. -/
+  /-- No model with at most `maxDomain` elements makes every form true. -/
   | absent
-  /-- The search used its budget, and it has no answer. -/
+  /-- The search ran out of budget and has no answer. -/
   | stopped
   deriving DecidableEq, Repr
 
-/-- The values of the ground atoms that make each ground form of `goals` true, if the search
-finds them. `depth` bounds the number of the atoms with a value, and `budget` is the number
-of values that the search can still give. The result has the budget that is left. -/
+/-- Finds values for the ground atoms that make every form in `goals` true, if it can.
+`depth` bounds the number of assigned atoms, and `budget` is the number of values the search
+may still assign. Also returns the budget left. -/
 def solve (goals : List Ground) : Nat → Nat → Values → Option Values × Nat
   | 0, budget, _ => (none, budget)
   | depth + 1, budget, values =>
@@ -169,8 +173,8 @@ def solve (goals : List Ground) : Nat → Nat → Values → Option Values × Na
           | (none, 0) => (none, 0)
           | (none, left + 1) => solve goals depth left ((atom, false) :: values)
 
-/-- The model of a domain of `size` things with the things `consts` of the constants, in
-which the ground atoms with the value `true` are true. -/
+/-- The model over a domain of `size` elements, with `consts` as the elements of the
+constants, where exactly the ground atoms assigned `true` are true. -/
 def modelOf (size : Nat) (consts : List Nat) (values : Values) : FinModel :=
   let trueOf := (values.filter (·.2)).map (·.1)
   let preds := (trueOf.map (·.1)).eraseDups
@@ -178,23 +182,23 @@ def modelOf (size : Nat) (consts : List Nat) (values : Values) : FinModel :=
     pred := preds.map fun p => (p, (trueOf.filter (·.1 == p)).map (·.2))
     const := consts }
 
-/-- Each list of `count` things of a domain of `size` things: the ways to give a thing to
-each of `count` constants. -/
+/-- Every list of `count` elements of a domain of `size` elements: all ways to assign an
+element to each of `count` constants. -/
 def choices (size : Nat) : Nat → List (List Nat)
   | 0 => [[]]
   | count + 1 => (choices size count).flatMap fun rest => (List.range size).map (· :: rest)
 
-/-- The number of the ground atoms of some ground forms, with repetition: a bound on the
-number of the atoms that a search gives a value to. -/
+/-- Number of ground atoms in a ground form, counting repeats: a bound on how many atoms a
+search assigns. -/
 def Ground.atoms : Ground → Nat
   | .atom .. => 1
   | .known _ => 0
   | .not a => a.atoms
   | .and a b | .or a b | .iff a b => a.atoms + b.atoms
 
-/-- The search in the domain of `size` things, for each way to give things to the constants
-in `ways`. The result has the budget that is left, and says if the search stopped at its
-budget. -/
+/-- Searches the domain of `size` elements, trying each assignment of elements to constants
+in `ways`. Returns the model, if found, and the budget left, which shows whether the search
+ran out. -/
 def searchSize (forms : List Form) (size : Nat) : List (List Nat) → Nat → Option FinModel × Nat
   | [], budget => (none, budget)
   | consts :: ways, budget =>
@@ -207,13 +211,13 @@ def searchSize (forms : List Form) (size : Nat) : List (List Nat) → Nat → Op
     | (none, 0) => (none, 0)
     | (none, left) => searchSize forms size ways left
 
-/-- The largest number of a constant in a term, plus one. -/
+/-- One more than the index of the constant in a term, or 0 for a variable. -/
 def Term.constCount : Term → Nat
   | .var _ => 0
   | .const c => c + 1
 
-/-- The number of the constants that a form needs: the largest number of a constant in the
-form, plus one. -/
+/-- Number of constants a form needs: one more than the largest constant index in the
+form. -/
 def constCount : Form → Nat
   | .atom _ args => (args.map Term.constCount).foldl max 0
   | .eq a b => max (Term.constCount a) (Term.constCount b)
@@ -221,15 +225,15 @@ def constCount : Form → Nat
   | .not a | .all a | .ex a | .box _ a | .dia _ a => constCount a
   | .imp a b | .and a b | .or a b | .iff a b => max (constCount a) (constCount b)
 
-/-- The limits of a search. -/
+/-- Limits of a search. -/
 structure Limits where
-  /-- The largest number of things of a domain that the search reads. -/
+  /-- Largest domain size the search tries. -/
   maxDomain : Nat := 4
-  /-- The number of values that the search can give to ground atoms. -/
+  /-- Number of values the search may assign to ground atoms. -/
   budget : Nat := 20000
   deriving DecidableEq, Repr
 
-/-- The search in the domains with the sizes `sizes`, in this order. -/
+/-- Searches the domains of the given sizes, in order. -/
 def searchSizes (forms : List Form) (consts : Nat) : List Nat → Nat → Outcome
   | [], _ => .absent
   | size :: sizes, budget =>
@@ -238,20 +242,20 @@ def searchSizes (forms : List Form) (consts : Nat) : List Nat → Nat → Outcom
     | (none, 0) => .stopped
     | (none, left) => searchSizes forms consts sizes left
 
-/-- A finite model in which each form of `forms` is true, if the search finds one within its
-limits. The search reads the domains from 1 thing to `maxDomain` things. -/
+/-- Searches for a finite model where every form in `forms` is true, within the limits. The
+search tries domain sizes from 1 to `maxDomain`. -/
 def satisfy (forms : List Form) (limits : Limits := {}) : Outcome :=
   searchSizes forms ((forms.map constCount).foldl max 0)
     ((List.range limits.maxDomain).map (· + 1)) limits.budget
 
-/-- A finite model in which each premise of `Γ` is true and the conclusion `φ` is false, if
-the search finds one within its limits. -/
+/-- Searches for a finite model where every premise of `Γ` is true and the conclusion `φ` is
+false, within the limits. -/
 def countermodel (Γ : List Form) (φ : Form) (limits : Limits := {}) : Outcome :=
   satisfy (Γ ++ [.not φ]) limits
 
-/-! ## The search gives models only -/
+/-! ## Soundness: the search returns only models -/
 
-/-- Each form is true in a model that the search in one domain gives. -/
+/-- Every form is true in a model that the search of one domain returns. -/
 theorem searchSize_sound {forms : List Form} {size : Nat} {model : FinModel} :
     ∀ {ways : List (List Nat)} {budget left : Nat},
       searchSize forms size ways budget = (some model, left) →
@@ -270,7 +274,7 @@ theorem searchSize_sound {forms : List Form} {size : Nat} {model : FinModel} :
     · simp at found
     · exact searchSize_sound found
 
-/-- Each form is true in a model that the search in some domains gives. -/
+/-- Every form is true in a model that the search of several domains returns. -/
 theorem searchSizes_sound {forms : List Form} {consts : Nat} {model : FinModel} :
     ∀ {sizes : List Nat} {budget : Nat},
       searchSizes forms consts sizes budget = .found model →
@@ -286,12 +290,12 @@ theorem searchSizes_sound {forms : List Form} {consts : Nat} {model : FinModel} 
     · simp at found
     · exact searchSizes_sound found
 
-/-- Each form is true in a model that `satisfy` gives. -/
+/-- Every form is true in a model that `satisfy` returns. -/
 theorem satisfy_sound {forms : List Form} {limits : Limits} {model : FinModel}
     (found : satisfy forms limits = .found model) : forms.all (·.evalFin model []) = true :=
   searchSizes_sound found
 
-/-- In a model that `countermodel` gives, each premise is true and the conclusion is
+/-- In a model that `countermodel` returns, every premise is true and the conclusion is
 false. -/
 theorem countermodel_sound {Γ : List Form} {φ : Form} {limits : Limits} {model : FinModel}
     (found : countermodel Γ φ limits = .found model) :

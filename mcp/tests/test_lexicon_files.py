@@ -103,7 +103,7 @@ def test_a_word_is_in_one_word_class_at_most() -> None:
 
 
 def test_base_lexicon_has_the_classes_of_the_rule_catalogue() -> None:
-    """Each class that a rule of appendix A names is in the base lexicon."""
+    """Each class that a rule of the catalogue names is in the base lexicon."""
     named = {
         "abbreviation", "analogy", "animate", "attribution", "be", "candour", "certainty",
         "classroom",
@@ -162,19 +162,18 @@ APPENDIX_B = {
     "EX": "for example, such as, consider",
     "RANGE": "from, to",
 }
-"""The starting triggers of the specification, appendix B, for the kinds of this build. The
-kind `SCOPE` has the word `not` as a clitic too: the tokenizer makes the word `n't` of it.
-The appendix has no forms for the kind `NEGC`: its forms are the negations, and the
-correction forms of the specification, section 8.2 and appendix A (`STY-S01`). It has none
-for the kind `EX`: its forms are those of section 8.2. It has none for the kind `CMP`: its
-forms are some frequent comparatives, and the word `than`. It has none for the kind `RANGE`:
-its forms are the two words of the pattern of the rule `STY-S08` of appendix A."""
+"""The starting triggers of each kind (`docs/lexicon.md`). The kind `SCOPE` has the word `not`
+as a clitic too: the tokenizer makes the word `n't` of it. The forms of the kind `NEGC` are
+the negations and the correction forms of the rule `STY-S01`. The forms of the kind `EX`
+introduce an example. The forms of the kind `CMP` are some frequent comparatives and the word
+`than`. The forms of the kind `RANGE` are the two words of the pattern of the rule
+`STY-S08`."""
 
 CORRECTIONS = ["but", "rather", "instead", "\u2014", "\u2013", "---", "--", ";"]
 """The correction forms of the kind `NEGC`: each other form of the kind is a negation."""
 
 WEAK = ["a", "an", "some"]
-"""The weak scope-bearing forms of appendix B."""
+"""The weak scope-bearing forms."""
 
 NARROW = {
     ("CONN", "for"): ["SCONJ", "CCONJ"],
@@ -185,18 +184,18 @@ NARROW = {
     ("REF", "that"): ["PRON", "DET"],
     ("REF", "one"): ["PRON"],
 }
-"""The narrow forms of appendix B, each with the parts of speech that raise an obligation."""
+"""The narrow forms, each with the parts of speech that raise an obligation."""
 
 
-def test_triggers_file_has_the_triggers_of_the_appendix() -> None:
-    """The file has each trigger of appendix B for each kind of this build, and no other."""
+def test_triggers_file_has_the_starting_triggers() -> None:
+    """The file has each starting trigger of each kind, and no other."""
     assert {kind: sorted(forms) for kind, forms in TRIGGERS.items()} == {
         kind: sorted(forms.split(", ")) for kind, forms in APPENDIX_B.items()
     }
 
 
 def test_triggers_file_marks_the_narrow_forms() -> None:
-    """The narrow forms of appendix B, and no other form, name parts of speech."""
+    """The narrow forms, and no other form, name parts of speech."""
     narrow = {
         (kind, form): properties["narrow"]
         for kind, forms in TRIGGERS.items()
@@ -207,7 +206,7 @@ def test_triggers_file_marks_the_narrow_forms() -> None:
 
 
 def test_triggers_file_marks_the_weak_forms() -> None:
-    """The weak forms of appendix B, and no other form, have the property `weak`."""
+    """The weak forms, and no other form, have the property `weak`."""
     weak = {
         (kind, form): properties["weak"]
         for kind, forms in TRIGGERS.items()

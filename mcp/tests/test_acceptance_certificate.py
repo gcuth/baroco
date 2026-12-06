@@ -14,8 +14,7 @@ evaluated its check, and the result is the result of the statement. Lean
 prints the axioms of each proof, and they are permitted axioms.
 
 One text has the marks that end a comment and a string of Lean in the source
-and in the reading. A text of a client is data of the file, not Lean code
-(the specification, section 11.6).
+and in the reading. A text of a client is data of the file, not Lean code.
 """
 
 import json
@@ -51,8 +50,7 @@ PARAGRAPHS = 28
 words."""
 
 LIMIT = 600.0
-"""The number of seconds that Lean has for the certificate of a text of 2,000 words (the
-specification, section 18)."""
+"""The number of seconds that Lean has for the certificate of a text of 2,000 words."""
 
 ROUNDS = 3000
 """The largest number of times that a test asks for the state of a job: 10 minutes."""
@@ -173,16 +171,16 @@ def assert_certified(result: procs.Result, path: Path) -> None:
     assert text.count("\n#print axioms ") == len(names)
 
 
-async def test_the_tools_certify_appendix_c_from_the_text_to_the_certificate(
+async def test_the_tools_certify_the_worked_example_from_the_text_to_the_certificate(
     tmp_path: Path,
 ) -> None:
-    """The acceptance of milestone M6: the certificate of appendix C builds.
+    """Acceptance test: the certificate of the worked example builds.
 
     The tools go the whole way with Lean: they open the text, take the
     reading, run the checks of tier T4, write the certificate file and run
-    Lean on it as a job. The certificate lists permitted axioms only (the
-    specification, section 18). Then the kernel checker of the toolchain
-    replays the file with each module that it imports.
+    Lean on it as a job. The certificate lists permitted axioms only. Then the
+    kernel checker of the toolchain replays the file with each module that it
+    imports.
     """
     chosen = settings(BINARY, tmp_path, checker=prover.CHECKER)
     async with Client(server.build_server(chosen)) as client:
@@ -221,9 +219,9 @@ async def test_the_tools_certify_appendix_c_from_the_text_to_the_certificate(
 async def test_lean_accepts_the_certificate_of_the_worked_example(tmp_path: Path) -> None:
     """Lean reads each literal with its type, and each literal is the data of its file.
 
-    This is the certificate of appendix C of the specification. The server
-    ran the checks of tier T4 before, so the second step has its proof: the
-    file has the three theorems of the sketch of the appendix.
+    This is the certificate of the worked example. The server ran the checks
+    of tier T4 before, so the second step has its proof: the file proves the
+    verdicts of both steps and of the live alternative of the first step.
     """
     chosen, handle = await version(tmp_path, oracle.WORKED_EXAMPLE + "\n", WORKED, checked=True)
 
@@ -580,7 +578,7 @@ async def test_a_text_of_a_client_is_data_of_the_file() -> None:
 async def test_the_certificate_of_a_text_of_2000_words_builds_in_ten_minutes(
     tmp_path: Path,
 ) -> None:
-    """The second acceptance condition of milestone M6 (the specification, section 18).
+    """Acceptance test: Lean accepts the certificate of a text of 2,000 words in 10 minutes.
 
     The text has 28 paragraphs with more than 2,000 words, and the reading
     has a unit for the first sentence of each paragraph. Lean accepts the

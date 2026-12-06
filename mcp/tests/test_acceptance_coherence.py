@@ -1,11 +1,12 @@
-"""The acceptance of milestone M4: coherence.
+"""Acceptance tests for coherence (tier T3).
 
-The specification, section 18, gives two conditions. The first is the
-threshold of M4 on the evaluation set E3. Its readers are model sessions, so
-the owner measures it (`eval/README.md`). The second is that the background
-probe lists the technical terms of a fixture exactly. These tests are for the
+Coherence has two acceptance conditions. The first is the coherence threshold
+on the evaluation set E3: definition, promise and supposition defects are
+detected at a rate of at least 0.80. Its readers are model sessions, so the
+owner measures it (`eval/README.md`). The second is that the background probe
+lists the technical terms of a fixture exactly. These tests are for the
 second condition, and for the time of the checks of the tier on a draft of
-5,000 words (the specification, section 14).
+5,000 words.
 """
 
 import json

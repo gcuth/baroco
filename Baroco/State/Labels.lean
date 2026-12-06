@@ -2,50 +2,44 @@ import Baroco.Arg.Label
 import Baroco.State.Schemes
 
 /-!
-# The checks of the support of the steps
+# Step-support checks
 
-The checks of this module read how well the steps of the argument map stand
-(the specification, section 11.2):
+These checks assess how well the steps of the argument map stand:
 
-* `ARG-CQ`, a warning: the reader raises a critical question of the scheme
-  of a step, and the text leaves it open.
-* `ARG-THIN`, a warning: a step has thin support. It goes from one or two
-  examples to a general claim, or one of its premises is a promise of the
-  text: the text says that it will show the premise, and it uses the premise
-  now.
-* `ARG-BARE`, a note: a step rests on the word of the author only. No leaf
-  under it has a source, an example or a definition, and none is an example,
-  common knowledge or a supposition.
-* `ARG-STRICT-UNPROVED`, a note: the text presents a step as necessary, the
-  step has no certificate of its validity, and an attack on its conclusion
-  or on its inference has an effect on it. A step with a certificate is
-  strict, and such an attack has no effect on it (`Baroco/Arg/Attack.lean`).
-  A step with no attack of this sort has no finding: the labelling reads it
-  as it reads a strict step.
+* `ARG-CQ`, a warning: the reader raises a critical question of a step's scheme, and the text
+  leaves it open.
+* `ARG-THIN`, a warning: a step has thin support. It goes from one or two examples to a
+  general claim, or one of its premises is only promised: the text says that it will show the
+  premise, but uses the premise now.
+* `ARG-BARE`, a note: a step rests on the author's word alone. No leaf under it has a source,
+  an example or a definition, and none is an example, common knowledge or a supposition.
+* `ARG-STRICT-UNPROVED`, a note: the text presents a step as necessary, the step has no
+  certificate of validity, and an attack on its conclusion or its inference takes effect on
+  it. A step with a certificate is strict, and such attacks have no effect on it
+  (`Baroco/Arg/Attack.lean`). A step with no attack of this kind gets no finding, because the
+  labelling treats it just like a strict step.
 
-The checks read the steps of the author: a weak point of a position of an
-opponent is no fault of the text. The last two checks read the steps with a
-premise that the text presents as defeasible. A step that the text presents
-as necessary is as good as its premises: the checks of the claims read its
-premises, and the logic reads its form.
+`ARG-CQ`, `ARG-THIN` and `ARG-BARE` look only at the author's steps: a weak point in an
+opponent's position is not a fault of the text. `ARG-THIN` and `ARG-BARE` also look only at
+steps with at least one premise that the text presents as defeasible. A step that the text
+presents as necessary is only as good as its premises: the claim checks examine those premises,
+and the logic examines its form. `ARG-STRICT-UNPROVED` looks only at steps that the text
+presents as necessary, the opponents' steps included.
 
-A leaf under a step is a proposition that the step rests on and that no step
-argues for (`Baroco.Arg.ArgMap.leaves`). A leaf is the word of the author if
-only the author holds it in the text, and each time on the ground `bare`. A
-leaf that no unit expresses is the word of the author too: the text gives
-nothing for it. A supposition is no word of the author, because a step under
-a supposition rests on the supposition. A view of another holder is no word
-of the author, and a leaf that a unit gives as an example (the force
-`exemplify`) is evidence of its own sort.
+A leaf under a step is a proposition that the step rests on and that no step argues for
+(`Baroco.Arg.ArgMap.leaves`). A leaf is the author's word if only the author holds it in the
+text, always on the ground `bare`. A leaf that no unit expresses is the author's word too,
+because the text gives nothing for it. A supposition is not the author's word, because a step
+under a supposition rests on the supposition. Nor is the view of another holder, and a leaf
+that a unit gives as an example (the force `exemplify`) is evidence of its own kind.
 
-One argument has one finding of `ARG-BARE`. The finding is for the last step
-of the argument: a step whose conclusion is no premise of another step that
-rests on the word of the author only. The steps of a circle have no last
-step, and their labels say that they do not stand.
+Each argument gets at most one `ARG-BARE` finding, for its last step: a step whose conclusion
+is not a premise of another step that rests on the author's word alone. The steps of a cycle
+have no last step, and their labels already show that they do not stand.
 
-The labels of the steps are in the result of the tier: the label of each
-step under the attacks of the map, and its label with the critical questions
-that the reader raises (`Baroco/Arg/Label.lean`).
+The result of the tier contains the labels of the steps: the label of each step under the
+attacks of the map, and its label once the reader's critical questions are added
+(`Baroco/Arg/Label.lean`).
 -/
 
 namespace Baroco.State
@@ -56,28 +50,28 @@ open Baroco.Report
 
 namespace Walk
 
-/-- Do the checks of the support read a step: is it a step of the author with a premise that
-the text presents as defeasible? -/
+/-- Whether the support checks examine a step: a step of the author, with at least one premise,
+that the text presents as defeasible. -/
 def weighs (walk : Walk) (step : Arg.Step) : Bool :=
   step.mode == .defeasible && !step.prems.isEmpty && !walk.isOpposed step
 
-/-- Is a proposition the word of the author only: is each commitment to it a commitment of
-the author with the ground `bare`, and does no unit give it as an example? There can be no
-commitment to it. -/
+/-- Whether a proposition rests on the author's word alone: every commitment to it is the
+author's, on the ground `bare`, and no unit gives it as an example. This also holds when
+there is no commitment to it at all. -/
 def isWord (walk : Walk) (prop : String) : Bool :=
   !(walk.stating prop).any (·.force == .exemplify) &&
     walk.last.commits.all fun commit =>
       !(commit.polarity && commit.prop == prop) ||
         (commit.holder == .author && commit.ground == .bare)
 
-/-- Does a step rest on the word of the author only: is each leaf under it the word of the
-author? -/
+/-- Whether a step that the support checks examine rests on the author's word alone: every
+leaf under it is the author's word. -/
 def isBare (walk : Walk) (step : Arg.Step) : Bool :=
   walk.weighs step && (walk.frame.reading.map.leaves step).all walk.isWord
 
 end Walk
 
-/-- The findings of `ARG-CQ`: a critical question that the reader raises about a step of the
+/-- Findings of `ARG-CQ`: a critical question that the reader raises about a step of the
 author. -/
 def questionFindings (walk : Walk) : List Finding :=
   walk.frame.reading.map.steps.flatMap fun step =>
@@ -92,9 +86,9 @@ def questionFindings (walk : Walk) : List Finding :=
             (walk.annotators (walk.markerOf step).toList)
         | _, _ => none
 
-/-- The reasons for which the support of a step is thin, as parts of a sentence: the step
-goes from one or two examples to a general claim, and a premise with no argument that the
-text only promises to show. -/
+/-- Reasons why the support of a step is thin, as parts of a sentence: the step goes from one
+or two examples to a general claim, or a premise with no argument is one that the text only
+promises to show. -/
 private def thinReasons (walk : Walk) (step : Arg.Step) : List String :=
   let prems := step.prems.eraseDups
   let cases := (prems.filter fun prop => step.slots.lookup prop == some .case).length
@@ -106,7 +100,7 @@ private def thinReasons (walk : Walk) (step : Arg.Step) : List String :=
     [s!"it goes from {counted cases "example"} to a general claim"] else []) ++
   promised.map fun prop => s!"the text only promises to show its premise {prop}"
 
-/-- The findings of `ARG-THIN`: a step with thin support. -/
+/-- Findings of `ARG-THIN`: a step with thin support. -/
 def thinFindings (walk : Walk) : List Finding :=
   (walk.frame.reading.map.steps.filter walk.weighs).filterMap fun step =>
     match thinReasons walk step with
@@ -116,8 +110,8 @@ def thinFindings (walk : Walk) : List Finding :=
         s!"The step {step.id} has thin support: {"; ".intercalate reasons}."
         [("step", .text step.id)] (walk.annotators (walk.markerOf step).toList)
 
-/-- The findings of `ARG-BARE`: the last step of an argument that rests on the word of the
-author only. -/
+/-- Findings of `ARG-BARE`: the last step of an argument that rests on the author's word
+alone. -/
 def wordFindings (walk : Walk) : List Finding :=
   let bare := walk.frame.reading.map.steps.filter walk.isBare
   (bare.filter fun step => !bare.any (·.prems.contains step.concl)).map fun step =>
@@ -127,9 +121,9 @@ def wordFindings (walk : Walk) : List Finding :=
        "a supposition.")
       [("step", .text step.id)] (walk.annotators (walk.markerOf step).toList)
 
-/-- The attacks that have an effect on a step because it has no certificate, as parts of a
-sentence: the attacks of the map that rebut or undercut it, and the critical questions of
-the reader that bring such an attack. -/
+/-- Attacks that take effect on a step only because it has no certificate, as parts of a
+sentence: the attacks of the map that rebut or undercut it, and the reader's critical
+questions that bring such an attack. -/
 private def effects (walk : Walk) (step : Arg.Step) : List String :=
   let map := walk.frame.reading.map
   ((map.attacks.filter fun attack =>
@@ -141,9 +135,9 @@ private def effects (walk : Walk) (step : Arg.Step) : List String :=
       if how == .undermine then none else some s!"the critical question {number} of the reader"
     | none => none)
 
-/-- The findings of `ARG-STRICT-UNPROVED`: a step that the text presents as necessary, with
-no verdict of the logic, and with an attack that has an effect on it for this reason. A step
-that the logic refutes has the findings of the logic. -/
+/-- Findings of `ARG-STRICT-UNPROVED`: a step that the text presents as necessary and that has
+no logic verdict, with an attack that takes effect on it for that reason. A step that the
+logic refutes gets the findings of the logic instead. -/
 def unprovedFindings (walk : Walk) : List Finding :=
   walk.frame.reading.map.steps.filterMap fun step =>
     let isOpen := step.mode == .deductive && !step.isStrict walk.verdicts &&
@@ -157,13 +151,13 @@ def unprovedFindings (walk : Walk) : List Finding :=
          s!"{joined found} {if found.length == 1 then "has" else "have"} an effect on it.")
         [("step", .text step.id)] (walk.annotators (walk.markerOf step).toList)
 
-/-- The findings of the checks of the support of the steps. -/
+/-- Findings of all step-support checks. -/
 def supportFindings (walk : Walk) : List Finding :=
   questionFindings walk ++ thinFindings walk ++ wordFindings walk ++ unprovedFindings walk
 
-/-- The labels of the steps of the reading of a walk, in the order of the steps: the id of a
-step, its label under the attacks of the map, and its label with the critical questions that
-the reader raises. -/
+/-- Labels of the steps of the walk's reading, in step order: each step id with its label
+under the attacks of the map, and its label once the reader's critical questions are
+added. -/
 def labelsOf (walk : Walk) : List (String × Arg.Label × Arg.Label) :=
   let map := walk.frame.reading.map
   ((map.labels walk.verdicts).zip (map.labelsWithQuestions walk.verdicts)).map

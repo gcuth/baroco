@@ -17,7 +17,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "at": {
-      "description": "The time at which the call ended, in UTC.",
+      "description": "When the call ended, in UTC.",
       "type": "string",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
     },
@@ -27,19 +27,19 @@
       "minLength": 1
     },
     "seconds": {
-      "description": "The duration of the call.",
+      "description": "Duration of the call, in seconds.",
       "type": "number",
       "minimum": 0
     },
     "outcome": {
-      "description": "`result`: the tool gave a result. `error`: the tool gave an error, because the input was not valid or because the tool has a fault.",
+      "description": "`result`: the tool returned a result. `error`: the tool returned an error, either because the input was invalid or because the tool has a fault.",
       "enum": [
         "result",
         "error"
       ]
     },
     "message": {
-      "description": "Only for an error: the text of the error.",
+      "description": "The error message. Present if and only if `outcome` is `error`.",
       "type": "string",
       "minLength": 1
     }

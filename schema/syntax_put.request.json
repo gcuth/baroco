@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:syntax_put.request",
   "title": "Request of syntax_put",
-  "description": "Validate the syntax annotation of one paragraph of a version of a document by one reader. The paragraph must have a word.",
+  "description": "Validate one reader's syntax annotation of one paragraph of a version of a document. The paragraph must have at least one word.",
   "type": "object",
   "required": [
     "schema",
@@ -24,18 +24,18 @@
     },
     "blocks": {
       "$ref": "urn:baroco:schema:blocks",
-      "description": "The record of layer L0 of the version."
+      "description": "The version's layer L0 record."
     },
     "para": {
       "$ref": "urn:baroco:schema:common#/$defs/paraId",
-      "description": "The paragraph of the annotation."
+      "description": "The annotated paragraph."
     },
     "reader": {
       "$ref": "urn:baroco:schema:common#/$defs/reader",
       "description": "The reader who made the annotation."
     },
     "conllu": {
-      "description": "The annotation as CoNLL-U text: one row of ten columns for each word of the paragraph, with a tab between each two columns; a blank line after each sentence; ids that start at 1 in each sentence; the head 0 for the root. A line that starts with `#` is a comment. A range line such as `2-3` gives the form of a token of two words. The column MISC can give a second analysis: `Alt=<head>:<relation>:<live|remote>`.",
+      "description": "The annotation as CoNLL-U text: one row of ten tab-separated columns for every word of the paragraph; a blank line after every sentence; ids that start at 1 in every sentence; head 0 for the root. A line that starts with `#` is a comment. A range line such as `2-3` gives the form of a token of two words. The MISC column can give a second analysis: `Alt=<head>:<relation>:<live|remote>`.",
       "type": "string"
     },
     "log": {
@@ -60,7 +60,7 @@
           "type": "null"
         }
       ],
-      "description": "The syntax annotations that the workspace has for the version. The annotation in force for a paragraph is that of the first reader in the order of the names, so an annotation of another reader can stay in force after this call."
+      "description": "The syntax annotations that the workspace holds for the version. The annotation in force for a paragraph is that of the reader whose name sorts first, so another reader's annotation can stay in force after this call."
     }
   }
 }

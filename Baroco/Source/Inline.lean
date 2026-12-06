@@ -2,57 +2,55 @@ import Baroco.Sort
 import Baroco.Source.Bytes
 
 /-!
-# Markup inside a block
+# Inline markup
 
-A block of text has markup: the marker of the block, and inline spans. This
-module names the kinds of markup and finds the inline spans of a text.
+A text block carries markup: the block marker, and inline spans. This module
+names the kinds of markup and finds the inline spans of a text.
 
-The specification names eight kinds of inline span. Three of them hold text
-between delimiters, and the tokenizer reads this text: emphasis, strong
-emphasis and a link. The other five are opaque, and the tokenizer does not
-read them: a code span, a citation, a footnote reference, mathematics and an
-HTML comment.
+There are eight kinds of inline span. Three hold text between delimiters, and
+the tokenizer reads that text: emphasis, strong emphasis and links. The other
+five are opaque, and the tokenizer skips them: code spans, citations, footnote
+references, mathematics and HTML comments.
 
-The scanner reads the part of the inline syntax of CommonMark and of pandoc
-that argumentative prose uses, with rules that are simple to state:
+The scanner reads the part of CommonMark and pandoc inline syntax that
+argumentative prose uses, with rules that are simple to state:
 
 * A backslash before a punctuation mark makes the mark plain text.
-* A code span is between two runs of backticks of one length.
-* Mathematics is between two characters `$`, where no space follows the first
-  and no space is before the second, and no digit follows the second. It is
-  also between two runs `$$`.
-* An HTML comment is from `<!--` to `-->`.
+* A code span lies between two backtick runs of the same length.
+* Mathematics lies between two `$` characters, where no space follows the
+  first, no space precedes the second, and no digit follows the second. It
+  also lies between two `$$` runs.
+* An HTML comment runs from `<!--` to `-->`.
 * A footnote reference is `[^label]`.
-* A citation is a pair of square brackets with `@key` in it and no `(` after
-  it, as in `[@smith2020, p. 12]`. A key with no brackets, `@smith2020`, is a
-  citation too, if no letter and no digit is before the `@`.
+* A citation is a pair of square brackets that contains `@key` and is not
+  followed by `(`, as in `[@smith2020, p. 12]`. A key without brackets,
+  `@smith2020`, is also a citation if no letter or digit comes before the `@`.
 * A link is `[text](destination)`. An autolink is `<scheme:...>`.
-* Emphasis is between two characters `*` or two characters `_`, and strong
-  emphasis is between two runs `**` or `__`. No space follows the opening
-  delimiter, and no space is before the closing delimiter. A delimiter `_`
-  inside a word is plain text. A run of three delimiters or more is plain
-  text.
+* Emphasis lies between two `*` or two `_` characters, and strong emphasis
+  between two `**` or `__` runs. No space follows the opening delimiter, and
+  no space precedes the closing one. A `_` delimiter inside a word is plain
+  text. A run of three or more delimiters is plain text.
 
-Markup that is not complete is plain text: the tokenizer reads it.
+Incomplete markup is plain text, and the tokenizer reads it.
 -/
 
 namespace Baroco.Source
 
 /-- The kind of a stretch of markup in a block. -/
 inductive MarkKind where
-  /-- The marker of a block: `#` of a heading, `>` of a block quotation, the bullet or the
+  /-- A block marker: the `#` of a heading, the `>` of a block quotation, the bullet or
   number of a list item, or the label of a footnote definition. -/
   | marker
-  /-- Emphasis: its first byte and its last byte are delimiters. -/
+  /-- Emphasis: its first and last bytes are delimiters. -/
   | emph
-  /-- Strong emphasis: its first two bytes and its last two bytes are delimiters. -/
+  /-- Strong emphasis: its first two and last two bytes are delimiters. -/
   | strong
-  /-- A link. The byte at the offset `textEnd` ends the text of the link; the bytes from
-  there on, and the first byte, are markup. -/
+  /-- A link. The link text ends at byte offset `textEnd`; the first byte and every byte
+  from `textEnd` on are markup. -/
   | link (textEnd : Nat)
   /-- A code span. -/
   | code
-  /-- A citation in the form of pandoc. -/
+  /-- A pandoc-style citation. -/
   | cite
   /-- A footnote reference. -/
   | note
@@ -62,7 +60,7 @@ inductive MarkKind where
   | comment
   deriving DecidableEq, Repr
 
-/-- The name of a kind of markup on the wire. -/
+/-- Name of a kind of markup on the wire. -/
 def MarkKind.name : MarkKind → String
   | .marker => "marker"
   | .emph => "emph"
@@ -74,8 +72,8 @@ def MarkKind.name : MarkKind → String
   | .math => "math"
   | .comment => "comment"
 
-/-- A stretch of a block that is markup or that holds markup. The offsets are byte offsets
-from the first byte of the block. -/
+/-- A stretch of a block that is or contains markup. Offsets count bytes from the start of the
+block. -/
 structure Mark where
   /-- The offset of the first byte. -/
   start : Nat
@@ -85,8 +83,8 @@ structure Mark where
   kind : MarkKind := .marker
   deriving DecidableEq, Repr
 
-/-- The stretches of bytes of a mark that are not text. For emphasis, strong emphasis and a
-link, these are the delimiters. For each other kind, it is the whole mark. -/
+/-- The byte stretches of a mark that are not text: the delimiters for emphasis, strong
+emphasis and links, and the whole mark for every other kind. -/
 def Mark.hidden (mark : Mark) : List (Nat × Nat) :=
   match mark.kind with
   | .emph => [(mark.start, mark.start + 1), (mark.stop - 1, mark.stop)]
@@ -94,50 +92,52 @@ def Mark.hidden (mark : Mark) : List (Nat × Nat) :=
   | .link textEnd => [(mark.start, mark.start + 1), (textEnd, mark.stop)]
   | _ => [(mark.start, mark.stop)]
 
-/-- The stretches of bytes of some marks that are not text, in order. -/
+/-- The byte stretches of some marks that are not text, in order. -/
 def hiddenBytes (marks : List Mark) : List (Nat × Nat) :=
   sortBy (fun first second => first.1 < second.1) (marks.flatMap Mark.hidden)
 
-/-! ## Searches in the characters after a place -/
+/-! ## Forward searches -/
 
-/-- The number of characters before the first place where the characters `run` are, if there
-is such a place. -/
+/-- The number of characters before the first occurrence of `run`, if there is one. -/
 def indexOfRun (run : List Char) : List Char → Option Nat
   | [] => if run.isEmpty then some 0 else none
   | c :: rest =>
     if run.isPrefixOf (c :: rest) then some 0 else (indexOfRun run rest).map (· + 1)
 
 /-- The number of characters before the first run of exactly `length` backticks, if there is
-such a run. `inRun` says that the character before is a backtick. -/
+one. `inRun` records that the previous character is a backtick. -/
 private def indexOfTicks (length : Nat) (inRun : Bool) : List Char → Option Nat
   | [] => none
   | c :: rest =>
     if c == '`' && !inRun && ((c :: rest).takeWhile (· == '`')).length == length then some 0
     else (indexOfTicks length (c == '`') rest).map (· + 1)
 
-/-- The number of characters before the character `$` that closes mathematics: no space is
-before it, and no digit follows it. `before` is the character before the first character. -/
+/-- The number of characters before the `$` that closes mathematics: the first `$` with no
+space before it and no digit after it. `before` is the character just before the first
+one. -/
 private def indexOfDollar (before : Char) : List Char → Option Nat
   | [] => none
   | c :: rest =>
     if c == '$' && !isSpace before && !(rest.head?.any Char.isDigit) then some 0
     else (indexOfDollar c rest).map (· + 1)
 
-/-- Is `c` a character of a citation key after its first character? -/
+/-- Whether `c` can occur in a citation key after its first character. -/
 def isKeyChar (c : Char) : Bool := c.isAlphanum || "_-:.".toList.contains c
 
-/-- Do the characters have a citation key: `@` and a letter, a digit or `_`? -/
+/-- Whether the characters start with a citation key: `@` followed by a letter, a digit or
+`_`. -/
 private def hasKey : List Char → Bool
   | '@' :: c :: _ => c.isAlphanum || c == '_'
   | _ => false
 
-/-- Is a citation key in the characters? -/
+/-- Whether the characters contain a citation key. -/
 private def hasKeyIn : List Char → Bool
   | [] => false
   | c :: rest => hasKey (c :: rest) || hasKeyIn rest
 
-/-- The number of characters of an autolink at the start of the characters: `<`, a scheme of
-two letters or more, `:`, characters that are not spaces and not `<`, and `>`. -/
+/-- The length in characters of the autolink at the start of the characters, if any: `<`, a
+scheme of at least two letters, `:`, characters that are neither spaces nor angle brackets,
+and `>`. -/
 private def autolinkLength (chars : List Char) : Option Nat :=
   match chars with
   | '<' :: rest =>
@@ -151,9 +151,9 @@ private def autolinkLength (chars : List Char) : Option Nat :=
     | _ => none
   | _ => none
 
-/-! ## The scanner -/
+/-! ## Scanner -/
 
-/-- A delimiter of emphasis that is open: its character, its length and its place. -/
+/-- An open emphasis delimiter: its character, length and position. -/
 private structure Opener where
   /-- The character: `*` or `_`. -/
   mark : Char
@@ -166,28 +166,28 @@ private structure Opener where
 private structure Scan where
   /-- The byte offset of the character. -/
   offset : Nat
-  /-- The character before, if there is one. -/
+  /-- The previous character, if there is one. -/
   before : Option Char
-  /-- The delimiters of emphasis that are open, the last one first. -/
+  /-- The open emphasis delimiters, most recent first. -/
   openers : List Opener := []
-  /-- The marks that the scanner found, in any order. -/
+  /-- The marks found so far, in no particular order. -/
   found : List Mark := []
 
-/-- The state after the scanner went past `count` characters of `chars` as plain text or as
-a mark. -/
+/-- Advances the scanner past the first `count` characters of `chars`, as plain text or as a
+mark. -/
 private def Scan.past (scan : Scan) (chars : List Char) (count : Nat) : Scan :=
   let passed := chars.take count
   { scan with offset := scan.offset + byteLength passed, before := passed.getLast? <|> scan.before }
 
-/-- The state after the scanner found the mark of the kind `kind` in the first `count`
-characters of `chars`. -/
+/-- Records the first `count` characters of `chars` as a mark of kind `kind`, and advances
+past them. -/
 private def Scan.mark (scan : Scan) (chars : List Char) (count : Nat) (kind : MarkKind) : Scan :=
   let after := scan.past chars count
   { after with found := { start := scan.offset, stop := after.offset, kind } :: after.found }
 
-/-- The state after a run of `length` delimiters `mark` of emphasis. The run closes the last
-open delimiter of its character and its length, if it can close; if not, it opens, if it can
-open. `after` is the character after the run. -/
+/-- Handles a run of `length` emphasis delimiters `mark`. The run closes the most recent open
+delimiter with the same character and length, if it can close; otherwise it opens a new one,
+if it can open. `after` is the character after the run. -/
 private def Scan.delimiter (scan : Scan) (mark : Char) (length : Nat) (after : Option Char) :
     Scan :=
   let stop := scan.offset + length
@@ -213,18 +213,18 @@ private def Scan.delimiter (scan : Scan) (mark : Char) (length : Nat) (after : O
     else next
 
 /--
-The marks of some characters. `fuel` is at least the number of the characters.
+Scans characters for marks. `fuel` must be at least the number of characters.
 
-A step reads one character or one mark. The text of a link is scanned by
-itself, so emphasis does not go across the end of a link.
+Every step reads one character or one mark. The text of a link is scanned on
+its own, so emphasis never crosses the end of a link.
 -/
 private def scanFrom : Nat → Scan → List Char → List Mark
   | 0, scan, _ | _, scan, [] => scan.found
   | fuel + 1, scan, c :: rest =>
     let chars := c :: rest
-    /- Go on after `count` characters of plain text. -/
+    /- Continues after `count` characters of plain text. -/
     let plain (count : Nat) : List Mark := scanFrom fuel (scan.past chars count) (chars.drop count)
-    /- Go on after a mark of `count` characters. -/
+    /- Continues after a mark of `count` characters. -/
     let marked (count : Nat) (kind : MarkKind) : List Mark :=
       scanFrom fuel (scan.mark chars count kind) (chars.drop count)
     match c with
@@ -282,10 +282,10 @@ private def scanFrom : Nat → Scan → List Char → List Mark
       scanFrom fuel (scan.delimiter c length (chars.drop length).head?) (chars.drop length)
     | _ => plain 1
 where
-  /-- Is `c` an ASCII punctuation mark or symbol, which a backslash can escape? -/
+  /-- Whether `c` is an ASCII punctuation mark or symbol, which a backslash can escape. -/
   isSymbolChar (c : Char) : Bool := c.toNat < 128 && !c.isAlphanum && !isSpace c
 
-/-- The inline marks of a text, in the order of their first bytes. -/
+/-- Finds the inline marks of a text, ordered by their first bytes. -/
 def inlineMarks (text : List Char) : List Mark :=
   sortBy (fun first second => first.start < second.start)
     (scanFrom text.length { offset := 0, before := none } text)

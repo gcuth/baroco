@@ -1330,7 +1330,7 @@
     "id": "r09",
     "class": "relational",
     "status": "valid",
-    "name": "the first cause (the specification, appendix C)",
+    "name": "the first cause (the second step of the worked example)",
     "text": "One thing caused each event. If a thing caused each event, it existed before each other thing. So one thing existed before each other thing.",
     "sig": {
       "preds": {

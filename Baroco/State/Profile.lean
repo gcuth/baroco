@@ -1,44 +1,39 @@
 import Baroco.Source.Token
 
 /-!
-# Profiles: the readers that a check assumes
+# Profiles
 
-A text is coherent for a reader. The reader of a specialist journal knows the
-terms of the field, and a sceptic accepts no claim on the word of the author.
-A profile describes such a reader (the specification, section 10.1). It has
-two lists:
+A profile describes the reader that a coherence check assumes. A text is coherent only for
+some reader: the reader of a specialist journal knows the terms of the field, while a sceptic
+accepts no claim on the author's word alone. A profile has two lists:
 
-* the background terms: the technical terms that the reader knows, so that
-  the text can use them with no definition;
-* the sorts of ground that count as support for a proposition. A proposition
-  that no step concludes is established for the reader if the reader accepts
-  its ground.
+* the background terms: technical terms the reader already knows, so the text can use them
+  without a definition;
+* the sorts of ground that count as support. A proposition that no step concludes is
+  established for the reader if the reader accepts its ground.
 
-A ground says why a reader can take a proposition as established: the reader
-knows it (`background`), the text defines it (`defined`), a step of the map
-with a premise concludes it (`argued`), the text gives a source or an example
-for it (`sourced`, `exemplified`), the author asserts it and gives nothing
-more (`bare`), or the text supposes it for the sake of an argument
-(`supposed`).
+A ground says why a reader can take a proposition as established: the reader already knows it
+(`background`), the text defines it (`defined`), a step of the map with at least one premise
+concludes it (`argued`), the text gives a source or an example for it (`sourced`,
+`exemplified`), the author asserts it and offers nothing more (`bare`), or the text supposes
+it for the sake of argument (`supposed`).
 
-The specification also names, as a third part of a profile, the fact that a
-bare claim of the author is acceptable. This fact is in the list of the
-sorts: a profile accepts a bare claim if and only if it names the sort
-`bare`. So a profile cannot say the two things in two ways.
+Whether the reader accepts a bare claim by the author is not a separate setting: a profile
+accepts bare claims if and only if it lists the sort `bare`. That way a profile cannot say the
+same thing in two ways.
 
-Three profiles are in the directory `profiles/`: `specialist`, `layperson`
-and `sceptic`.
+The directory `profiles/` contains three profiles: `specialist`, `layperson` and `sceptic`.
 -/
 
 namespace Baroco.State
 
 /-- The ground of a proposition for a reader: why the reader can take it as established. -/
 inductive Ground where
-  /-- The reader knows it before the text. -/
+  /-- The reader knows it before reading the text. -/
   | background
   /-- The text defines it. -/
   | defined
-  /-- A step of the map with a premise concludes it: the id of the step. -/
+  /-- A step of the map with at least one premise concludes it; carries the step id. -/
   | argued (step : String)
   /-- The text gives a source for it. -/
   | sourced
@@ -52,7 +47,8 @@ inductive Ground where
 
 namespace Ground
 
-/-- The name of the sort of a ground. A step of each id gives the same sort. -/
+/-- Name of the sort of a ground. Every `argued` ground has the same sort, whatever its
+step. -/
 def name : Ground → String
   | .background => "background"
   | .defined => "defined"
@@ -62,7 +58,7 @@ def name : Ground → String
   | .bare => "bare"
   | .supposed => "supposed"
 
-/-- The names of the sorts of ground, in the order of the specification. -/
+/-- Names of all sorts of ground. -/
 def names : List String :=
   ["background", "defined", "argued", "sourced", "exemplified", "bare", "supposed"]
 
@@ -70,24 +66,23 @@ end Ground
 
 /-- A profile: an assumed reader. -/
 structure Profile where
-  /-- The name of the profile, such as `sceptic`. -/
+  /-- Name of the profile, such as `sceptic`. -/
   name : String
-  /-- The background terms: the technical terms that the reader knows, each as the key of a
-  form. -/
+  /-- Background terms: the technical terms the reader knows, each as the key of a form. -/
   background : List String := []
-  /-- The names of the sorts of ground that count as support for the reader. -/
+  /-- Names of the sorts of ground that count as support for the reader. -/
   grounds : List String
   deriving DecidableEq, Repr
 
 namespace Profile
 
-/-- Does the ground count as support for the reader of the profile? -/
+/-- Whether the ground counts as support for the reader of the profile. -/
 def accepts (profile : Profile) (ground : Ground) : Bool := profile.grounds.contains ground.name
 
-/-- Is a bare claim of the author acceptable for the reader of the profile? -/
+/-- Whether the reader of the profile accepts a bare claim by the author. -/
 def acceptsBare (profile : Profile) : Bool := profile.accepts .bare
 
-/-- Does the reader of the profile know the term? A term is compared by its key. -/
+/-- Whether the reader of the profile knows the term. Terms are compared by key. -/
 def knows (profile : Profile) (term : String) : Bool :=
   profile.background.contains (Source.formKey term)
 

@@ -19,7 +19,7 @@
       "type": "string"
     },
     "title": {
-      "description": "A title. The id of the document takes its name from the title.",
+      "description": "A title for the document. The document id takes its name from the title.",
       "type": [
         "string",
         "null"
@@ -40,7 +40,7 @@
           "type": "null"
         }
       ],
-      "description": "The registered source texts. Without a source text, the rule `STY-Q02` does not run. The MCP server reads the files `sources/<key>.txt` of the workspace."
+      "description": "The registered source texts. Without any, the rule `STY-Q02` does not run. The MCP server reads them from `sources/<key>.txt` in the workspace."
     }
   }
 }

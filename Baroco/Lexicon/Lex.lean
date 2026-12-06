@@ -2,46 +2,46 @@ import Baroco.Lexicon.Trigger
 import Baroco.Source.Token
 
 /-!
-# The lexicon
+# Lexicon
 
-The lexicon declares word classes as data. A style rule names a class, so a
-change to the banned words is a change of data, not of code.
+The lexicon declares word classes as data. A style rule names a class, so
+changing the list of banned words changes data, not code.
 
-A member of a class is one of three kinds: a form in lower case; a multiword
-entry, which is a list of forms; or a lemma with a part of speech, such as
+A class member is one of three kinds: a lower-case form; a multiword entry,
+which is a list of forms; or a lemma with a part of speech, such as
 `leverage/VERB`. An entry with a part of speech applies only when a syntax
-annotation gives lemmas and parts of speech. With such an annotation, a form
-is also compared with the lemma of a word.
+annotation supplies lemmas and parts of speech. With such an annotation, a
+form is also matched against a word's lemma.
 
-The lexicon writes each form as its key (`Source.formKey`): ASCII letters in
-lower case and, in a form of two characters or more, the typewriter apostrophe
-and the hyphen-minus. A word of a text is compared by the key of its form, so
+Every form is stored as its key (`Source.formKey`): lower-case ASCII letters
+and, in forms of two or more characters, the typewriter apostrophe and the
+hyphen-minus. Words of a text are compared by the key of their form, so
 `Here’s` matches `here` and `'s`.
 
 Three lexicon documents merge: the base lexicon holds the closed classes for
-every text, the house lexicon holds the additions of the owner, and the local
-lexicon holds the decisions for one workspace. A later document adds members.
-It removes a member of a class only with an explicit drop, and each report
-lists the drops.
+every text, the house lexicon holds the owner's additions, and the local
+lexicon holds the decisions for one workspace. A later document adds members;
+it removes a member only by an explicit drop, and every report lists the
+drops.
 
-The lexicon also gives a register to a word: `technical`, `proper`, `rare` or
-`plain`. A document can name the reader who decided a register.
+The lexicon also assigns a register to a word: `technical`, `proper`, `rare`
+or `plain`. A document can name the reader who decided a register.
 
 A text can use a technical term in more than one sense. The lexicon then
-names the senses of the word, each with an id: a decision about one document,
-as a register is.
+lists the word's senses, each with an id; like a register, this is a decision
+about one document.
 
-The lexicon holds the triggers too: the forms that raise an obligation
+The lexicon also holds the triggers: the forms that raise an obligation
 (`Baroco.Lexicon.Trigger`).
 -/
 
 namespace Baroco
 
-/-- A member of a class of the lexicon. -/
+/-- A member of a lexicon class. -/
 inductive Member where
-  /-- The key of a form, such as `delve`. -/
+  /-- Key of a form, such as `delve`. -/
   | form (form : String)
-  /-- A multiword entry: keys of forms that follow each other in the text. -/
+  /-- A multiword entry: keys of forms that occur in sequence in the text. -/
   | phrase (forms : List String)
   /-- A lemma with a part of speech, such as `leverage/VERB`. -/
   | tagged (lemma upos : String)
@@ -49,16 +49,16 @@ inductive Member where
 
 instance : Coe String Member := ⟨Member.form⟩
 
-/-- A member as text for a reader: the form, the forms of a multiword member with spaces
-between them, or the lemma and the part of speech with `/` between them. -/
+/-- Displays a member: the form itself, the forms of a multiword entry separated by spaces, or
+the lemma and part of speech separated by `/`. -/
 def Member.text : Member → String
   | .form single => single
   | .phrase several => " ".intercalate several
   | .tagged lemma upos => s!"{lemma}/{upos}"
 
-/-- The register of a word: a decision about a word that is not a common word. -/
+/-- Register of a word: a decision about a word that is not in common use. -/
 inductive Register where
-  /-- A term of a field. The text must define it or the reader must know it. -/
+  /-- A term of a field. Either the text defines it or the reader must know it. -/
   | technical
   /-- A proper name. -/
   | proper
@@ -75,137 +75,136 @@ def Register.toString : Register → String
   | .rare => "rare"
   | .plain => "plain"
 
-/-- Each register. -/
+/-- All registers. -/
 def Register.all : List Register := [.technical, .proper, .rare, .plain]
 
-/-- The register with the name `name`. -/
+/-- Parses a register from its name. -/
 def Register.parse (name : String) : Option Register := Register.all.find? (·.toString == name)
 
 /-- A lexicon: word classes, registers of words, and the members that were dropped. -/
 structure Lexicon where
-  /-- The classes, each with its name and its members. -/
+  /-- The classes, each with its name and members. -/
   classes : List (String × List Member)
-  /-- The register of each word that has one. A word is the key of a form. -/
+  /-- Register of every word that has one. A word here is the key of a form. -/
   register : List (String × Register) := []
-  /-- The drops: each names a class and a member that is not in the class any more. -/
+  /-- The drops: each names a class and a member that is no longer in it. -/
   drops : List (String × Member) := []
-  /-- Who decided the register of a word: the name of a reader, for each word whose decision
-  has a name. -/
+  /-- Who decided a word's register: a reader's name, for every word whose decision names
+  one. -/
   decided : List (String × String) := []
-  /-- The senses of each word that the text uses in more than one sense: the id of each
-  sense. A word is the key of a form. -/
+  /-- Sense ids of every word that the text uses in more than one sense. A word here is the
+  key of a form. -/
   senses : List (String × List String) := []
-  /-- Who added a member to a class: the class, the member and the name of the reader, for
-  each member that a reader added. -/
+  /-- Who added a member to a class: the class, the member and the reader's name, for every
+  member that a reader added. -/
   added : List (String × Member × String) := []
-  /-- The triggers: the forms that raise an obligation. -/
+  /-- The triggers: forms that raise an obligation. -/
   triggers : List Trigger := []
   deriving DecidableEq, Repr
 
 namespace Lexicon
 
-/-- The lexicon with no class. -/
+/-- The lexicon with no classes. -/
 def empty : Lexicon := { classes := [] }
 
-/-- The members of the class `name`. A class that the lexicon does not have has no member. -/
+/-- Members of class `name`. A class that the lexicon lacks has no members. -/
 def entries (lexicon : Lexicon) (name : String) : List Member :=
   (lexicon.classes.lookup name).getD []
 
-/-- The members of the class `name` that are single forms. -/
+/-- Members of class `name` that are single forms. -/
 def members (lexicon : Lexicon) (name : String) : List String :=
   (lexicon.entries name).filterMap fun entry => match entry with
     | .form form => some form
     | _ => none
 
-/-- The members of the class `name` that are multiword entries. -/
+/-- Members of class `name` that are multiword entries. -/
 def phrases (lexicon : Lexicon) (name : String) : List (List String) :=
   (lexicon.entries name).filterMap fun entry => match entry with
     | .phrase forms => some forms
     | _ => none
 
-/-- The members of the class `name` that are a lemma with a part of speech: the key of the
-lemma and the name of the part of speech. -/
+/-- Members of class `name` that are a lemma with a part of speech, as pairs of the lemma's
+key and the part of speech. -/
 def tagged (lexicon : Lexicon) (name : String) : List (String × String) :=
   (lexicon.entries name).filterMap fun entry => match entry with
     | .tagged lemma upos => some (lemma, upos)
     | _ => none
 
-/-- Is `form` a member of the class `name`? The form is compared by its key. -/
+/-- Whether `form` is a member of class `name`. The form is compared by its key. -/
 def has (lexicon : Lexicon) (name form : String) : Bool :=
   (lexicon.members name).contains (Source.formKey form)
 
 /--
-The numbers of the members of the class `name` that are single forms
-(`Source.codeOfKey`).
+Codes (`Source.codeOfKey`) of the members of class `name` that are single
+forms.
 
-A check that reads each word of a text compares the number of the key of the
-word (`Word.code`) with these numbers, and not the strings: the kernel of
-Lean compares numbers fast. Such a check gets the numbers one time, before it
+A check that reads every word of a text compares the code of each word's key
+(`Word.code`) with these codes instead of comparing strings, because the Lean
+kernel compares numbers fast. Such a check computes the codes once, before it
 reads the words.
 -/
 def formCodes (lexicon : Lexicon) (name : String) : List Nat :=
   (lexicon.members name).map Source.codeOfKey
 
-/-- The numbers of the forms of each multiword member of the class `name`. -/
+/-- Codes of the forms of every multiword member of class `name`. -/
 def phraseCodes (lexicon : Lexicon) (name : String) : List (List Nat) :=
   (lexicon.phrases name).map (·.map Source.codeOfKey)
 
-/-- The numbers of the words with the register `technical`: the declared terms. -/
+/-- Codes of the words with the register `technical`: the declared terms. -/
 def termCodes (lexicon : Lexicon) : List Nat :=
   (lexicon.register.filter (·.2 == .technical)).map fun (key, _) => Source.codeOfKey key
 
-/-- The number of entries with a part of speech. Without a syntax annotation, these entries
-do not apply. -/
+/-- Number of entries with a part of speech. Without a syntax annotation, these entries do
+not apply. -/
 def taggedCount (lexicon : Lexicon) : Nat :=
   ((lexicon.classes.flatMap (·.2)).filter fun entry => match entry with
     | .tagged _ _ => true
     | _ => false).length
 
-/-- `members` and each of `more` that is not yet in the list. -/
+/-- Appends to `members` every member of `more` that is not already there. -/
 private def union (members more : List Member) : List Member :=
   more.foldl (fun all member => if all.contains member then all else all ++ [member]) members
 
-/-- The classes `classes` with the members `more` added to the class `name`. -/
+/-- Adds the members `more` to class `name`, appending the class if it is missing. -/
 private def addClass (classes : List (String × List Member)) (name : String)
     (more : List Member) : List (String × List Member) :=
   if classes.any (·.1 == name) then
     classes.map fun (other, members) => (other, if other == name then union members more else members)
   else classes ++ [(name, union [] more)]
 
-/-- The register of a word, compared by its key. -/
+/-- Register of a word, compared by its key. -/
 def registerOf (lexicon : Lexicon) (form : String) : Option Register :=
   lexicon.register.lookup (Source.formKey form)
 
-/-- The ids of the senses of a word, compared by its key. A word with one sense has none. -/
+/-- Sense ids of a word, compared by its key. A word with one sense has none. -/
 def sensesOf (lexicon : Lexicon) (form : String) : List String :=
   (lexicon.senses.lookup (Source.formKey form)).getD []
 
-/-- Is the word a declared term: has it the register `technical`? -/
+/-- Whether the word is a declared term, that is, has the register `technical`. -/
 def isTerm (lexicon : Lexicon) (form : String) : Bool :=
   lexicon.registerOf form == some .technical
 
-/-- The reader who decided the register of a word, compared by its key, if the decision has
-the name of a reader. -/
+/-- Reader who decided the register of a word, compared by its key, if the decision names a
+reader. -/
 def deciderOf (lexicon : Lexicon) (form : String) : Option String :=
   lexicon.decided.lookup (Source.formKey form)
 
-/-- The classes without the dropped members. -/
+/-- Removes the dropped members from the classes. -/
 private def withoutDropped (classes : List (String × List Member))
     (drops : List (String × Member)) : List (String × List Member) :=
   classes.map fun (name, members) =>
     (name, members.filter fun member => !drops.contains (name, member))
 
 /--
-The lexicon with the content of both.
+Merges a later lexicon, `addition`, into an earlier one.
 
-The later lexicon `addition` adds classes and members, replaces the register
-of a word, and adds drops. A dropped member is in no class of the result, also
-when the later lexicon adds it again. With the register of a word, the later
-lexicon also replaces who decided it. The later lexicon replaces the senses of
-a word too. The readers who added members are those
-of both, with those of the later lexicon first. The later lexicon replaces a
-trigger of the same kind with the same forms, and its other triggers come
-after those of the earlier lexicon.
+The later lexicon adds classes and members, replaces word registers, and adds
+drops. A dropped member is in no class of the result, even when the later
+lexicon adds it again. Where the later lexicon replaces a word's register, it
+also replaces who decided it. It replaces a word's senses too. The readers who
+added members come from both, the later lexicon's first. A later trigger
+replaces every earlier trigger of the same kind with the same forms: the
+result lists the earlier lexicon's remaining triggers, then all later ones.
 -/
 def merge (lexicon addition : Lexicon) : Lexicon :=
   let drops := lexicon.drops ++ addition.drops.filter (!lexicon.drops.contains ·)

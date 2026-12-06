@@ -5,39 +5,40 @@ import Baroco.Read.Unit
 import Baroco.Report.Finding
 
 /-!
-# The discharge of the obligations by a reading
+# Discharging obligations
 
-A reading discharges an obligation with an answer of the form of its kind, or
-with a reason from the closed list of the kind (the specification, sections
-8.1 and 8.3). The units of a reading discharge an obligation of the kind
-`UNIT`: a unit that shares a word with the words of the obligation.
+A reading discharges an obligation either with an answer of the form its kind
+requires, or with a reason from the kind's closed list. A reading's units
+discharge `UNIT` obligations: any unit that shares a word with the
+obligation's words will do.
 
-The findings:
+Findings:
 
 * `OBL-OPEN`, an error: an obligation with no answer, in a paragraph that the
-  reading reads. The check `READ-COVER` reports an open obligation of the
-  kind `UNIT`, so this check does not.
-* `OBL-UNKNOWN`, a warning: an answer to no obligation of the document. The
-  id can be wrong, or a later syntax annotation removed the obligation.
+  reading reads. `READ-COVER` reports open `UNIT` obligations, so this check
+  skips them.
+* `OBL-UNKNOWN`, a warning: an answer that matches no obligation of the
+  document. The id may be wrong, or a later syntax annotation may have
+  removed the obligation.
 * `OBL-ANTE`, an error: the antecedent of a reference does not start before
-  the word, and the answer does not say that the reference is cataphoric.
-* `OBL-ORDER`, an error: the order of an answer of the kind `SCOPE` names a
-  word that is not the first word of a scope-bearing item of the obligation.
-* `OBL-SENSE`, an error: an answer of the kind `TERM` names a sense that the
-  lexicon does not give to the term of the obligation.
+  the word, and the answer does not mark the reference as cataphoric.
+* `OBL-ORDER`, an error: the order in a `SCOPE` answer names a word that is
+  not the first word of one of the obligation's scope-bearing items.
+* `OBL-SENSE`, an error: a `TERM` answer names a sense that the lexicon does
+  not assign to the obligation's term.
 
-An open obligation that only the syntax annotation of its paragraph raises
-rests on that annotation too.
+An open obligation that only its paragraph's syntax annotation raises also
+rests on that annotation.
 
-`tally` gives the numbers for a report: for each kind, the obligations, the
-reasons for no answer, and the obligations with no answer.
+`tally` computes the counts for a report: for each kind, the number of
+obligations, of reasons for no answer, and of obligations with no answer.
 
-A reader can read a part of a document: the reading reads the paragraphs in
-which it has a unit or an answer, and only an obligation of these paragraphs
-can be open for it.
+A reader can read part of a document: a reading reads the paragraphs where it
+has a unit or an answer, and only obligations in those paragraphs can be open
+for it.
 
-The functions of the findings take the obligations of the document, so that a
-caller computes them one time.
+The finding functions take the document's obligations as an argument, so
+that a caller computes them once.
 -/
 
 namespace Baroco.Oblig
@@ -50,20 +51,20 @@ open Baroco.Report
 inductive State where
   /-- The reading answers the obligation. -/
   | answered
-  /-- The reading says that the question does not apply, with a reason. -/
+  /-- The reading says, with a reason, that the question does not apply. -/
   | na (reason : NaReason)
-  /-- The reading has no answer of the form of the kind. -/
+  /-- The reading has no answer of the form the kind requires. -/
   | unanswered
   deriving DecidableEq, Repr
 
-/-- Does an answer have the form of a kind: a reason of the closed list of the kind, or a
-body of the kind whose alternatives are of the kind too? -/
+/-- Whether an answer has the form of a kind: a reason from the kind's closed list, or a body
+of the kind whose alternatives are all of the kind too. -/
 def hasForm (kind : Kind) : Answer → Bool
   | .na reason => kind.naReasons.contains reason
   | .given body alts => body.kind == kind && alts.all (·.body.kind == kind)
 
-/-- What a reading does with an obligation. The units of the reading answer an obligation of
-the kind `UNIT`: a unit that shares a word with its words. -/
+/-- What a reading does with an obligation. A reading's units answer a `UNIT` obligation: any
+unit that shares a word with it will do. -/
 def stateOf (reading : Reading) (obligation : Obligation) : State :=
   if obligation.kind == .unit then
     if reading.units.any fun unit =>
@@ -75,38 +76,37 @@ def stateOf (reading : Reading) (obligation : Obligation) : State :=
     | some (.given ..) => .answered
     | none => .unanswered
 
-/-- The obligations among `obligations` that a reading must answer: those of the paragraphs
-that it reads. -/
+/-- Obligations among `obligations` that a reading must answer: those in the paragraphs it
+reads. -/
 def inScope (reading : Reading) (obligations : List Obligation) : List Obligation :=
   let scope := reading.scope
   obligations.filter fun obligation => scope.contains obligation.para
 
-/-- The obligations among `obligations` that a reading leaves open: those of the paragraphs
-that it reads, with no answer. -/
+/-- Obligations among `obligations` that a reading leaves open: those in the paragraphs it
+reads that have no answer. -/
 def unanswered (reading : Reading) (obligations : List Obligation) : List Obligation :=
   (inScope reading obligations).filter fun obligation =>
     stateOf reading obligation == .unanswered
 
-/-- The ids of the obligations that a reading leaves open, in the order of `obligations`. -/
+/-- Ids of the obligations that a reading leaves open, in the order of `obligations`. -/
 def openIds (reading : Reading) (obligations : List Obligation) : List String :=
   (unanswered reading obligations).map (·.id)
 
-/-- The paragraphs that a reading reads and that have an obligation with no answer, in the
-order of the text, each with the number of these obligations. `found` has the obligations
-of the document. Such a paragraph is blocked for the tiers T3 and T4 (the specification,
-section 8.3): the reading does not say enough about its words. -/
+/-- Paragraphs that a reading reads and that have an obligation with no answer, in text order,
+each with the number of such obligations. `found` holds the document's obligations. Such a
+paragraph is blocked for tiers T3 and T4: the reading does not say enough about its words. -/
 def blockedParas (doc : Doc) (found : Asked) (reading : Reading) : List (ParaId × Nat) :=
   let left := unanswered reading found.obligations
   doc.blocks.filterMap fun block =>
     let count := (left.filter (·.para == block.id)).length
     if count == 0 then none else some (block.id, count)
 
-/-- The paragraphs of a document that a reading reads, in the order of the text. -/
+/-- Paragraphs of a document that a reading reads, in text order. -/
 def readParas (blocks : List Block) (reading : Reading) : List ParaId :=
   let scope := reading.scope
   (blocks.filter fun block => scope.contains block.id).map (·.id)
 
-/-- What a reading reads of a document, as a line of the text of a tool. -/
+/-- One line of tool text that says which paragraphs of a document a reading reads. -/
 def scopeLine (blocks : List Block) (reading : Reading) : String :=
   let read := (readParas blocks reading).map (·.toString)
   let withWords := (blocks.filter (!·.words.isEmpty)).length
@@ -116,15 +116,14 @@ def scopeLine (blocks : List Block) (reading : Reading) : String :=
     s!"The reading has units or answers for {read.length} of " ++
     s!"{counted withWords "paragraph"}: {", ".intercalate read}."
 
-/-- A finding of the discharge of an obligation. -/
+/-- Builds a finding about the discharge of an obligation. -/
 private def fault (check : String) (severity : Severity) (readers : List String)
     (place : Option Place) (message : String) (evidence : List (String × Datum))
     (repair : String) : Finding :=
   { check, severity, place, message, evidence, repairs := [repair], readers }
 
-/-- The findings of `OBL-OPEN`: each obligation of a kind other than `UNIT` with no answer,
-in a paragraph that the reading reads, in the order of the text. `found` has the obligations
-of the document. -/
+/-- `OBL-OPEN` findings: every obligation of a kind other than `UNIT` with no answer, in a
+paragraph that the reading reads, in text order. `found` holds the document's obligations. -/
 def openFindings (doc : Doc) (reading : Reading) (found : Asked) : List Finding :=
   ((unanswered reading found.obligations).filter (·.kind != .unit)).map fun obligation =>
       let rests := if found.bySyntax.contains obligation.id then
@@ -137,14 +136,14 @@ def openFindings (doc : Doc) (reading : Reading) (found : Asked) : List Finding 
         [("obligation", .text obligation.id), ("kind", .text obligation.kind.name)]
         "Give an answer with the id of the obligation, or a reason for no answer."
 
-/-- The first word of the obligation of a key, as a place, if the document has this word. -/
+/-- First word of the obligation with key `key`, as a place, if the document has that word. -/
 private def wordOf (doc : Doc) (key : Key) : Option Place :=
   (doc.paras.find? (·.block.id == key.para)).bind fun para =>
     if key.word < para.words.length then some ⟨key.para, ⟨key.word, key.word + 1⟩⟩ else none
 
-/-- The findings of `OBL-UNKNOWN`: each answer whose id is the id of no obligation of the
-document. The units answer an obligation of the kind `UNIT`, so an answer to one is such an
-answer too. `obligations` are the obligations of the document. -/
+/-- `OBL-UNKNOWN` findings: every answer whose id matches no obligation of the document. Units
+answer `UNIT` obligations, so an answer to one is reported too. `obligations` are the
+document's obligations. -/
 def unknownFindings (doc : Doc) (reading : Reading) (obligations : List Obligation) :
     List Finding :=
   (reading.answers.filter fun (key, _) =>
@@ -155,16 +154,15 @@ def unknownFindings (doc : Doc) (reading : Reading) (obligations : List Obligati
         [("obligation", .text key.toString)]
         "Call obligations for the ids, and correct the id or remove the answer."
 
-/-- The words that a body gives as the antecedent of a reference, if the answer does not say
-that the reference is cataphoric. -/
+/-- Words that a body gives as the antecedent of a reference, unless the answer marks the
+reference as cataphoric. -/
 private def antecedent : Body → Option Place
   | .reference (.bound ante) false => some ante
   | .reference (.discourse words) false => some words
   | _ => none
 
-/-- The findings of `OBL-ANTE`: an answer, or an alternative of it, whose antecedent does not
-start before the first word of the obligation. `obligations` are the obligations of the
-document. -/
+/-- `OBL-ANTE` findings: an answer, or one of its alternatives, whose antecedent does not
+start before the obligation's first word. `obligations` are the document's obligations. -/
 def anteFindings (doc : Doc) (reading : Reading) (obligations : List Obligation) :
     List Finding :=
   let order := doc.paras.map (·.block.id)
@@ -182,14 +180,14 @@ def anteFindings (doc : Doc) (reading : Reading) (obligations : List Obligation)
              ("start", .count ante.span.start), ("stop", .count ante.span.stop)]
             "Correct the antecedent, or give the flag cataphoric."
 
-/-- The words of the order that a body gives. -/
+/-- Words of the order that a body gives. -/
 private def orderOf : Body → Option (List Nat)
   | .order words => some words
   | _ => none
 
-/-- The findings of `OBL-ORDER`: an answer to an obligation of the kind `SCOPE`, or an
-alternative of it, whose order names a word that is not the first word of a scope-bearing
-item of the obligation. `obligations` are the obligations of the document. -/
+/-- `OBL-ORDER` findings: an answer to a `SCOPE` obligation, or one of its alternatives, whose
+order names a word that is not the first word of one of the obligation's scope-bearing items.
+`obligations` are the document's obligations. -/
 def orderFindings (reading : Reading) (obligations : List Obligation) : List Finding :=
   (obligations.filter (·.kind == .scope)).flatMap fun obligation =>
     let items := obligation.items.map (·.start)
@@ -207,14 +205,14 @@ def orderFindings (reading : Reading) (obligations : List Obligation) : List Fin
              ("items", .texts (items.map toString))]
             "Give an order of the first words of two items or more."
 
-/-- The id of the sense that a body gives. -/
+/-- Id of the sense that a body gives. -/
 private def senseOf : Body → Option String
   | .sense id => some id
   | _ => none
 
-/-- The findings of `OBL-SENSE`: an answer to an obligation of the kind `TERM`, or an
-alternative of it, that names a sense which the lexicon does not give to the term of the
-obligation. `obligations` are the obligations of the document. -/
+/-- `OBL-SENSE` findings: an answer to a `TERM` obligation, or one of its alternatives, that
+names a sense the lexicon does not assign to the obligation's term. `obligations` are the
+document's obligations. -/
 def senseFindings (reading : Reading) (obligations : List Obligation) : List Finding :=
   (obligations.filter (·.kind == .term)).flatMap fun obligation =>
     let senses := obligation.origin.senses
@@ -231,28 +229,28 @@ def senseFindings (reading : Reading) (obligations : List Obligation) : List Fin
             [("obligation", .text obligation.id), ("sense", .text id), ("senses", .texts senses)]
             "Give a sense of the term, or an answer of the type defined or background."
 
-/-- The findings of the discharge of the obligations of a document by a reading: the
-obligations with no answer, the antecedents that are not before their words, the orders that
-name no item, the senses that a term does not have, and the answers to no obligation. -/
+/-- Findings on how a reading discharges a document's obligations: obligations with no
+answer, antecedents that do not precede their words, orders that name no item, senses that a
+term does not have, and answers to no obligation. -/
 def dischargeFindings (doc : Doc) (reading : Reading) : List Finding :=
   let found := asked doc
   openFindings doc reading found ++ anteFindings doc reading found.obligations ++
     orderFindings reading found.obligations ++ senseFindings reading found.obligations ++
     unknownFindings doc reading found.obligations
 
-/-- The numbers of a reading for one kind of obligation. -/
+/-- A reading's counts for one kind of obligation. -/
 structure Tally where
   /-- The kind. -/
   kind : Kind
-  /-- The number of obligations of the kind. -/
+  /-- Number of obligations of the kind. -/
   total : Nat
-  /-- The number of them with a reason for no answer. -/
+  /-- Number of them with a reason for no answer. -/
   na : Nat
-  /-- The number of them with no answer. -/
+  /-- Number of them with no answer. -/
   unanswered : Nat
   deriving DecidableEq, Repr
 
-/-- The numbers of a reading for the obligations of a document, for each kind that has an
+/-- A reading's counts for a document's obligations, for every kind that has at least one
 obligation. -/
 def tally (obligations : List Obligation) (reading : Reading) : List Tally :=
   let states := obligations.map fun obligation =>

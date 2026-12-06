@@ -2,50 +2,47 @@ import Baroco.Source.Runs
 import Baroco.Style.Rule
 
 /-!
-# The detector of duplicated text
+# Duplicated text
 
 Two kinds of text count as duplicated:
 
-* A paragraph that shares half or more of its runs of 5 words with an earlier
-  paragraph, where the same is true for the earlier paragraph. The hit is the
-  later paragraph.
-* A run of 12 words or more that is in the text for the second time. The hit
-  is the second place. A paragraph with a hit of the first kind gives no hit
-  of this kind.
+* A paragraph that shares at least half of its 5-word runs with an earlier paragraph, where
+  the same holds for the earlier paragraph. The hit is the later paragraph.
+* A run of 12 or more words that appears in the text for the second time. The hit is the
+  second occurrence. A paragraph with a hit of the first kind gets no hit of this kind.
 
-A run of words is a run of the keys of the words with a letter or a digit, so
-punctuation marks and capital letters do not hide a copy. The detector
-compares the number of a run (`codeOf` for the keys of the run with spaces
-between them), and not its text.
+A run is a sequence of the keys of words that contain a letter or digit, so punctuation and
+capital letters do not hide a copy. The detector compares runs by code (`codeOf` of the keys
+joined with spaces), not by text.
 
-The detector sorts the runs of words of a document, so that its time grows as
-`n log n` with the number of words.
+The detector sorts the runs of the document, so its time grows as `n log n` in the number of
+words.
 -/
 
 namespace Baroco.Style
 
 open Baroco.Source
 
-/-- The number of words of a run that two paragraphs can share. -/
+/-- Length in words of the runs by which two paragraphs are compared. -/
 def sharedRun : Nat := 5
 
-/-- The smallest number of words of a run that is duplicated text where it is repeated. -/
+/-- Minimum length in words of a repeated run that counts as duplicated text. -/
 def repeatedRun : Nat := 12
 
-/-- The characters of the keys of the words of a paragraph that have a letter or a digit. -/
+/-- The keys, as characters, of the words in a paragraph that contain a letter or digit. -/
 private def keysOf (para : Para) : List (List Char) :=
   (para.words.filter Word.isLexical).map fun word => keyChars word.chars
 
-/-- The number of each run of `size` keys that follow each other: the number of the keys
-with a space between each two of them. -/
+/-- The code of every run of `size` consecutive keys: the code of the keys joined with
+spaces. -/
 private def runCodes (size : Nat) (keys : List (List Char)) : List Nat :=
   (runsOf size keys).map fun run => codeOf (List.intercalate [' '] run)
 
-/-! ## Paragraphs that share runs of 5 words -/
+/-! ## Paragraphs that share 5-word runs -/
 
-/-- The hits for some paragraphs, each with its distinct runs of 5 words. `earlier` holds the
-paragraphs before them. A paragraph gives a hit with the first earlier paragraph with which
-it shares half or more of the runs of each of the two. -/
+/-- Hits for a list of paragraphs, each paired with its distinct 5-word runs. `earlier` holds
+the paragraphs before them. A paragraph is a hit against the first earlier paragraph with
+which it shares at least half of the runs of each. -/
 private def sharingFrom (earlier : List (ParaId × List Nat)) :
     List (Para × List Nat) → List Hit
   | [] => []
@@ -58,30 +55,29 @@ private def sharingFrom (earlier : List (ParaId × List Nat)) :
         why := s!"shares {common} runs of {sharedRun} words with {id}" }).toList
     here ++ sharingFrom (earlier ++ [(para.block.id, runs)]) rest
 
-/-! ## A run of 12 words that is in the text for the second time -/
+/-! ## A 12-word run that appears a second time -/
 
-/-- A run of words of a document: its text, the number of its paragraph in the document, and
-the place of its first word among the words of the paragraph that have a letter or a digit. -/
+/-- A run of words in a document: its text, the number of its paragraph, and the position of
+its first word among the words of the paragraph that contain a letter or digit. -/
 private structure Run where
-  /-- The number of the keys of the words, with spaces between them. -/
+  /-- Code of the keys of the words, joined with spaces. -/
   code : Nat
-  /-- The number of the paragraph. The first paragraph has the number 0. -/
+  /-- Number of the paragraph, counting from 0. -/
   para : Nat
-  /-- The place of the first word. -/
+  /-- Position of the first word. -/
   place : Nat
 
-/-- The runs that are in the text for the second time or later, each with the first run that
-has its text. The runs are sorted by text, and `origin` is the first run of the current
-text. -/
+/-- Every run that repeats an earlier one, paired with the first run that has the same text.
+The runs are sorted by text, and `origin` is the first run with the current text. -/
 private def repeatsFrom (origin : Run) : List Run → List (Run × Run)
   | [] => []
   | run :: rest =>
     if run.code == origin.code then (run, origin) :: repeatsFrom origin rest
     else repeatsFrom run rest
 
-/-- The repeated runs of one paragraph as stretches: runs at places that follow each other
-are one stretch, from the place `first` to the place `last`. `origin` is the first place in
-the text of the first run of the stretch. -/
+/-- Merges the repeated runs of one paragraph into stretches: runs at consecutive positions
+form one stretch, from position `first` to position `last`. `origin` is the first occurrence
+in the text of the first run of the stretch. -/
 private def stretchesFrom (first last : Nat) (origin : Run) :
     List (Run × Run) → List (Nat × Nat × Run)
   | [] => [(first, last, origin)]
@@ -89,7 +85,7 @@ private def stretchesFrom (first last : Nat) (origin : Run) :
     if run.place == last + 1 then stretchesFrom first run.place origin rest
     else (first, last, origin) :: stretchesFrom run.place run.place source rest
 
-/-- The hits of repeated runs in the paragraph `para`, which has the number `number`. -/
+/-- Hits for repeated runs in the paragraph `para`, whose number is `number`. -/
 private def repeatedIn (ids : List ParaId) (repeats : List (Run × Run)) (para : Para)
     (number : Nat) : List Hit :=
   let here := sortBy (fun first second => first.1.place < second.1.place)
@@ -105,9 +101,8 @@ private def repeatedIn (ids : List ParaId) (repeats : List (Run × Run)) (para :
                why := s!"a run of {last - first + repeatedRun} words repeats words of {id}" }
       | _, _, _ => none
 
-/-- The hits of duplicated text: a paragraph that shares half or more of its runs of 5 words
-with an earlier paragraph, and a run of 12 words or more that is in the text for the second
-time. -/
+/-- Hits for duplicated text: paragraphs that share at least half of their 5-word runs with an
+earlier paragraph, and runs of 12 or more words that appear a second time. -/
 def duplicates (doc : Doc) : List Hit :=
   let sharing := sharingFrom [] <| doc.paras.map fun para =>
     (para, distinctSorted (runCodes sharedRun (keysOf para)))

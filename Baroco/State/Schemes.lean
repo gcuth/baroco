@@ -1,26 +1,22 @@
 import Baroco.State.Inferences
 
 /-!
-# The checks of the schemes
+# Scheme checks
 
-A step of the argument map can have a scheme, and then each premise fills a
-slot of the scheme (`Baroco/Arg/Scheme.lean`). The checks (the specification,
-section 11.2):
+A step of the argument map can name a scheme, and then each premise fills a slot of the
+scheme (`Baroco/Arg/Scheme.lean`). The checks:
 
-* `ARG-SHAPE`, a warning: the form of a step is not the form of its scheme.
-  A premise has no slot, or a slot that the scheme does not have. A step with
-  more than six premises has this finding too, with or without a scheme: such
-  a step is more than one step.
-* `ARG-SLOT-OPEN`, a warning: no premise fills a slot that the scheme needs.
-  The argument needs a premise that the text does not state. This check
-  reads the steps of the author: a position of an opponent is not the
-  argument of the text.
+* `ARG-SHAPE`, a warning: the step does not fit its scheme. A premise has no slot, or a slot
+  that the scheme does not have. A step with more than six premises gets this finding too,
+  with or without a scheme, because such a step is really several steps.
+* `ARG-SLOT-OPEN`, a warning: no premise fills a slot that the scheme requires, so the
+  argument needs a premise that the text does not state. This check skips an opponent's
+  position, which is not the text's own argument.
 
-A step with no scheme has no finding of its slots: the reader gave no scheme
-to compare it with.
+A step with no scheme gets no slot findings: the reader gave no scheme to compare it with.
 
-A finding is at the unit that draws the conclusion of the step, or at the
-first unit of one of its premises, or about the document as a whole.
+A finding is placed at the unit that draws the step's conclusion, or at the first unit of one
+of its premises, or else it is about the document as a whole.
 -/
 
 namespace Baroco.State
@@ -31,16 +27,16 @@ open Baroco.Report
 
 namespace Walk
 
-/-- Is a step a position of an opponent: does a unit of another holder than the author
-express its conclusion, and no unit of the author? -/
+/-- Whether a step is an opponent's position: some unit whose holder is not the author
+expresses its conclusion, and no unit of the author does. -/
 def isOpposed (walk : Walk) (step : Arg.Step) : Bool :=
   let stating := walk.stating step.concl
   stating.any (·.holder != .author) && !stating.any (·.holder == .author)
 
 end Walk
 
-/-- The faults of the form of a step, as parts of a sentence: a premise with no slot or with
-a slot that the scheme does not have, and more premises than a step can have. -/
+/-- Faults in the shape of a step, as parts of a sentence: a premise with no slot or with a
+slot that the scheme does not have, and more premises than a step may have. -/
 private def shapeFaults (step : Arg.Step) : List String :=
   (match step.scheme with
    | some scheme =>
@@ -57,8 +53,8 @@ private def shapeFaults (step : Arg.Step) : List String :=
     [s!"the step has {step.prems.length} premises, and a step has {Arg.maxPremises} at most"]
    else [])
 
-/-- The findings of `ARG-SHAPE`: a step whose form is not the form of its scheme, or a step
-with too many premises. -/
+/-- Findings of `ARG-SHAPE`: a step that does not fit its scheme, or a step with too many
+premises. -/
 def shapeFindings (walk : Walk) : List Finding :=
   walk.frame.reading.map.steps.filterMap fun step =>
     match shapeFaults step with
@@ -68,8 +64,8 @@ def shapeFindings (walk : Walk) : List Finding :=
         s!"The form of the step {step.id} is not correct: {"; ".intercalate faults}."
         [("step", .text step.id)] (walk.annotators (walk.markerOf step).toList)
 
-/-- The findings of `ARG-SLOT-OPEN`: a step of the author with a scheme, where no premise
-fills a slot that the scheme needs. -/
+/-- Findings of `ARG-SLOT-OPEN`: a step with a scheme, other than an opponent's position,
+where no premise fills a slot that the scheme requires. -/
 def slotFindings (walk : Walk) : List Finding :=
   walk.frame.reading.map.steps.filterMap fun step =>
     match step.scheme with
@@ -88,7 +84,7 @@ def slotFindings (walk : Walk) : List Finding :=
             [("step", .text step.id), ("slots", .texts names)]
             (walk.annotators (walk.markerOf step).toList)
 
-/-- The findings of the checks of the schemes. -/
+/-- Findings of all scheme checks. -/
 def schemeFindings (walk : Walk) : List Finding :=
   shapeFindings walk ++ slotFindings walk
 

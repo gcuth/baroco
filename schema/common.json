@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:common",
   "title": "Common definitions",
-  "description": "Definitions that the other schema files use.",
+  "description": "Definitions shared by the other schema files.",
   "$defs": {
     "schemaId": {
       "description": "The id of the wire schema. It changes only when a released wire format changes.",
@@ -14,12 +14,12 @@
       "pattern": "^[0-9a-f]{64}$"
     },
     "paraId": {
-      "description": "The id of a paragraph: a block that holds text. An id does not change between versions of a document.",
+      "description": "The id of a paragraph (a block that holds text). The id stays the same across versions of a document.",
       "type": "string",
       "pattern": "^p[0-9]{2,}$"
     },
     "reader": {
-      "description": "The name of a reader: lower-case letters, digits and hyphens, with a letter first. A reader is a named producer of layers: a model session, a parser or a person. The word `intent` is no name of a reader: in a comparison it is the name of the intent sheet.",
+      "description": "The name of a reader: lower-case letters, digits and hyphens, starting with a letter. A reader is a named producer of layers: a model session, a parser or a person. `intent` is not a valid name, because in a comparison it names the intent sheet.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
       "not": {
@@ -37,17 +37,17 @@
       "minimum": 0
     },
     "handle": {
-      "description": "A handle: the id of a document, `@v` and the number of a version. The server mints each handle.",
+      "description": "A handle that names one version of a document: the document id, `@v` and the version number, as in `essay-3f9a@v001`. The server mints every handle.",
       "type": "string",
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}@v[0-9]{3,}$"
     },
     "docId": {
-      "description": "The id of a document: a name and the first four characters of the SHA-256 of its first source.",
+      "description": "The id of a document: a name followed by the first four hex digits of the SHA-256 of its first source.",
       "type": "string",
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}$"
     },
     "span": {
-      "description": "A span: the words of one paragraph from the first number up to, and without, the second number.",
+      "description": "A span: a half-open range `[start, stop)` of word numbers within one paragraph.",
       "type": "array",
       "prefixItems": [
         {
@@ -61,7 +61,7 @@
       "minItems": 2
     },
     "lexiconSet": {
-      "description": "The lexicon of a request: the base document, and the triggers document, the house document and the local document if they exist. The documents merge in this order.",
+      "description": "The lexicon of a request: the base document, plus the triggers, house and local documents if they exist. The documents merge in that order.",
       "type": "object",
       "required": [
         "base"
@@ -104,7 +104,7 @@
       }
     },
     "findings": {
-      "description": "The first 30 findings, in text order. The field `findings_total` counts all findings.",
+      "description": "The first 30 findings, in text order. `findings_total` counts all of them.",
       "type": "array",
       "maxItems": 30,
       "items": {
@@ -112,7 +112,7 @@
       }
     },
     "rules": {
-      "description": "The style rules of the packs that ran, each with its pack, with its severity and budget after the settings of the owner, with what the style check did with it (the rule ran, did not run, or is off), and with the blocks for which the source waives it.",
+      "description": "The style rules of the packs that ran. Each entry gives the rule's pack, its severity and budget after the owner's settings, its status (ran, did not run, or off), and the blocks in which the source waives it.",
       "type": "array",
       "items": {
         "type": "object",
@@ -144,7 +144,7 @@
             "minLength": 1
           },
           "severity": {
-            "description": "The reaction to a hit of the rule, after the settings of the owner.",
+            "description": "How the rule reacts to a hit, after the owner's settings.",
             "enum": [
               "ban",
               "warn",
@@ -152,7 +152,7 @@
             ]
           },
           "status": {
-            "description": "`run`: the rule ran. `not-run`: a layer that the rule needs is absent. `off`: a setting of the owner turns the rule off.",
+            "description": "`run`: the rule ran. `not-run`: a layer that the rule needs is absent. `off`: the owner's settings turn the rule off.",
             "enum": [
               "run",
               "not-run",
@@ -160,7 +160,7 @@
             ]
           },
           "needs": {
-            "description": "Only for a rule that did not run: the layer that is absent.",
+            "description": "The absent layer that kept the rule from running. Present exactly when `status` is `not-run`.",
             "enum": [
               "words",
               "syntax",
@@ -173,7 +173,7 @@
             "$ref": "urn:baroco:schema:common#/$defs/budget"
           },
           "without": {
-            "description": "Only for a rule that ran: the layers that refine the rule and that are absent. With such a layer, the rule gives a narrower or a more complete result.",
+            "description": "Only for a rule that ran: the absent layers that would refine it. With such a layer, the rule returns a narrower or more complete result.",
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,
@@ -187,7 +187,7 @@
             }
           },
           "waived": {
-            "description": "The blocks of text for which a comment in the source waives the rule, in source order. The rule leaves out its hits in these blocks.",
+            "description": "The text blocks in which a comment in the source waives the rule, in source order. The rule drops its hits in these blocks.",
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,
@@ -234,12 +234,12 @@
       }
     },
     "findingId": {
-      "description": "The id of a finding: `F-` and a number of four digits or more.",
+      "description": "The id of a finding: `F-` followed by at least four digits.",
       "type": "string",
       "pattern": "^F-[0-9]{4,}$"
     },
     "recorded": {
-      "description": "A finding of the findings log: a finding with its id.",
+      "description": "A finding as the findings log records it: a finding with its id.",
       "allOf": [
         {
           "$ref": "urn:baroco:schema:finding"
@@ -250,7 +250,7 @@
       ]
     },
     "log": {
-      "description": "The findings log of a version: the records of `findings.jsonl`, in the order of the file. A record is a finding or a decision about a finding.",
+      "description": "The findings log of a version: the records of `findings.jsonl`, in file order. Each record is a finding or a decision about a finding.",
       "type": "array",
       "items": {
         "oneOf": [
@@ -278,7 +278,7 @@
       }
     },
     "budget": {
-      "description": "A budget: the number of hits that a rule permits. With `per`, the limit is for each `per` words of the document, rounded up; without it, the limit is for the document. With the unit `clauses`, the limit is for each `per` clauses of the paragraphs that have a syntax annotation in force. A rule with a budget gives a finding only for each hit over the budget.",
+      "description": "A budget: how many hits a rule permits. With `per`, the limit applies to every `per` words of the document, rounded up; without it, the limit applies to the whole document. With the unit `clauses`, the limit applies to every `per` clauses in the paragraphs that have a syntax annotation in force. A rule with a budget reports a finding only for each hit over the budget.",
       "type": "object",
       "required": [
         "limit"
@@ -293,7 +293,7 @@
           "minimum": 1
         },
         "unit": {
-          "description": "What `per` counts. With no field, `per` counts words. A response gives the field only for the unit `clauses`.",
+          "description": "What `per` counts; words if the field is absent. A response includes the field only for the unit `clauses`.",
           "enum": [
             "words",
             "clauses"
@@ -307,7 +307,7 @@
       }
     },
     "packChoice": {
-      "description": "The packs that run: one pack or more, each named once. Without this field, or with `null`, each pack runs.",
+      "description": "The packs to run: at least one, each named once. If the field is absent or `null`, every pack runs.",
       "type": [
         "array",
         "null"
@@ -325,7 +325,7 @@
       }
     },
     "packs": {
-      "description": "The packs that ran, in the order of the catalogue.",
+      "description": "The packs that ran, in catalogue order.",
       "type": "array",
       "uniqueItems": true,
       "items": {
@@ -349,7 +349,7 @@
       ]
     },
     "records": {
-      "description": "The layer records of the version, for the workspace. The name of a record is the name of its file without `.json`. The MCP server stores these records and does not return them to the client.",
+      "description": "The layer records of the version, for the workspace, each named after its file without `.json`. The MCP server stores them and does not return them to the client.",
       "type": "object",
       "required": [
         "blocks"
@@ -369,7 +369,7 @@
       }
     },
     "annotation": {
-      "description": "The syntax annotation of a paragraph by a reader, for the workspace. The MCP server writes the text to the file `syntax/<reader>/<para>.conllu` of the version and does not return it to the client.",
+      "description": "A reader's syntax annotation of one paragraph, for the workspace. The MCP server writes the text to `syntax/<reader>/<para>.conllu` in the version and does not return it to the client.",
       "type": "object",
       "required": [
         "reader",
@@ -385,13 +385,13 @@
           "$ref": "urn:baroco:schema:common#/$defs/paraId"
         },
         "conllu": {
-          "description": "The text of the annotation: each line ends with a line feed, and the text has no blank line at its end.",
+          "description": "The text of the annotation. Every line ends with a line feed, and the text does not end with a blank line.",
           "type": "string"
         }
       }
     },
     "syntax": {
-      "description": "The syntax annotations of a version: for each reader, by name, the CoNLL-U text of the annotation of each paragraph, by paragraph id. The MCP server reads the files `syntax/<reader>/<para>.conllu` of the version.",
+      "description": "The syntax annotations of a version, keyed by reader name and then by paragraph id; each value is the CoNLL-U text of that reader's annotation of that paragraph. The MCP server reads them from `syntax/<reader>/<para>.conllu` in the version.",
       "type": "object",
       "propertyNames": {
         "$ref": "urn:baroco:schema:common#/$defs/reader"
@@ -407,7 +407,7 @@
       }
     },
     "inForce": {
-      "description": "The syntax annotation in force for each paragraph that has one, in text order: the style rules read the annotation of this reader for the paragraph. If two readers gave a current annotation of a paragraph, the annotation in force is that of the reader whose name is first in the order of the names.",
+      "description": "For each paragraph that has a syntax annotation in force, in text order, the reader whose annotation the style rules read. When more than one reader has a current annotation of a paragraph, the annotation of the reader whose name sorts first is in force.",
       "type": "array",
       "items": {
         "type": "object",
@@ -427,7 +427,7 @@
       }
     },
     "otherBlocks": {
-      "description": "The numbers of the blocks that hold no text for annotation: code blocks, HTML comments, and constructs that the segmenter does not read. Each construct of the last kind also gives the finding `SRC-UNSUPPORTED`.",
+      "description": "Counts of the blocks that hold no text to annotate: code blocks, HTML comments, and constructs that the segmenter does not read. Every such unread construct also raises the finding `SRC-UNSUPPORTED`.",
       "type": "object",
       "required": [
         "code",
@@ -448,7 +448,7 @@
       }
     },
     "drops": {
-      "description": "The drops of the lexicon: each names a class and a member that is not in the class any more.",
+      "description": "The drops of the lexicon: each names a class and a member that is no longer in it.",
       "type": "array",
       "items": {
         "type": "object",
@@ -479,27 +479,27 @@
       "additionalProperties": false,
       "properties": {
         "word": {
-          "description": "The key of the word: of its lemma in a paragraph with a syntax annotation in force, and of its form in each other paragraph.",
+          "description": "The key of the word: the key of its lemma in a paragraph with a syntax annotation in force, and of its form in any other paragraph.",
           "type": "string",
           "minLength": 2
         },
         "count": {
-          "description": "The number of places of the word in the document.",
+          "description": "The number of places where the word occurs in the document.",
           "type": "integer",
           "minimum": 1
         },
         "para": {
           "$ref": "urn:baroco:schema:common#/$defs/paraId",
-          "description": "The paragraph of the first place."
+          "description": "The paragraph where the word first occurs."
         },
         "span": {
           "$ref": "urn:baroco:schema:common#/$defs/span"
         }
       },
-      "description": "A word of a list of the lexicon audit: a word that needs a decision."
+      "description": "An entry in a list of the lexicon audit: a word that needs a decision."
     },
     "obligationKind": {
-      "description": "A kind of obligation (the specification, section 8.2). This build has the kinds of milestone M3, and the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM` of milestone M4. It has the kinds `DEF`, `CMP`, `EX`, `QUOTE` and `CITE` of milestone M7. It has the kind `RANGE` too, for the rule `STY-S08`: the specification does not list this kind.",
+      "description": "A kind of obligation: the sort of question that the obligation puts to a reader, such as what some words refer to (`REF`) or which relation a connective signals (`CONN`). `RANGE` serves the rule `STY-S08`, which needs a reader's answer about the scale of a range.",
       "enum": [
         "UNIT",
         "REF",
@@ -523,7 +523,7 @@
       ]
     },
     "silent": {
-      "description": "The narrow triggers that matched words and raised no obligation there, each with the number of these places, in the order of the first place of each. A narrow trigger raises an obligation only where a syntax annotation in force gives its first word one of its parts of speech.",
+      "description": "The narrow triggers that matched words but raised no obligation there, each with its number of such places, ordered by the first such place. A narrow trigger raises an obligation only where a syntax annotation in force gives its first word one of the trigger's parts of speech.",
       "type": "array",
       "items": {
         "type": "object",
@@ -551,7 +551,7 @@
       }
     },
     "tally": {
-      "description": "The numbers of a reading for each kind of obligation that the document has, in the order of the kinds.",
+      "description": "The obligation counts of a reading, one entry for each kind of obligation that the document has, in kind order.",
       "type": "array",
       "items": {
         "type": "object",
@@ -573,17 +573,17 @@
           },
           "na": {
             "$ref": "urn:baroco:schema:common#/$defs/count",
-            "description": "The number of them with a reason for no answer."
+            "description": "How many of them have a reason for no answer."
           },
           "open": {
             "$ref": "urn:baroco:schema:common#/$defs/count",
-            "description": "The number of them with no answer."
+            "description": "How many of them have no answer."
           }
         }
       }
     },
     "intentCounts": {
-      "description": "The numbers of the parts of an intent sheet.",
+      "description": "The size of each part of an intent sheet.",
       "type": "object",
       "required": [
         "thesis",
@@ -595,7 +595,7 @@
       "additionalProperties": false,
       "properties": {
         "thesis": {
-          "description": "Has the sheet a thesis?",
+          "description": "Whether the sheet has a thesis.",
           "type": "boolean"
         },
         "claims": {
@@ -613,7 +613,7 @@
       }
     },
     "sheetState": {
-      "description": "The state of the intent sheet of a version. `absent`: the version has no sheet. `current`: the version has a sheet, and each paragraph that the sheet names has the text that the sheet names. `stale`: a paragraph whose words the sheet names has another text or is no paragraph of the version, or the version does not have a paragraph of an opponent; the sheet takes part in a check without its places in these paragraphs.",
+      "description": "The state of a version's intent sheet. `absent`: the version has no sheet. `current`: the version has a sheet, and every paragraph that the sheet names still has the text that the sheet records. `stale`: a paragraph whose words the sheet names has a different text or is no longer in the version, or a paragraph of an opponent is missing from the version; the sheet still takes part in checks, without its places in those paragraphs.",
       "oneOf": [
         {
           "type": "object",
@@ -644,10 +644,10 @@
             },
             "counts": {
               "$ref": "#/$defs/intentCounts",
-              "description": "The numbers of the parts of the current part of the sheet."
+              "description": "The size of each part of the sheet, counting only its current part."
             },
             "stale": {
-              "description": "The paragraphs that are stale for the sheet, in the order of their numbers.",
+              "description": "The paragraphs that are stale for the sheet, in paragraph-number order.",
               "type": "array",
               "items": {
                 "$ref": "#/$defs/paraId"
@@ -679,7 +679,7 @@
       ]
     },
     "side": {
-      "description": "A side of a comparison: the name of a reader, or the word `intent` for the intent sheet.",
+      "description": "A side of a comparison: a reader's name, or `intent` for the intent sheet.",
       "anyOf": [
         {
           "const": "intent"
@@ -690,7 +690,7 @@
       ]
     },
     "rates": {
-      "description": "The agreement of the two sides of a comparison for each kind with a rule of agreement, in the order `REF`, `CONN`, `ATTR`, `QUEST`, `UNIT`, `THESIS`.",
+      "description": "How far both sides of a comparison agree, for each kind that has an agreement rule, in the order `REF`, `CONN`, `ATTR`, `QUEST`, `SCOPE`, `MODAL`, `UNIT`, `STEP`, `THESIS`.",
       "type": "array",
       "items": {
         "type": "object",
@@ -716,17 +716,17 @@
           },
           "compared": {
             "$ref": "#/$defs/count",
-            "description": "The number of items of the kind: the two sides say something about each of them, and a rule compares it."
+            "description": "The number of items of the kind that both sides say something about and that a rule compares."
           },
           "agreed": {
             "$ref": "#/$defs/count",
-            "description": "The number of them in which the two sides agree."
+            "description": "How many of them the sides agree on."
           }
         }
       }
     },
     "unaligned": {
-      "description": "The number of units of each side with no aligned unit of the other side, in the paragraphs that the two readers read. For the intent sheet: the number of claims with a place in a paragraph that the reader reads, and with no aligned unit of the reader. Such a unit is no disagreement.",
+      "description": "The number of units on each side with no aligned unit on the other side, in the paragraphs that both readers read. For the intent sheet, the number of claims that have a place in a paragraph the reader reads but no aligned unit in the reading. An unaligned unit is not a disagreement.",
       "type": "object",
       "required": [
         "a",
@@ -743,7 +743,7 @@
       }
     },
     "readings": {
-      "description": "The readings of a version: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version.",
+      "description": "The readings of a version: each reader's reading record, keyed by reader name. The MCP server reads them from `readings/<reader>/reading.json` in the version.",
       "type": "object",
       "propertyNames": {
         "$ref": "#/$defs/reader"
@@ -753,7 +753,7 @@
       }
     },
     "sources": {
-      "description": "The registered source texts: for the citation key of a source, its text. The rule `STY-Q02` compares the quoted words of a document with the text of the source that a citation of the quotation names.",
+      "description": "The registered source texts, keyed by citation key. The rule `STY-Q02` compares a document's quoted words with the text of the source that the quotation's citation names.",
       "type": "object",
       "propertyNames": {
         "pattern": "^[A-Za-z0-9][A-Za-z0-9_:.-]*$"
@@ -763,7 +763,7 @@
       }
     },
     "proofRun": {
-      "description": "The record of a run of Lean on a proof file. The run proves the step of the file if Lean accepted the file and each axiom is one of `propext`, `Classical.choice` and `Quot.sound`.",
+      "description": "The record of a run of Lean on a proof file. The run proves the file's step if Lean accepted the file and every axiom is one of `propext`, `Classical.choice` and `Quot.sound`.",
       "type": "object",
       "required": [
         "elaborated",
@@ -773,7 +773,7 @@
       "additionalProperties": false,
       "properties": {
         "elaborated": {
-          "description": "Whether Lean accepted the file: the run ended with no error, and printed the axioms of the theorem.",
+          "description": "Whether Lean accepted the file: the run ended without an error and printed the theorem's axioms.",
           "type": "boolean"
         },
         "axioms": {
@@ -784,7 +784,7 @@
           }
         },
         "stopped": {
-          "description": "Whether the run used its time, so that the server stopped it.",
+          "description": "Whether the run reached its time limit and the server stopped it.",
           "type": "boolean"
         }
       }

@@ -5,33 +5,28 @@ import Baroco.Wire.Blocks
 import Baroco.Wire.Reader
 
 /-!
-# The JSON form of a reading
+# Reading JSON
 
-`schema/reading.json` describes the format (the specification, section 7.4).
-A reading has the record of its reader and the sections `chains`, `units`,
-`answers`, `map` and `gist`. A request of `reading_put` has the same fields,
-so the decoder reads them from the fields of an object.
+`schema/reading.json` describes the format. A reading holds its reader's record and the
+sections `chains`, `units`, `answers`, `map`, `forms`, `gist` and `reviews`. A `reading_put`
+request has the same fields, so the decoder reads them from the fields of an object.
 
-The section `map` is the argument map: the propositions as an object by id,
-the steps and the attacks as lists, and the thesis. A step says if the text
-signals it, so its field `marker` is necessary: the id of an obligation of
-the kind `CONN`, or `null`. The record of a reading with an empty map has no
-field `map`.
+The section `map` is the argument map: the propositions as an object keyed by id, the steps
+and attacks as lists, and the thesis. A step must say whether the text signals it, so its
+field `marker` is required: the id of a `CONN` obligation, or `null`. The record of a reading
+with an empty map has no field `map`.
 
-The section `answers` is an object: the id of an obligation, and the answer.
-The form of an answer is the form of the kind in the id. The decoder gives
-the answers in the order of the obligations, so a reading that the server
-merged is the same after it is written and read again.
+The section `answers` is an object that maps each obligation id to its answer. The shape of
+an answer depends on the kind named in the id. The decoder returns the answers in obligation
+order, so a reading that the server merged is unchanged after it is written and read back.
 
-The record of a stored reading has the reading and, in the field `paras`,
-the stamp of each paragraph that the reading reads: the SHA-256 of the text
-of the paragraph. The executable writes this record, and the MCP server keeps
-it as the file of the reader.
+The record of a stored reading holds the reading and, in the field `paras`, the stamp of each
+paragraph the reading covers: the SHA-256 of the paragraph's text. The executable writes this
+record, and the MCP server stores it as the reader's file.
 
-A fault of the form of a reading has the code `bad-request`, and the schema
-rejects the same reading. A reading with the right form can still name a unit
-that it does not have, or words that its paragraph does not have. A check of
-the reading reports such a fault as a finding.
+A malformed reading is rejected with the code `bad-request`, and the schema rejects the same
+reading. A well-formed reading can still name a unit it does not have, or words that its
+paragraph does not have; the checks of the reading report such faults as findings.
 -/
 
 namespace Baroco.Wire
@@ -43,12 +38,12 @@ open Baroco.Read
 
 /-! ## Ids -/
 
-/-- The words that are no ids: the names of the root context and of a delivery outside the
-text. -/
+/-- Words that cannot be ids: the name of the root context and the name for a delivery
+outside the text. -/
 def reservedIds : List String := [Ctx.rootName, "outside"]
 
-/-- Is `text` the id of a chain or of a unit: an ASCII letter, and then ASCII letters,
-digits, hyphens and underscores? A reserved word is no id. -/
+/-- Whether `text` is a chain or unit id: an ASCII letter followed by ASCII letters, digits,
+hyphens and underscores. A reserved word is not an id. -/
 def isId (text : String) : Bool :=
   match text.toList with
   | first :: rest =>
@@ -56,7 +51,7 @@ def isId (text : String) : Bool :=
     !reservedIds.contains text
   | [] => false
 
-/-- What an id must be, for a message. -/
+/-- Describes a valid id, for error messages. -/
 def idRule : String :=
   "an id: a letter, and then letters, digits, hyphens and underscores, such as \"u1\". " ++
   "The words \"root\" and \"outside\" are no ids"
@@ -71,8 +66,8 @@ def Cursor.id (cursor : Cursor) : Decoded String :=
 private def ids (cursor : Cursor) : Decoded (List String) := do
   (← cursor.array).mapM (·.id)
 
-/-- Is `text` the name of a holder: a word of the closed list, or the id of an opponent or of
-a source? Such an id has the form of a citation key. -/
+/-- Whether `text` names a holder: a word of the closed list, or the id of an opponent or a
+source. All of these have the shape of a citation key. -/
 def isHolder (text : String) : Bool := isCitationKey text
 
 /-- The holder at a cursor. -/
@@ -113,21 +108,21 @@ def spanJson (span : Span) : Json := Json.arr #[span.start, span.stop]
 def placeJson (place : Place) : Json :=
   Json.mkObj [("para", place.para.toString), ("span", spanJson place.span)]
 
-/-- What an answer points at, at a cursor: the id of a unit, or a place. -/
+/-- The target of an answer at a cursor: a unit id or a place. -/
 private def target (cursor : Cursor) : Decoded Target :=
   match cursor.value with
   | .str _ => Target.unit <$> cursor.id
   | .obj _ => Target.words <$> cursor.place
   | _ => cursor.mustBe "the id of a unit, or a place with the fields \"para\" and \"span\""
 
-/-- The JSON form of what an answer points at. -/
+/-- The JSON form of an answer's target. -/
 private def targetJson : Target → Json
   | .unit id => id
   | .words place => placeJson place
 
-/-! ## The record of a reader -/
+/-! ## Reader record -/
 
-/-- The record of a reader at a cursor. -/
+/-- Decodes the reader record at a cursor. The list `saw` must not repeat an item. -/
 def Cursor.readerRecord (cursor : Cursor) : Decoded Reader := do
   let fields ← cursor.object ["id", "role", "independence", "saw"]
   let seen ← (← (← fields.required "saw").array).mapM fun item => do
@@ -142,7 +137,7 @@ def Cursor.readerRecord (cursor : Cursor) : Decoded Reader := do
       (← fields.required "independence")
     saw := seen.map (·.2) }
 
-/-- The JSON form of the record of a reader. -/
+/-- The JSON form of a reader record. -/
 def readerJson (reader : Reader) : Json :=
   Json.mkObj [("id", reader.id), ("role", reader.role.name),
     ("independence", reader.independence.name),
@@ -171,8 +166,8 @@ private def context (cursor : Cursor) : Decoded Ctx := do
     cursor.mustBe "\"root\", or the id of the unit that opened the context"
   pure (Ctx.parse name)
 
-/-- The unit at a cursor. A unit that reports a view has the endorsement of the author, and
-no other unit has one. -/
+/-- The unit at a cursor. A unit with the force `report` must carry the author's endorsement,
+and no other unit may carry one. -/
 private def textUnit (cursor : Cursor) : Decoded TextUnit := do
   let fields ← cursor.object ["id", "para", "span", "force", "holder", "ctx", "endorse", "props"]
   let force ← closed Force.parse (Force.all.map (·.name)) (← fields.required "force")
@@ -207,7 +202,7 @@ private def textUnitJson (unit : TextUnit) : Json :=
     (if unit.props.isEmpty then [] else
       [("props", Json.arr (unit.props.map Json.str).toArray)])
 
-/-- An id at a cursor, or nothing for `null`. -/
+/-- The id at a cursor, or `none` for `null`. -/
 private def optionalId (cursor : Cursor) : Decoded (Option String) :=
   if cursor.value == .null then pure none else some <$> cursor.id
 
@@ -230,28 +225,29 @@ private def gistJson (gist : Gist) : Json :=
 
 /-! ## Answers -/
 
-/-- The names on the wire of the two forms of answer to a question. -/
+/-- Wire names of the two kinds of answer to a question. -/
 def questionTypes : List String := ["open", "rhetorical"]
 
-/-- The names on the wire of the ways in which a word refers. -/
+/-- Wire names of the ways a word can refer. -/
 def referentTypes : List String := ["chain", "bound", "expletive", "discourse", "generic"]
 
-/-- The names on the wire of the ways in which a technical term has its sense. -/
+/-- Wire names of the ways a technical term gets its sense. -/
 def senseTypes : List String := ["defined", "background", "sense"]
 
-/-- The names on the wire of what makes a noun phrase definite. -/
+/-- Wire names of what makes a noun phrase definite. -/
 def definiteTypes : List String := ["unique", "bridging", "familiar"]
 
-/-- The name on the wire of a delivery outside the text. -/
+/-- Wire name for a delivery outside the text. -/
 def outsideName : String := "outside"
 
-/-- The value of the field `type` of the object at a cursor, with its place. -/
+/-- The field `type` of the object at a cursor: its cursor and its string value. -/
 private def typeOf (cursor : Cursor) : Decoded (Cursor × String) := do
   let field ← (← cursor.anyObject).required "type"
   pure (field, ← field.string)
 
-/-- The body of an answer to an obligation of a kind, at a cursor. The object can also have
-the fields `more`: the alternatives of an answer, or the status of an alternative. -/
+/-- Decodes the body of an answer to an obligation of kind `kind` at a cursor. The object may
+also have the fields in `more`: the alternatives of an answer, or the status of an
+alternative. -/
 private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded Body :=
   match kind with
   | .unit =>
@@ -406,7 +402,7 @@ private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded 
       pure (.sense (← (← fields.required "sense").senseId))
     | _ => field.mustBe (alternatives senseTypes)
 
-/-- The fields of the JSON form of the body of an answer. -/
+/-- Encodes the body of an answer as JSON fields. -/
 private def bodyFields : Body → List (String × Json)
   | .reference referent cataphoric =>
     [("type", (referent.name : Json))] ++
@@ -455,8 +451,8 @@ private def bodyFields : Body → List (String × Json)
   | .cited claim => [("claim", optionalIdJson claim)]
   | .range scale => [("scale", (scale.map Json.str).getD .null)]
 
-/-- The answer to an obligation of a kind, at a cursor: a reason for no answer, or a body
-with its alternatives. -/
+/-- Decodes the answer to an obligation of kind `kind` at a cursor: either a reason for no
+answer, which the kind must allow, or a body with its alternatives. -/
 private def answer (kind : Kind) (cursor : Cursor) : Decoded Answer := do
   let fields ← cursor.anyObject
   match fields.optional "na" with
@@ -495,11 +491,11 @@ private def answerJson : Answer → Json
           bodyFields alt.body ++ [("status", (alt.status.name : Json))] ++
           (if alt.why.isEmpty then [] else [("why", (alt.why : Json))])).toArray)])
 
-/-- What the id of an obligation with an answer must be, for a message. -/
+/-- Describes a valid answer key, for error messages. -/
 def answerKeyRule : String :=
   "the id of an obligation, such as \"O:p01:REF:21\""
 
-/-- The answers in the object at a cursor, in the order of the obligations. -/
+/-- Decodes the answers in the object at a cursor, sorted by obligation. -/
 private def answers (cursor : Cursor) : Decoded (List (Key × Answer)) := do
   let fields ← cursor.anyObject
   let found ← fields.fields.toList.mapM fun (name, _) => do
@@ -509,10 +505,10 @@ private def answers (cursor : Cursor) : Decoded (List (Key × Answer)) := do
     pure (key, ← answer key.kind (← fields.required name))
   pure (sortBy (fun first second => first.1.isBefore second.1) found)
 
-/-! ## The argument map -/
+/-! ## Argument map -/
 
-/-- The propositions in the object at a cursor: for the id of a proposition, its gloss and
-its kind. A proposition with no kind is a claim. -/
+/-- Decodes the propositions in an object keyed by proposition id, each with its gloss and
+kind. A proposition with no kind is a claim. -/
 private def propositions (cursor : Cursor) : Decoded (List Arg.Proposition) := do
   let fields ← cursor.anyObject
   fields.fields.toList.mapM fun (name, _) => do
@@ -531,8 +527,8 @@ private def propositions (cursor : Cursor) : Decoded (List Arg.Proposition) := d
         | some found => closed Arg.PropKind.parse (Arg.PropKind.all.map (·.name)) found
         | none => pure .claim }
 
-/-- The slots of the premises of a step at a cursor: for the id of a premise, the name of
-the slot that it fills. -/
+/-- Decodes the slots of a step's premises from an object that maps each premise id to the
+slot it fills. -/
 private def slots (cursor : Cursor) : Decoded (List (String × Arg.Slot)) := do
   let fields ← cursor.anyObject
   fields.fields.toList.mapM fun (name, _) => do
@@ -542,8 +538,8 @@ private def slots (cursor : Cursor) : Decoded (List (String × Arg.Slot)) := do
     let slot ← closed Arg.Slot.parse (Arg.Slot.all.map (·.name)) (← fields.required name)
     pure (name, slot)
 
-/-- The numbers of some critical questions at a cursor. The first question of a scheme has
-the number 1. -/
+/-- Decodes a list of critical-question numbers at a cursor. The first question of a scheme
+has the number 1. -/
 private def questions (cursor : Cursor) : Decoded (List Nat) := do
   (← cursor.array).mapM fun item => do
     let number ← item.nat
@@ -551,10 +547,10 @@ private def questions (cursor : Cursor) : Decoded (List Nat) := do
       item.mustBe "the number of a critical question: the first question has the number 1"
     pure number
 
-/-- The step at a cursor. The field `marker` is necessary: the id of an obligation of the
-kind `CONN`, or `null` for a step that the text does not signal. A step can have a scheme,
-the slot of the scheme that each premise fills, and the critical questions of the scheme
-that the reader raises. -/
+/-- The step at a cursor. The field `marker` is required: the id of a `CONN` obligation, or
+`null` for a step that the text does not signal. A step may also have a scheme, the slot of
+the scheme that each premise fills, and the critical questions of the scheme that the reader
+raises. -/
 private def step (cursor : Cursor) : Decoded Arg.Step := do
   let fields ← cursor.object
     ["id", "prems", "concl", "mode", "marker", "ctx", "scheme", "slots", "raised"]
@@ -593,7 +589,7 @@ private def attack (cursor : Cursor) : Decoded Arg.Attack := do
     how := ← closed Arg.How.parse (Arg.How.all.map (·.name)) (← fields.required "how")
     on := ← (fields.optional "on").mapM (·.id) }
 
-/-- The argument map at a cursor: each section that the object has. -/
+/-- The argument map at a cursor. A missing section is empty. -/
 private def argMap (cursor : Cursor) : Decoded Arg.ArgMap := do
   let fields ← cursor.object ["props", "steps", "attacks", "thesis"]
   pure {
@@ -608,9 +604,9 @@ private def argMap (cursor : Cursor) : Decoded Arg.ArgMap := do
       | none => pure []
     thesis := ← (fields.optional "thesis").mapM (·.id) }
 
-/-- The JSON form of an argument map. A map with no thesis has no field `thesis`, a step
-with no scheme has no field `scheme`, and a step with no slot or with no critical question
-has no field for it. -/
+/-- The JSON form of an argument map. A map with no thesis has no field `thesis`, and a step
+has no field `scheme`, `slots` or `raised` when it has no scheme, slots or raised critical
+questions. -/
 private def argMapJson (map : Arg.ArgMap) : Json :=
   Json.mkObj <|
     [("props", Json.mkObj (map.props.map fun prop =>
@@ -633,15 +629,15 @@ private def argMapJson (map : Arg.ArgMap) : Json :=
        (attack.on.map fun id => ("on", (id : Json))).toList).toArray)] ++
     (map.thesis.map fun id => ("thesis", (id : Json))).toList
 
-/-! ## The forms -/
+/-! ## Forms -/
 
-/-- What the symbol of a signature must be, for a message. -/
+/-- Describes a valid signature symbol, for error messages. -/
 def symbolRule : String :=
   "a letter of ASCII, and then letters of ASCII, digits and the character \"_\", and no " ++
   "word of the language of the forms"
 
-/-- The symbols in the object at a cursor, each with the fields `known` of its declaration:
-the name of the symbol, and the cursor and the fields of its object. -/
+/-- Decodes the symbols in an object keyed by symbol name. Returns each name with the cursor
+and fields of its declaration, which may hold only the fields in `known`. -/
 private def symbols (cursor : Cursor) (known : List String) :
     Decoded (List (String × Cursor × Fields)) := do
   let fields ← cursor.anyObject
@@ -652,8 +648,8 @@ private def symbols (cursor : Cursor) (known : List String) :
     let own ← fields.required name
     pure (name, own, ← own.object known)
 
-/-- The words in the field `name` of the declaration of a symbol: a template or a name in
-English. -/
+/-- The English words in the field `name` of a symbol declaration: a template or a name. They
+must not be blank. -/
 private def wordsOf (fields : Fields) (name : String) : Decoded String := do
   let cursor ← fields.required name
   let say := (← cursor.string).trimAscii.toString
@@ -661,7 +657,7 @@ private def wordsOf (fields : Fields) (name : String) : Decoded String := do
     throw <| badRequest s!"The field \"{cursor.path}\" must say the symbol in some words."
   pure say
 
-/-- The words in the field `say` of the declaration of a symbol. -/
+/-- The words in the field `say` of a symbol declaration. -/
 private def sayOf (fields : Fields) : Decoded String := wordsOf fields "say"
 
 /-- The signature at a cursor. -/
@@ -684,8 +680,8 @@ private def signature (cursor : Cursor) : Decoded Logic.Signature := do
           Logic.Modality)
   pure { preds, consts, modals }
 
-/-- The liberty at a cursor: the name of a liberty, or an object with the note of the
-liberty `other`. -/
+/-- The liberty at a cursor: either a liberty name, or an object with a note for the liberty
+`other`. -/
 private def liberty (cursor : Cursor) : Decoded Liberty := do
   let names := Liberty.plain.map (·.name)
   let rule := alternatives names ++ ", or an object with the field \"other\" and a note"
@@ -703,8 +699,8 @@ private def liberty (cursor : Cursor) : Decoded Liberty := do
     pure (.other note)
   | _ => cursor.mustBe rule
 
-/-- The entry of a lexical map at a cursor: a symbol with its words, or a symbol that is
-implicit. -/
+/-- The lexical-map entry at a cursor: a symbol with its words in the text, or an implicit
+symbol with no words. -/
 private def lexEntry (cursor : Cursor) : Decoded LexEntry := do
   let fields ← cursor.object ["sym", "para", "span", "implicit"]
   let symCursor ← fields.required "sym"
@@ -726,15 +722,15 @@ private def lexEntry (cursor : Cursor) : Decoded LexEntry := do
            place := some { para := ← (← fields.required "para").paraId
                            span := ← (← fields.required "span").span } }
 
-/-- The text of a form at a cursor: some characters that are not only spaces. -/
+/-- The text of a form at a cursor, trimmed. It must not be blank. -/
 private def formText (cursor : Cursor) : Decoded String := do
   let text := (← cursor.string).trimAscii.toString
   if text.isEmpty then
     throw <| badRequest s!"The field \"{cursor.path}\" must be the text of a form."
   pure text
 
-/-- The form of the proposition `prop` at a cursor. A proposition with no form has a reason,
-and no other field. -/
+/-- The form of the proposition `prop` at a cursor. A proposition with no form must give a
+reason and no other field; a proposition with a form must not give a reason. -/
 private def propForm (prop : String) (cursor : Cursor) : Decoded PropForm := do
   let fields ← cursor.object ["form", "reason", "alts", "liberties", "lex"]
   let formCursor ← fields.required "form"
@@ -771,7 +767,7 @@ private def propForm (prop : String) (cursor : Cursor) : Decoded PropForm := do
     pure { prop, text := some (← formText formCursor), alts, liberties, lex }
 
 /-- Layer L6 at a cursor: the signature, the forms of the propositions, and the bridge
-premises of the steps. -/
+premises of the steps. Every key of `props` and `bridges` must be an id. -/
 private def formsOf (cursor : Cursor) : Decoded Forms := do
   let fields ← cursor.object ["sig", "props", "bridges"]
   let sig ← match fields.optional "sig" with
@@ -793,14 +789,14 @@ private def formsOf (cursor : Cursor) : Decoded Forms := do
     pure (step, ← (← list.array).mapM formText)
   pure { sig, props, bridges }
 
-/-- The JSON form of a liberty: its name, or an object with the note of the liberty
+/-- The JSON form of a liberty: its name, or an object with the note for the liberty
 `other`. -/
 def libertyJson : Liberty → Json
   | .other note => Json.mkObj [(Liberty.otherName, (note : Json))]
   | plain => (plain.name : Json)
 
-/-- The JSON form of the form of a proposition. A form with no alternative, no liberty or no
-entry of the lexical map has no field for it. -/
+/-- The JSON form of a proposition's form. The fields `alts`, `liberties` and `lex` are
+omitted when empty. -/
 private def propFormJson (form : PropForm) : Json :=
   match form.text with
   | none => Json.mkObj [("form", .null), ("reason", form.reason)]
@@ -820,8 +816,8 @@ private def propFormJson (form : PropForm) : Json :=
                          ("span", spanJson place.span)]
            | none => Json.mkObj [("sym", (entry.sym : Json)), ("implicit", true)]).toArray)])
 
-/-- The JSON form of layer L6. A signature with no modality has no field for them, and a
-layer with no bridge premise has no field for them. -/
+/-- The JSON form of layer L6. The signature's field `modals` and the layer's field `bridges`
+are omitted when empty. -/
 private def formsJson (forms : Forms) : Json :=
   Json.mkObj <|
     [("sig", Json.mkObj <|
@@ -838,10 +834,10 @@ private def formsJson (forms : Forms) : Json :=
       [("bridges", Json.mkObj (forms.bridges.map fun (step, texts) =>
         (step, Json.arr (texts.map fun (text : String) => (text : Json)).toArray)))])
 
-/-! ## The reviews -/
+/-! ## Reviews -/
 
-/-- The reviews at a cursor: for the name of a reader and the id of a proposition, the form
-in words that the reviewer read, the answer and a note. -/
+/-- Decodes the reviews at a cursor, keyed by reader name and then by proposition id. Each
+review holds the form in words that the reviewer read, the answer, and an optional note. -/
 private def reviewsOf (cursor : Cursor) : Decoded (List Review) := do
   let readers ← cursor.readerValues
   let each ← readers.mapM fun (reader, found) => do
@@ -865,8 +861,8 @@ private def reviewsOf (cursor : Cursor) : Decoded (List Review) := do
           | none => pure "" } : Review)
   pure each.flatten
 
-/-- The JSON form of the reviews of a reading: by the reader, and then by the proposition. A
-review with no note has no field for it. -/
+/-- The JSON form of a reading's reviews, keyed by reader and then by proposition. A review
+with no note has no field `note`. -/
 private def reviewsJson (reviews : List Review) : Json :=
   Json.mkObj <| (reviews.map (·.reader)).eraseDups.map fun reader =>
     (reader, Json.mkObj ((reviews.filter (·.reader == reader)).map fun review =>
@@ -874,14 +870,14 @@ private def reviewsJson (reviews : List Review) : Json :=
         [("say", (review.say : Json)), ("answer", (review.answer.name : Json))] ++
         (if review.note.isEmpty then [] else [("note", (review.note : Json))]))))
 
-/-! ## A reading -/
+/-! ## Reading -/
 
-/-- The fields of a reading: the record of the reader and the sections. -/
+/-- The fields of a reading: the reader record and the sections. -/
 def readingFields : List String :=
   ["reader", "chains", "units", "answers", "map", "forms", "gist", "reviews"]
 
-/-- The reading in the fields of an object: the record of the reader, and each section that
-the object has. -/
+/-- Decodes a reading from the fields of an object. The reader record is required; a missing
+section is empty. -/
 def Fields.reading (fields : Fields) : Decoded Reading := do
   pure {
     reader := ← (← fields.required "reader").readerRecord
@@ -905,9 +901,9 @@ def Fields.reading (fields : Fields) : Decoded Reading := do
       | some found => reviewsOf found
       | none => pure [] }
 
-/-- The fields of the JSON form of a reading. A reading with no gist has no field `gist`,
-a reading with an empty map has no field `map`, a reading with no symbol and no form has no
-field `forms`, and a reading with no review has no field `reviews`. -/
+/-- Encodes a reading as JSON fields. Empty parts are omitted: there is no field `gist`
+without a gist, no `map` for an empty map, no `forms` without symbols or forms, and no
+`reviews` without reviews. -/
 def readingJson (reading : Reading) : List (String × Json) :=
   [("reader", readerJson reading.reader),
    ("chains", Json.arr (reading.chains.map chainJson).toArray),
@@ -919,17 +915,17 @@ def readingJson (reading : Reading) : List (String × Json) :=
   (reading.gist.map fun found => ("gist", gistJson found)).toList ++
   (if reading.reviews.isEmpty then [] else [("reviews", reviewsJson reading.reviews)])
 
-/-! ## A stored reading -/
+/-! ## Stored reading -/
 
-/-- The fields of the record of a stored reading. -/
+/-- The fields of a stored-reading record. -/
 def storedFields : List String := ["schema", "paras"] ++ readingFields
 
-/-- Is `text` a SHA-256 in lower-case hexadecimal: 64 digits? -/
+/-- Whether `text` is a SHA-256 in lower-case hexadecimal: 64 digits. -/
 def isSha256 (text : String) : Bool :=
   text.length == 64 && text.toList.all fun c => c.isDigit || ('a' ≤ c && c ≤ 'f')
 
-/-- The stamps in the object at a cursor: the id of a paragraph, and the SHA-256 of its text.
-The stamps are in the order of the numbers of the paragraphs, as the executable makes them. -/
+/-- Decodes the stamps in an object that maps paragraph ids to the SHA-256 of their text. The
+stamps are sorted by paragraph number, as the executable writes them. -/
 def Cursor.stamps (cursor : Cursor) : Decoded (List (ParaId × String)) := do
   let fields ← cursor.anyObject
   let found ← fields.fields.toList.mapM fun (name, _) => do
@@ -944,8 +940,8 @@ def Cursor.stamps (cursor : Cursor) : Decoded (List (ParaId × String)) := do
     pure (para, sha)
   pure (sortBy (fun first second => first.1.number < second.1.number) found)
 
-/-- The stored reading in the record at a cursor. The record has each section, and the gist
-if the reader gave one. -/
+/-- Decodes the stored reading in the record at a cursor. The record must hold the sections
+`chains`, `units` and `answers`; the other sections appear only when they are not empty. -/
 def Cursor.stored (cursor : Cursor) : Decoded Stored := do
   let fields ← cursor.object storedFields
   let schema ← fields.required "schema"
@@ -956,14 +952,14 @@ def Cursor.stored (cursor : Cursor) : Decoded Stored := do
       throw <| badRequest s!"The record at \"{cursor.path}\" has no section \"{name}\"."
   pure { reading := ← fields.reading, stamps := ← (← fields.required "paras").stamps }
 
-/-- The stamp of a paragraph of a document with the blocks `blocks`: the SHA-256 of its text.
-A paragraph that the document does not have has no stamp. -/
+/-- The stamp of a paragraph among `blocks`: the SHA-256 of its text, or `none` if there is no
+such paragraph. -/
 def stampOf (blocks : List Block) (para : ParaId) : Option String :=
   (blocks.find? (·.id == para)).map fun block => sha256Chars block.text
 
-/-- The stored readings in the field `readings` of a request: for the name of a reader, the
-record of its reading. The readings are in the order of the names. A request with no such
-field has no reading. -/
+/-- The stored readings in the request field `readings`, an object keyed by reader name,
+sorted by name. Each record must be the reading of the reader it is keyed by. Without the
+field, there are no readings. -/
 def Fields.readings (fields : Fields) : Decoded (List Stored) :=
   match fields.optional "readings" with
   | none => pure []
@@ -976,10 +972,10 @@ def Fields.readings (fields : Fields) : Decoded (List Stored) :=
           s!"\"{stored.reading.reader.id}\". The name of a reading is the name of its reader."⟩
       pure stored
 
-/-- The records of the readers in the field `readers` of a request: for the name of a reader,
-its record. The records are in the order of the names. A request with no such field has no
-record. The MCP server takes the record of a reader from its stored reading, so a subcommand
-that must not read a reading can know the readers of a version. -/
+/-- The reader records in the request field `readers`, an object keyed by reader name, sorted
+by name. Each record must belong to the reader it is keyed by. Without the field, there are
+no records. The MCP server copies each record from the reader's stored reading, so a
+subcommand that must not see the readings can still know the readers of a version. -/
 def Fields.readers (fields : Fields) : Decoded (List Reader) :=
   match fields.optional "readers" with
   | none => pure []
@@ -992,16 +988,16 @@ def Fields.readers (fields : Fields) : Decoded (List Reader) :=
           "The name of a record is the name of its reader."⟩
       pure record
 
-/-- The readings of a version for the checks: the current part of each stored reading for a
-document with the blocks `blocks`, and the paragraphs that are stale for it. -/
+/-- The readings that the checks use: for each stored reading, the part that is still current
+for `blocks`, and the paragraphs that are stale for it. -/
 def currentReadings (blocks : List Block) (stored : List Stored) :
     List (Reading × List ParaId) :=
   stored.map (·.current (stampOf blocks))
 
-/-- The reading of the reader that a cursor names, for a subcommand that reads the reading of
-one reader: the current part of the stored reading, and the paragraphs that are stale for
-it. `current` has the readings of the version. A version can have no reading of the reader,
-and a reading with a fault of its form takes no part in a check. -/
+/-- For a subcommand that works on one reader's reading: the current part of the reading by
+the reader named at the cursor, and the paragraphs that are stale for it. `current` holds the
+version's readings. The request is rejected if the version has no reading by that reader, or
+if the reading fails validation, because such a reading takes no part in a check. -/
 def Cursor.readingOf (cursor : Cursor) (blocks : List Block)
     (current : List (Reading × List ParaId)) : Decoded (Reading × List ParaId) := do
   let reader ← cursor.reader
@@ -1019,13 +1015,13 @@ def Cursor.readingOf (cursor : Cursor) (blocks : List Block)
       (if names.isEmpty then "No reader has a reading."
        else s!"The readers with a reading are: {", ".intercalate names}.")⟩
 
-/-- The first fields of the record of a layer with stamps: the schema id, and the stamp of
-each paragraph in the field `paras`. -/
+/-- The leading fields of a stamped layer record: the schema id, and the stamp of each
+paragraph in the field `paras`. -/
 def stampFields (stamps : List (ParaId × String)) : List (String × Json) :=
   [("schema", (schemaId : Json)),
    ("paras", Json.mkObj (stamps.map fun (para, sha) => (para.toString, (sha : Json))))]
 
-/-- The record of a stored reading. -/
+/-- Encodes a stored-reading record. -/
 def storedJson (stored : Stored) : Json :=
   Json.mkObj (stampFields stored.stamps ++ readingJson stored.reading)
 

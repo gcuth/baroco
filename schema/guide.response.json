@@ -30,16 +30,16 @@
             "additionalProperties": false,
             "properties": {
               "name": {
-                "description": "The name that a request uses.",
+                "description": "The topic's name, as a request gives it.",
                 "type": "string",
                 "minLength": 1
               },
               "title": {
-                "description": "The first line of the text of the topic.",
+                "description": "The first line of the topic's text.",
                 "type": "string"
               },
               "sections": {
-                "description": "The names of the sections of the topic, in the order of its text.",
+                "description": "The names of the topic's sections, in text order.",
                 "type": "array",
                 "items": {
                   "type": "string",
@@ -50,7 +50,7 @@
           }
         },
         "first_call": {
-          "description": "The call that a session makes first.",
+          "description": "The call that a session should make first.",
           "type": "object",
           "required": [
             "tool",
@@ -91,7 +91,7 @@
           "minLength": 1
         },
         "text": {
-          "description": "The text of the topic or of the section, in Markdown. The text of a section starts with its heading.",
+          "description": "The text of the topic or section, in Markdown. A section's text starts with its heading.",
           "type": "string"
         },
         "section": {

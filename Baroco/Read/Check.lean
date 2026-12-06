@@ -3,31 +3,31 @@ import Baroco.Read.Comparison
 import Baroco.Read.Flag
 
 /-!
-# The checks of a stored reading: tier T2
+# Checks of a stored reading (tier T2)
 
-`readingFindings` gives the findings of the reading of a version by one
-reader. A report and the status of a document read them.
+`readingFindings` computes the findings for one reader's reading of a
+version. Reports and the document status use them.
 
-* A reading that is not well-formed has the findings of its form
-  (`READ-WF-*`) and no other finding: the other checks read a well-formed
-  reading. `reading_put` stores a well-formed reading only, so this is the
-  case of a file that a person changed.
-* A well-formed reading has the findings of the units that overlap and of the
-  sentences and the clauses with no unit (`READ-COVER`), of the obligations
-  with no answer (`OBL-OPEN`), of the inferences with no step in a map
-  (`READ-INFER-NOSTEP`), of the antecedents that are not before their words
-  (`OBL-ANTE`), of the orders of scope and of the senses that name nothing of
-  their obligation (`OBL-ORDER`, `OBL-SENSE`), and of the answers to no
-  obligation (`OBL-UNKNOWN`).
+* A reading that is not well-formed yields only its form findings
+  (`READ-WF-*`), because the other checks assume a well-formed reading.
+  `reading_put` stores only well-formed readings, so this happens only when
+  someone has edited the file by hand.
+* A well-formed reading yields findings for overlapping units and for
+  sentences and clauses that no unit covers (`READ-COVER`), unanswered
+  obligations (`OBL-OPEN`), inferences with no step in the map
+  (`READ-INFER-NOSTEP`), antecedents that do not come before their words
+  (`OBL-ANTE`), scope orders and senses that name nothing in their
+  obligation (`OBL-ORDER`, `OBL-SENSE`), and answers to obligations that do
+  not exist (`OBL-UNKNOWN`).
 
-A reader can read a part of a document. A gap and an open obligation are
-findings in the paragraphs that the reading reads only.
+A reader may read only part of a document. Gaps and open obligations are
+reported only in the paragraphs that the reading covers.
 
-`uptake` gives all that tier T2 knows of a version: the findings of each
-reading, the live alternatives of each well-formed reading, and the findings
-of each comparison of the version: the intent sheet with each reading, and
-each two readings. Each of these findings has the flag for the independence of
-its readers (`Baroco.Read.Flag`).
+`uptake` collects everything tier T2 knows about a version: the findings of
+every reading, the live alternatives of every well-formed reading, and the
+findings of every comparison (the intent sheet against each reading, and each
+pair of readings). Every finding carries the independence flag of its readers
+(`Baroco.Read.Flag`).
 -/
 
 namespace Baroco.Read
@@ -35,10 +35,10 @@ namespace Baroco.Read
 open Baroco.Oblig
 open Baroco.Report
 
-/-- The findings of `READ-INFER-NOSTEP`: an obligation that a reading with a map answers with
-an inference, and that no step of the map has as its marker. Each inference of such a reading
-has a step: this is the other direction of the two-way grounding of the specification,
-section 8.3. A reading with no map has no layer L5, and so no such finding.
+/-- Reports `READ-INFER-NOSTEP` for each obligation that a reading with a map answers with an
+inference but that no step of the map has as its marker. With the `READ-WF-RESOLVE` rule that
+every step marker names an inference answer, this ties inferences and steps in both
+directions. A reading with no map has no layer L5, so it gets no such finding.
 `obligations` are the obligations of the document. -/
 def stepFindings (reading : Reading) (obligations : List Obligation) : List Finding :=
   if reading.map.isEmpty then [] else
@@ -58,7 +58,7 @@ def stepFindings (reading : Reading) (obligations : List Obligation) : List Find
             readers := [reading.reader.id] }
       | _ => none
 
-/-- The findings of a reading of a document. `found` has the obligations of the document. -/
+/-- Findings for a reading of a document. `found` holds the obligations of the document. -/
 def readingFindings (doc : Doc) (found : Asked) (reading : Reading) : List Finding :=
   match validate doc.blocks reading with
   | [] =>
@@ -68,18 +68,18 @@ def readingFindings (doc : Doc) (found : Asked) (reading : Reading) : List Findi
       senseFindings reading found.obligations ++ unknownFindings doc reading found.obligations
   | faults => faults
 
-/-- What tier T2 knows of a version. -/
+/-- Everything tier T2 knows about a version. -/
 structure Uptake where
-  /-- The findings: those of each reading, then the live alternatives of each well-formed
-  reading, and then those of each comparison. Each has the flag for the independence of its
+  /-- The findings of every reading, then the live alternatives of every well-formed reading,
+  then the findings of every comparison. Each carries the independence flag of its
   readers. -/
   findings : List Finding
   /-- The comparisons of the version. -/
   comparisons : List Comparison
 
-/-- What tier T2 knows of a version of a document: `found` has the obligations of the
-document, `sheet` is its intent sheet, and `readings` are its readings in the order of the
-names of the readers. -/
+/-- Computes everything tier T2 knows about a version of a document. `found` holds the
+obligations of the document, `sheet` is its intent sheet, and `readings` are its readings,
+sorted by reader name. -/
 def uptake (doc : Doc) (found : Asked) (sheet : Option Intent) (readings : List Reading) :
     Uptake :=
   let blocks := doc.blocks

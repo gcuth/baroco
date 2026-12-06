@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:lexicon",
   "title": "A lexicon document",
-  "description": "Word classes and registers as data. Three documents merge: the base lexicon (`lexicon/base.json`), the house lexicon (`lexicon/house.json`) and the local lexicon of a workspace. A later document adds members, and removes a member only with `drop`.",
+  "description": "Word classes and registers, as data. Four documents merge, in this order: the base lexicon (`lexicon/base.json`), the starting triggers (`lexicon/triggers.json`), the house lexicon (`lexicon/house.json`) and a workspace's local lexicon. A later document adds members, and can remove one only through `drop`.",
   "type": "object",
   "required": [
     "schema",
@@ -14,7 +14,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "cls": {
-      "description": "The classes. The name of a class is lower-case words with hyphens between them.",
+      "description": "The classes. A class name is lower-case words joined by hyphens.",
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z]+(-[a-z]+)*$"
@@ -24,7 +24,7 @@
       }
     },
     "added": {
-      "description": "Who added a member to a class: for a class of this document, for a member that a reader added, the name of the reader. A member is written as in the class: a form, or a lemma and a part of speech. A member with no name here was written in the file by its owner.",
+      "description": "Who added each reader-added member, mapping a class of this document, then the member, to the name of the reader. A member is written as in the class: a form, or a lemma with a part of speech. A member not listed here was written into the file by its owner.",
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z]+(-[a-z]+)*$"
@@ -40,7 +40,7 @@
       }
     },
     "register": {
-      "description": "The register of a word, which is the key of a form: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives to a word.",
+      "description": "The register of each word, keyed by form key: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives the same word.",
       "type": "object",
       "propertyNames": {
         "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
@@ -55,7 +55,7 @@
       }
     },
     "decided": {
-      "description": "Who decided the register of a word: for a word that has a register in this document, the name of the reader. A register with no name here was written in the file by its owner.",
+      "description": "Who decided each register, mapping a word that has a register in this document to the name of the reader. A register not listed here was written into the file by its owner.",
       "type": "object",
       "propertyNames": {
         "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
@@ -65,7 +65,7 @@
       }
     },
     "sense": {
-      "description": "The senses of a word that the text uses in more than one sense: for the word, which is the key of a form, the ids of its senses. Only a word with the register `technical` raises a question for its senses. A later document replaces the senses that an earlier document gives to a word.",
+      "description": "The senses of words that the text uses in more than one sense, mapping each word (a form key) to the ids of its senses. Only a word with the register `technical` raises a question about its senses. A later document replaces the senses that an earlier document gives the same word.",
       "type": "object",
       "propertyNames": {
         "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
@@ -81,7 +81,7 @@
       }
     },
     "drop": {
-      "description": "For a class, the members that are not in the class any more. A later document removes a member only in this way, and each report lists the drops.",
+      "description": "The members removed from each class. This is the only way a later document can remove a member, and every report lists the drops.",
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z]+(-[a-z]+)*$"
@@ -91,7 +91,7 @@
       }
     },
     "rules": {
-      "description": "The settings of the owner for style rules, by the id of the rule. A later document replaces the fields that it gives.",
+      "description": "The owner's settings for style rules, keyed by rule id. A later document replaces the fields it sets.",
       "type": "object",
       "propertyNames": {
         "pattern": "^STY-[A-Z][0-9]{2}$"
@@ -101,7 +101,7 @@
         "additionalProperties": false,
         "properties": {
           "severity": {
-            "description": "The reaction to a hit.",
+            "description": "The reaction to a hit. A `ban` hit is reported as an `error`.",
             "enum": [
               "ban",
               "warn",
@@ -120,7 +120,7 @@
     },
     "trigger": {
       "$ref": "#/$defs/triggers",
-      "description": "The triggers of the document. A later document replaces a trigger of the same kind with the same forms."
+      "description": "The document's triggers. A later document replaces a trigger of the same kind with the same forms."
     }
   },
   "$defs": {
@@ -130,21 +130,21 @@
       "items": {
         "oneOf": [
           {
-            "description": "The key of a form: lower case and, in a form of two characters or more, `'` for each apostrophe and `-` for each hyphen.",
+            "description": "A form key: ASCII letters in lower case and, in a form of two or more characters, `'` for every apostrophe and `-` for every hyphen.",
             "type": "string",
             "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
           },
           {
-            "description": "A lemma and a part of speech, such as `leverage/VERB`. This member applies only with a syntax annotation.",
+            "description": "A lemma with a part of speech, such as `leverage/VERB`. It matches only where a syntax annotation is in force.",
             "type": "string",
             "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$"
           },
           {
-            "description": "A multiword member: forms that follow each other in the text.",
+            "description": "A multiword member: forms that occur in a row in the text.",
             "type": "array",
             "minItems": 2,
             "items": {
-              "description": "The key of a form: lower case and, in a form of two characters or more, `'` for each apostrophe and `-` for each hyphen.",
+              "description": "A form key: ASCII letters in lower case and, in a form of two or more characters, `'` for every apostrophe and `-` for every hyphen.",
               "type": "string",
               "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
             }
@@ -155,21 +155,21 @@
     "member": {
       "oneOf": [
         {
-          "description": "The key of a form: lower case and, in a form of two characters or more, `'` for each apostrophe and `-` for each hyphen.",
+          "description": "A form key: ASCII letters in lower case and, in a form of two or more characters, `'` for every apostrophe and `-` for every hyphen.",
           "type": "string",
           "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
         },
         {
-          "description": "A lemma and a part of speech, such as `leverage/VERB`. This member applies only with a syntax annotation.",
+          "description": "A lemma with a part of speech, such as `leverage/VERB`. It matches only where a syntax annotation is in force.",
           "type": "string",
           "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$"
         },
         {
-          "description": "A multiword member: forms that follow each other in the text.",
+          "description": "A multiword member: forms that occur in a row in the text.",
           "type": "array",
           "minItems": 2,
           "items": {
-            "description": "The key of a form: lower case and, in a form of two characters or more, `'` for each apostrophe and `-` for each hyphen.",
+            "description": "A form key: ASCII letters in lower case and, in a form of two or more characters, `'` for every apostrophe and `-` for every hyphen.",
             "type": "string",
             "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
           }
@@ -177,7 +177,7 @@
       ]
     },
     "triggers": {
-      "description": "Triggers: for a kind of obligation, the forms that raise it, each with its properties. A trigger is forms in lower case with one space between each two of them. The form `*` is any one word, and it is not the first form.",
+      "description": "Triggers, keyed by obligation kind and then by trigger, each with its properties. A trigger is one or more lower-case forms separated by single spaces. The form `*` stands for any one word and cannot come first.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -191,7 +191,7 @@
             "additionalProperties": false,
             "properties": {
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -229,7 +229,7 @@
             "additionalProperties": false,
             "properties": {
               "types": {
-                "description": "For a trigger of the kind `CONN`: the relations that the connective can signal.",
+                "description": "The relations the connective can signal.",
                 "type": "array",
                 "items": {
                   "enum": [
@@ -250,7 +250,7 @@
                 }
               },
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -288,7 +288,7 @@
             "additionalProperties": false,
             "properties": {
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -326,7 +326,7 @@
             "additionalProperties": false,
             "properties": {
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -364,7 +364,7 @@
             "additionalProperties": false,
             "properties": {
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -402,7 +402,7 @@
             "additionalProperties": false,
             "properties": {
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -440,7 +440,7 @@
             "additionalProperties": false,
             "properties": {
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -466,7 +466,7 @@
                 }
               },
               "weak": {
-                "description": "A weak form, such as `a`. A match of a weak form is a scope-bearing item, but a sentence whose items are all weak raises no obligation. A form that is not weak does not have the field.",
+                "description": "Marks a weak form, such as `a`. A match of a weak form counts as a scope-bearing item, but a sentence whose items are all weak raises no obligation. A form that is not weak omits the field.",
                 "const": true
               }
             }
@@ -482,7 +482,7 @@
             "additionalProperties": false,
             "properties": {
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -520,7 +520,7 @@
             "additionalProperties": false,
             "properties": {
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -558,7 +558,7 @@
             "additionalProperties": false,
             "properties": {
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -584,7 +584,7 @@
                 }
               },
               "correction": {
-                "description": "A correction form, such as `but`. A negation with a correction form after it raises an obligation. A form of the kind that is a negation, such as `not`, does not have the field.",
+                "description": "Marks a correction form, such as `but`. A negation followed by a correction form raises an obligation. A negation form, such as `not`, omits the field.",
                 "const": true
               }
             }
@@ -600,7 +600,7 @@
             "additionalProperties": false,
             "properties": {
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -626,7 +626,7 @@
                 }
               },
               "end": {
-                "description": "An end form of a comparison, such as `than`: the words after it give the standard. A comparative with no end form after it in its sentence raises an obligation. A form of the kind that is a comparative, such as `more`, does not have the field.",
+                "description": "Marks an end form of a comparison, such as `than`: the words after it state the standard. A comparative with no end form after it in its sentence raises an obligation. A comparative form, such as `more`, omits the field.",
                 "const": true
               }
             }
@@ -642,7 +642,7 @@
             "additionalProperties": false,
             "properties": {
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -680,7 +680,7 @@
             "additionalProperties": false,
             "properties": {
               "narrow": {
-                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "description": "The parts of speech of a narrow trigger. It raises an obligation only where the syntax annotation in force gives its first word one of these parts of speech.",
                 "type": "array",
                 "minItems": 1,
                 "items": {
@@ -706,7 +706,7 @@
                 }
               },
               "end": {
-                "description": "An end form of a range, such as `to`. A start form with an end form after it in its sentence raises an obligation. A form of the kind that is a start form, such as `from`, does not have the field.",
+                "description": "Marks an end form of a range, such as `to`. A start form followed by an end form in the same sentence raises an obligation. A start form, such as `from`, omits the field.",
                 "const": true
               }
             }

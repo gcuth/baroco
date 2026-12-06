@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:blind_packet.response",
   "title": "Response of blind_packet",
-  "description": "A blind packet: what a blind reader may see of a version of a document. The packet is the text of the response. It never holds the intent sheet, another reading, a finding, an earlier version or the path of a file.",
+  "description": "A blind packet: everything a blind reader may see of a version of a document. The packet itself is the response's `text`. It never contains the intent sheet, another reading, a finding, an earlier version or a file path.",
   "type": "object",
   "required": [
     "schema",
@@ -21,10 +21,10 @@
     },
     "reader": {
       "$ref": "urn:baroco:schema:reading#/$defs/reader",
-      "description": "The record of the reader of the packet, for the field `reader` of each request of `reading_put`. A new reader has a new name, the role `blind` and the independence `fresh`, and it saw what the packet shows. A reader of the version has its record, and it also saw what the packet shows."
+      "description": "The record of the packet's reader, to send as `reader` in every `reading_put` request. A new reader gets a new name, the role `blind` and the independence `fresh`, and `saw` lists what the packet shows. An existing reader of the version keeps its record, with what the packet shows added to `saw`."
     },
     "level": {
-      "description": "The level of the packet.",
+      "description": "The level of the packet: `words` shows the text, word tables and obligations; `syntax` also shows the rows of the annotations in force.",
       "enum": [
         "words",
         "syntax"
@@ -35,7 +35,7 @@
       "items": {
         "$ref": "urn:baroco:schema:common#/$defs/paraId"
       },
-      "description": "The paragraphs that the reader reads, in text order. The packet has the text, the word table and the obligations of each of them, and at the level `syntax` the rows of the annotation in force for it.",
+      "description": "The paragraphs the reader is to read, in text order. For each, the packet contains its text, word table and obligations and, at level `syntax`, the rows of its annotation in force.",
       "minItems": 1
     },
     "before": {
@@ -43,28 +43,28 @@
       "items": {
         "$ref": "urn:baroco:schema:common#/$defs/paraId"
       },
-      "description": "The paragraphs of the context, in text order: the packet has their text only. For a new reader, these are the paragraphs before the last paragraph that the reader reads, without those that it reads. One more packet for a reader starts at the first paragraph that the reader reads, so its context is each paragraph between two of them."
+      "description": "The context paragraphs, in text order; the packet contains only their text. For a new reader, these are the paragraphs before the last one the reader reads, excluding those it reads. A further packet for an existing reader starts at the first paragraph the reader reads, so its context is only the paragraphs that lie between those it reads."
     },
     "later": {
       "type": "array",
       "items": {
         "$ref": "urn:baroco:schema:common#/$defs/paraId"
       },
-      "description": "The paragraphs after the last paragraph that the reader reads, in text order. The packet does not have their text."
+      "description": "The paragraphs after the last one the reader reads, in text order. The packet does not contain their text."
     },
     "next": {
       "type": "array",
       "items": {
         "$ref": "urn:baroco:schema:common#/$defs/paraId"
       },
-      "description": "The paragraphs of the next packet: the first of the later paragraphs, and each paragraph after it while they have 500 words or fewer together. The reader gives them in the field `paras` of its next request."
+      "description": "The paragraphs proposed for the next packet: the first later paragraph, then each following one while their total stays at 500 words or fewer. The reader sends them as `paras` in its next request."
     },
     "reading": {
       "$ref": "urn:baroco:schema:reading",
-      "description": "For a new reader only: the record of an empty reading of the reader, for the file `readings/<reader>/reading.json` of the workspace. With this file, the name is the name of a reader of the version. The MCP server stores the record and does not give it to the client."
+      "description": "For a new reader only: an empty reading by the reader, for the workspace file `readings/<reader>/reading.json`. Once the file exists, the name belongs to a reader of the version. The MCP server stores the record and does not return it to the client."
     },
     "text": {
-      "description": "The packet, as text for the reader: the reader, the level and the paragraphs; the call for the next packet; the record of the reader; the protocol text of a blind reader; and then each paragraph in text order. A paragraph that the reader reads has its text, its word table, its obligations and, at the level `syntax`, the rows of the annotation in force for it. A paragraph of the context has its text only. The text of a paragraph has no HTML comment, and the rows have only what the checks read.",
+      "description": "The packet as text for the reader: the reader, the level and the paragraphs; the call for the next packet; the reader's record; the blind reader's protocol; then each paragraph in text order. A paragraph the reader reads comes with its text, word table, obligations and, at level `syntax`, the rows of its annotation in force; a context paragraph comes with its text only. Paragraph text contains no HTML comments, and the rows contain only what the checks read.",
       "type": "string"
     }
   }

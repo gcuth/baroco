@@ -3,9 +3,9 @@
 The model works on the JSON form of a sheet. It does not read a source: the
 caller gives the paragraphs of the document, the number of words of each,
 and the ids of the obligations of the kind `REF`. So the model has the rules
-of the specification, section 9.3, and of the checks `READ-INTENT-*`: an id
-names one claim or one opponent, each name names something, and each place
-is a place of the document.
+for intent sheets and the checks `READ-INTENT-*`: an id names one claim or
+one opponent, each name names something, and each place is a place of the
+document.
 """
 
 from collections.abc import Callable, Collection, Sequence

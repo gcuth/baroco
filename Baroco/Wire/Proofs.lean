@@ -7,25 +7,23 @@ import Baroco.Wire.Reading
 import Baroco.Wire.Sha256
 
 /-!
-# The wire format of the proofs: runs, proof files and verdicts
+# Proof wire format: runs, proof files and verdicts
 
-The executable starts no process. For a step that needs a proof, a response
-of tier T4 has the proof file in its field `prove`: the id of the file, and
-its text. The server runs Lean on the file and keeps the record of the run.
-A request has the runs that the server has in its field `proofs`: for the id
-of a proof file, the record of its run.
+The executable starts no process. When a step needs a proof, a T4 response carries the proof
+file in its field `prove`: the file's id and its text. The server runs Lean on the file and
+keeps a record of the run. A later request passes the server's runs back in the field
+`proofs`, mapping each proof-file id to the record of its run.
 
-The id of a proof file is the SHA-256 of its text. The text states the step
-with literals for its forms, so the id is the same for each step with the
-same forms, in each version of each document.
+A proof file's id is the SHA-256 of its text. The text states the step with literals for its
+forms, so every step with the same forms gets the same id, in every version of every
+document.
 
-A record of a run has three fields: `elaborated` (Lean accepted the file),
-`axioms` (the axioms that Lean printed for the theorem) and `stopped` (the
-run used its time).
+A run record has three fields: `elaborated` (Lean accepted the file), `axioms` (the axioms
+Lean printed for the theorem) and `stopped` (the run hit its time limit).
 
-The record of a step in a response of tier T4 has its verdict: `verdict`,
-`certificate` or `stage`, `consistency`, `idle`, `alternatives`, `identified`
-and `liberties` (`Baroco.Validity.StepResult`).
+In a T4 response, the record of a step carries its verdict: `verdict`, `certificate` or
+`stage`, `consistency`, `idle`, `alternatives`, `identified` and `liberties`
+(`Baroco.Validity.StepResult`).
 -/
 
 namespace Baroco.Wire
@@ -37,7 +35,7 @@ open Baroco.Read (Liberty)
 /-- The id of a proof file: the SHA-256 of its text. -/
 def proofId (source : String) : String := sha256 source
 
-/-- The record of a run at a cursor. -/
+/-- Decodes the run record at a cursor. -/
 private def run (cursor : Cursor) : Decoded Run := do
   let fields ← cursor.object ["elaborated", "axioms", "stopped"]
   let elaborated ← (← fields.required "elaborated").bool
@@ -45,8 +43,8 @@ private def run (cursor : Cursor) : Decoded Run := do
   let stopped ← (← fields.required "stopped").bool
   pure { elaborated, axioms, stopped }
 
-/-- The runs of proof files that a request has in its field `proofs`: the id of a proof
-file, and the record of its run. A request with no such field has no run. -/
+/-- The runs in the request field `proofs`, each as a proof-file id with the record of its
+run. Without the field, there are no runs. -/
 def Fields.proofs (fields : Fields) : Decoded (List (String × Run)) :=
   match fields.optional "proofs" with
   | none => pure []
@@ -59,13 +57,13 @@ def Fields.proofs (fields : Fields) : Decoded (List (String × Run)) :=
           "proof file: a SHA-256 of 64 hexadecimal digits in lower case."
       pure (id, ← run (← entries.required id))
 
-/-- The runs as the verdict procedure reads them: the run of the proof file of a step is
-the run with the id of this file. -/
+/-- Presents the runs as the verdict procedure reads them: a step's run is the one recorded
+under the id of its proof file. -/
 def runsOf (known : List (String × Run)) : Runs := fun premises conclusion =>
   known.lookup (proofId (Logic.proofFile premises conclusion))
 
-/-- The proof files that some steps wait for, as JSON: each file one time, with its id and
-its text. A file is given by the premises and the conclusion that it states. -/
+/-- The proof files that steps are waiting for, as JSON: each distinct file once, with its id
+and text. Each file is given by the premises and conclusion it states. -/
 def proveJson (awaited : List (List Form × Form)) : Json :=
   let sources := (awaited.map fun (premises, conclusion) =>
     Logic.proofFile premises conclusion).eraseDups
@@ -73,18 +71,18 @@ def proveJson (awaited : List (List Form × Form)) : Json :=
     Json.mkObj [("id", proofId source), ("source", source)]).toArray
 
 /-- The field `frames` of an answer about modal forms: the frame condition of each modality
-of the forms, for the name of the modality. An answer about forms with no modal operator has
-no such field. -/
+in the forms, keyed by its name. An answer about forms with no modal operator has no such
+field. -/
 def framesFields (frames : List (String × Logic.Frame)) : List (String × Json) :=
   if frames.isEmpty then [] else
     [("frames", Json.mkObj (frames.map fun (name, frame) => (name, (frame.name : Json))))]
 
-/-- What tier T4 knows of the commitments of the author, as JSON: the propositions with a
-form that the author asserts (`props`) and denies (`denied`) outside a supposition, what the
-checks know of the consistency of their forms (`consistent`, `inconsistent` or `unknown`),
-the certificate of an inconsistency (`by`: `table` or `script`), and the stage at which the
-procedure stopped with no answer (`stage`). Commitments with a modal form have the frame
-conditions that the answer assumes (`frames`). -/
+/-- What T4 knows about the author's commitments, as JSON: the propositions with a form that
+the author asserts (`props`) or denies (`denied`) outside a supposition; what the checks know
+about the consistency of their forms (`consistent`, `inconsistent` or `unknown`); for an
+inconsistency, its certificate (`by`: `table` or `script`); and, when there is no answer, the
+stage at which the procedure stopped (`stage`). Commitments with a modal form also list the
+frame conditions that the answer assumes (`frames`). -/
 def commitmentsJson (known : Validity.Commitments) : Json :=
   let texts (items : List String) : Json :=
     Json.arr (items.map fun (item : String) => (item : Json)).toArray
@@ -101,12 +99,12 @@ def commitmentsJson (known : Validity.Commitments) : Json :=
      ("denied", texts ((known.claims.filter (!·.2)).map (·.1))),
      ("consistency", (name : Json))] ++ more ++ framesFields known.frames
 
-/-- What tier T4 knows of the pairs of units that are held to say one thing, as JSON: for
-each pair, the two units (`units`: the first unit, and the unit that says it again), what the
-forms say of the second unit (`relation`: `same`, `stronger`, `weaker`, `unrelated` or
-`unknown`), if the reading marks the second unit as a restatement (`marked`), and the other
-readers who give the two units one proposition (`readers`). A pair with a modal form has the
-frame conditions that the answer assumes (`frames`). -/
+/-- What T4 knows about pairs of units taken to say the same thing, as JSON. For each pair:
+the two units (`units`: the first, then the one that restates it); what the forms say of the
+second unit (`relation`: `same`, `stronger`, `weaker`, `unrelated` or `unknown`); whether the
+reading marks the second unit as a restatement (`marked`); and the other readers who assign
+both units one proposition (`readers`). A pair with a modal form also lists the frame
+conditions that the answer assumes (`frames`). -/
 def restatedJson (drifts : List Validity.Drift) : Json :=
   let texts (items : List String) : Json :=
     Json.arr (items.map fun (item : String) => (item : Json)).toArray
@@ -116,10 +114,10 @@ def restatedJson (drifts : List Validity.Drift) : Json :=
      ("marked", (drift.marked : Json)),
      ("readers", texts drift.readers)] ++ framesFields drift.frames).toArray
 
-/-- The forms of a reading in words, as JSON: for each proposition with a form, the
+/-- A reading's forms rendered in words, as JSON. For each proposition with a form: the
 proposition (`prop`), its form in controlled English (`say`), the units that express it
-(`units`), each with its id, its paragraph, its words and their text, and the current reviews
-of the form (`reviews`), each with its reader and its answer. -/
+(`units`, each with its id, paragraph, span and quoted text), and the current reviews of the
+form (`reviews`, each with its reader and answer). -/
 def renderingsJson (blocks : List Source.Block) (renderings : List Validity.Rendering)
     (reviews : List Validity.Reviewed) : Json :=
   Json.arr (renderings.map fun rendering => Json.mkObj
@@ -135,20 +133,20 @@ def renderingsJson (blocks : List Source.Block) (renderings : List Validity.Rend
          ("span", Json.arr #[unit.place.span.start, unit.place.span.stop]),
          ("quote", (((Report.quote blocks unit.place).getD "" : String) : Json))]).toArray)]).toArray
 
-/-- The reviews that are for another form than the form of their proposition, as JSON: the
-reader and the proposition of each one. -/
+/-- The reviews made for a form other than their proposition's current form, as JSON: the
+reader and proposition of each. -/
 def staleReviewsJson (reviews : List Validity.Reviewed) : Json :=
   Json.arr ((reviews.filter (!·.current)).map fun found =>
     Json.mkObj [("reader", (found.reviewer : Json)), ("prop", (found.review.prop : Json))]).toArray
 
-/-- The fields of the record of a step that say what tier T4 knows of it: its verdict, the
-certificate of the verdict or the stage at which the procedure stopped, the consistency of
-its premises, the liberties of its forms and, for a step that the truth table or a proof
-shows, the premises that its conclusion does not need. A modal step has the frame condition
-of each modality of its forms: an assumption of its verdict. A step with live alternatives of its
-forms has the verdict of the step with each of them. A step that is not valid has, for each
-pair of its symbols that the reading gives to one word in two places, the verdict of the step
-with one symbol for the two. -/
+/-- The fields of a step record that report what T4 knows about the step: its verdict; the
+verdict's certificate, or the stage at which the procedure stopped; the consistency of its
+premises; the liberties of its forms; and, for a step shown valid by truth table or proof, the
+premises its conclusion does not need. A modal step lists the frame condition of each
+modality in its forms, which its verdict assumes. A step whose forms have live alternatives
+gets the verdict under each alternative. A step that is not valid gets, for each pair of its
+symbols that the reading assigns to the same word in two places, the verdict with one symbol
+for both. -/
 def verdictFields (result : Validity.StepResult) : List (String × Json) :=
   let named (name : String) (value : Option String) : List (String × Json) :=
     (value.map fun text => (name, (text : Json))).toList

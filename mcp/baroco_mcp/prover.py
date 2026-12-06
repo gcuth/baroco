@@ -1,23 +1,21 @@
-"""The proof runner: Lean checks a file that the executable wrote.
+"""Proof runner: Lean checks files that the executable wrote.
 
-When the executable has no verdict for a step from a truth table or from a
-countermodel, it writes a Lean file that states the step and proves it with
-the tactic set of the library (the specification, section 11.6, step 3c).
-`prove` runs Lean on such a file in the project of the library, with a limit
-of time, and reads two things from the output: whether Lean accepted the
-file, and the axioms that Lean printed for the theorem.
+When neither a truth table nor a countermodel gives a step a verdict, the executable writes
+a Lean file that states the step and uses the library's tactic set as its proof. `prove`
+runs Lean on such a file inside the library's project, with a time limit, and reads two
+things from the output: whether Lean accepted the file, and the axioms Lean printed for the
+theorem.
 
-This module decides nothing. The executable decides whether a run proves a
-step: Lean accepted the file, with permitted axioms only.
+This module decides nothing. The executable decides whether a run proves a step: Lean must
+accept the file, and the theorem must use only permitted axioms.
 
-The file has no text of a client: the executable writes it from parsed forms,
-which are numbers.
+A proof file contains no client text: the executable writes it from parsed forms, which are
+numbers.
 
-`check_certificate` runs Lean on the certificate file of a version, which
-the executable wrote too (the specification, section 16). It reads if Lean
-accepted the file, and the axioms that Lean printed for each theorem. Then
-the kernel checker of the toolchain replays the file: a second check of each
-declaration by the kernel, which does not read the elaborator of Lean.
+`check_certificate` runs Lean on a version's certificate file, which the executable also
+wrote. It reads whether Lean accepted the file, and the axioms Lean printed for each
+theorem. The toolchain's kernel checker then replays the file: the kernel checks every
+declaration a second time, without relying on Lean's elaborator.
 """
 
 import os
@@ -33,52 +31,52 @@ import anyio
 from baroco_mcp import JSON, procs
 
 COMMAND = ("lake", "env", "lean")
-"""The command that runs Lean on a file with the library of the project."""
+"""Command that runs Lean on a file against the project's library."""
 
 BUDGET = 20.0
-"""The number of seconds that Lean has for the proof of one step."""
+"""Time limit, in seconds, for Lean to prove one step."""
 
 THEOREM = "step"
-"""The name of the theorem of a proof file."""
+"""Name of the theorem in a proof file."""
 
 FILE_NAME = "step.lean"
 
 OUTPUT_LIMIT = 2000
-"""The number of characters of the output of Lean that a run keeps."""
+"""Number of leading characters of Lean's output that a run keeps."""
 
 AXIOMS = re.compile(r"^'(?P<name>[^']+)' depends on axioms: \[(?P<axioms>[^\]]*)\]$", re.MULTILINE)
-"""The line that Lean prints for a theorem with axioms."""
+"""Line that Lean prints for a theorem that depends on axioms."""
 
 NO_AXIOMS = re.compile(r"^'(?P<name>[^']+)' does not depend on any axioms$", re.MULTILINE)
-"""The line that Lean prints for a theorem with no axiom."""
+"""Line that Lean prints for a theorem that depends on no axioms."""
 
 
 @dataclass(frozen=True, slots=True)
 class Run:
-    """What the runner read of a run of Lean on a proof file."""
+    """What the runner read from a run of Lean on a proof file."""
 
     elaborated: bool
-    """Whether Lean ended with no error and printed the axioms of the theorem."""
+    """Whether Lean exited without error and printed the theorem's axioms."""
     axioms: tuple[str, ...]
-    """The axioms that Lean printed for the theorem."""
+    """Axioms that Lean printed for the theorem."""
     stopped: bool
-    """Whether the run used its time and was stopped."""
+    """Whether the run hit its time limit and was stopped."""
     seconds: float
-    """The time of the run."""
+    """Duration of the run, in seconds."""
     output: str
-    """The start of the output of Lean: the errors of a file that Lean did not accept."""
+    """Start of Lean's output, which holds the errors of a file that Lean rejected."""
 
     def record(self) -> dict[str, JSON]:
-        """Return the run as the executable reads it."""
+        """Return the run in the form the executable reads."""
         return {"elaborated": self.elaborated, "axioms": list(self.axioms), "stopped": self.stopped}
 
 
 def printed_axioms(output: str) -> dict[str, tuple[str, ...]]:
-    """Return the axioms that Lean printed for each theorem with a line of axioms.
+    """Return the axioms that Lean printed for each theorem that has an axioms line.
 
-    The name of a theorem is the name that Lean printed, with its namespace.
-    A theorem with no axiom has the empty tuple. Lean puts a long list of
-    axioms on more than one line.
+    Theorem names are as Lean printed them, namespace included. A theorem that depends on no
+    axioms maps to the empty tuple. Lean wraps a long list of axioms over several lines, and
+    such a list is read whole.
     """
     printed: dict[str, tuple[str, ...]] = {
         found["name"]: () for found in NO_AXIOMS.finditer(output)
@@ -90,15 +88,15 @@ def printed_axioms(output: str) -> dict[str, tuple[str, ...]]:
 
 
 def axioms_of(output: str, theorem: str = THEOREM) -> tuple[str, ...] | None:
-    """Return the axioms that Lean printed for a theorem, or `None` if it printed none.
+    """Return the axioms that Lean printed for a theorem, or `None` if it printed no line.
 
-    A theorem with no axiom has the empty tuple.
+    A theorem that depends on no axioms has the empty tuple.
     """
     return printed_axioms(output).get(theorem)
 
 
 def _file_with(source: str) -> Path:
-    """Write a proof file to a new directory, and return its path."""
+    """Write a proof file into a new temporary directory and return its path."""
     path = Path(tempfile.mkdtemp(prefix="baroco-proof-")) / FILE_NAME
     path.write_text(source, encoding="utf-8")
     return path
@@ -111,11 +109,11 @@ async def prove(
     budget: float = BUDGET,
     command: Sequence[str] = COMMAND,
 ) -> Run:
-    """Run Lean on a proof file in the project of the library.
+    """Run Lean on a proof file inside the library's project.
 
-    `source` is the text of the file. The run has `budget` seconds: after
-    this time, each process of the run is killed. Lean accepted the file if
-    the run ended with the exit code 0 and printed the axioms of the theorem.
+    `source` is the text of the file. The run has `budget` seconds, after which every
+    process of the run is killed. Lean accepted the file if the run exited with code 0 and
+    printed the theorem's axioms.
 
     Raises:
         OSError: The command cannot start.
@@ -144,54 +142,53 @@ async def prove(
 
 
 CERTIFICATE_BUDGET = 600.0
-"""The number of seconds that Lean has for a certificate file (the specification, section
-18)."""
+"""Time limit, in seconds, for Lean to check a certificate file."""
 
 
 CHECKER = ("leanchecker", "--fresh")
-"""The command of the kernel checker of the toolchain: it replays a module, and each module
-that it imports, through the kernel of Lean."""
+"""Command of the toolchain's kernel checker, which replays a module, and every module it
+imports, through Lean's kernel."""
 
 MODULE = "Cert"
-"""The name of the module of a certificate file."""
+"""Module name of a certificate file."""
 
 
 @dataclass(frozen=True, slots=True)
 class Replay:
-    """What the runner read of a replay of a certificate file by the kernel checker."""
+    """What the runner read from the kernel checker's replay of a certificate file."""
 
     status: str
-    """`passed`, `failed`, `stopped` (the checker used its time) or `absent` (the checker
-    cannot start: the toolchain has none)."""
+    """`passed`, `failed`, `stopped` (the checker hit its time limit) or `absent` (the
+    checker cannot start, because the toolchain does not have one)."""
     seconds: float
-    """The time of the replay."""
+    """Duration of the replay, in seconds."""
     output: str
-    """The start of the output of the checker."""
+    """Start of the checker's output."""
 
     def record(self) -> dict[str, JSON]:
-        """Return the replay as the executable reads it, and as the workspace keeps it."""
+        """Return the replay in the form the executable reads and the workspace stores."""
         return {"status": self.status, "seconds": round(self.seconds, 1), "output": self.output}
 
 
 @dataclass(frozen=True, slots=True)
 class CertificateRun:
-    """What the runner read of the end of a run of Lean on a certificate file."""
+    """What the runner read from a finished run of Lean on a certificate file."""
 
     elaborated: bool
-    """Whether Lean ended with no error."""
+    """Whether Lean exited without error."""
     stopped: bool
-    """Whether the run used its time and was stopped."""
+    """Whether the run hit its time limit and was stopped."""
     axioms: dict[str, tuple[str, ...]]
-    """The axioms that Lean printed, for the name of each theorem with a line of axioms."""
+    """Axioms that Lean printed, keyed by the name of each theorem that has an axioms line."""
     seconds: float
-    """The time of the run."""
+    """Duration of the run, in seconds."""
     output: str
-    """The start of the output of Lean, without the lines of axioms."""
+    """Start of Lean's output, without the axioms lines."""
     replay: Replay | None = None
-    """The replay of the file by the kernel checker, for a file that Lean accepted."""
+    """The kernel checker's replay of the file, if Lean accepted it."""
 
     def record(self) -> dict[str, JSON]:
-        """Return the run as the executable reads it, and as the workspace keeps it."""
+        """Return the run in the form the executable reads and the workspace stores."""
         return {
             "elaborated": self.elaborated,
             "stopped": self.stopped,
@@ -205,9 +202,8 @@ class CertificateRun:
 async def _replay(project: Path, objects: Path, command: Sequence[str], budget: float) -> Replay:
     """Replay the module of a certificate file through the kernel.
 
-    `objects` is the directory of the object file that Lean wrote for the
-    certificate file. The checker reads it, and the object files of the
-    library in the project.
+    `objects` is the directory that holds the object file Lean wrote for the certificate
+    file. The checker reads it, along with the object files of the project's library.
     """
     paths = os.pathsep.join([str(objects), str(project / ".lake" / "build" / "lib" / "lean")])
     started = anyio.current_time()
@@ -236,16 +232,16 @@ async def check_certificate(
     command: Sequence[str] = COMMAND,
     checker: Sequence[str] = CHECKER,
 ) -> CertificateRun:
-    """Run Lean on the certificate file `path` in the project of the library.
+    """Run Lean on the certificate file `path` inside the library's project.
 
-    The file stays in its directory, because it reads files of the workspace
-    by their paths from this directory. The run has `budget` seconds: after
-    this time, each process of the run is killed. If Lean cannot start, the
-    result is a run that Lean did not accept, and its output says why.
+    The file stays in its own directory, because it reads workspace files by paths relative
+    to that directory. The run has `budget` seconds, after which every process of the run is
+    killed. If Lean cannot start, the result is a run that Lean did not accept, with output
+    that says why.
 
-    Lean writes the object file of the certificate file to a directory that
-    is removed after the run. If Lean accepted the file, the kernel checker
-    `checker` replays this object file, with `budget` seconds of its own.
+    Lean writes the certificate's object file to a temporary directory that is removed
+    after the run. If Lean accepted the file, the kernel checker `checker` replays that
+    object file, with `budget` seconds of its own.
     """
     objects = Path(tempfile.mkdtemp(prefix="baroco-cert-"))
     started = anyio.current_time()

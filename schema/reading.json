@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:reading",
   "title": "A reading",
-  "description": "The record of the reading of a version by one reader (the specification, section 7.4): the record of the reader, the chains of layer L3, the units and the answers of layer L4, and a gist. A reader can send the sections in more than one call, and the server merges them by id. The executable writes this record, and the workspace keeps it as the file `readings/<reader>/reading.json` of the version.",
+  "description": "One reader's reading of a version: the reader's record, the chains (layer L3), the units and answers (layer L4), and optionally the argument map (L5), the forms (L6), a gist and reviews of other readers' forms. A reader can send the sections over several calls, and the server merges them by id. The executable writes this record, and the workspace keeps it as the version's `readings/<reader>/reading.json`.",
   "type": "object",
   "required": [
     "schema",
@@ -18,7 +18,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "paras": {
-      "description": "The stamp of each paragraph that the reading names: the SHA-256 of the text of the paragraph when the executable wrote the record. A reading names a paragraph if it has a unit, a mention or an answer in it, if an answer names words of it, or if the lexical map of a form names words of it. A paragraph whose text has another stamp is stale for the reading: its items take no part in a check.",
+      "description": "The stamp of every paragraph the reading names: the SHA-256 of the paragraph's text when the executable wrote the record. A reading names a paragraph if it has a unit, a mention or an answer there, or if an answer or a form's lexical map names words in it. A paragraph whose text no longer matches its stamp is stale for the reading, and its items take no part in any check.",
       "type": "object",
       "propertyNames": {
         "$ref": "urn:baroco:schema:common#/$defs/paraId"
@@ -81,7 +81,7 @@
   },
   "$defs": {
     "id": {
-      "description": "The id of a chain or of a unit: a letter, and then letters, digits, hyphens and underscores. The words `root` and `outside` are no ids. An id names one thing in a reading.",
+      "description": "An id of a chain, a unit, a proposition, a step or an attack: a letter followed by letters, digits, hyphens and underscores. The words `root` and `outside` are reserved and cannot be ids. An id names exactly one thing in a reading.",
       "type": "string",
       "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
       "not": {
@@ -92,7 +92,7 @@
       }
     },
     "holder": {
-      "description": "Who holds what some words say: `author`, `reader`, `hypothetical`, `common`, or the id of an opponent or the citation key of a source.",
+      "description": "Who holds the view that some words express: `author`, `reader`, `hypothetical`, `common`, the id of an opponent, or the citation key of a source.",
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_:.-]*$"
     },
@@ -125,7 +125,7 @@
       ]
     },
     "reader": {
-      "description": "The record of a reader (the specification, section 9.1). The caller declares it, and the server cannot check it.",
+      "description": "The reader's record. The caller declares it; the server cannot check it.",
       "type": "object",
       "required": [
         "id",
@@ -176,7 +176,7 @@
       }
     },
     "chain": {
-      "description": "A chain: one thing, and the places where the text mentions it (layer L3).",
+      "description": "A chain (layer L3): one thing and the places where the text mentions it.",
       "type": "object",
       "required": [
         "id",
@@ -190,7 +190,7 @@
           "$ref": "#/$defs/id"
         },
         "label": {
-          "description": "A short name of the thing.",
+          "description": "A short name for the thing.",
           "type": "string"
         },
         "kind": {
@@ -215,7 +215,7 @@
       }
     },
     "unit": {
-      "description": "A unit of the discourse: some words of one paragraph that do one thing (layer L4).",
+      "description": "A discourse unit (layer L4): words in one paragraph that do one thing.",
       "type": "object",
       "required": [
         "id",
@@ -260,7 +260,7 @@
           "$ref": "#/$defs/holder"
         },
         "ctx": {
-          "description": "The context: `root`, or the id of the unit with the force `suppose` that opened the context.",
+          "description": "The context: `root`, or the id of the `suppose` unit that opened it.",
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
           "not": {
@@ -268,10 +268,10 @@
           }
         },
         "endorse": {
-          "description": "For a unit with the force `report`: does the author endorse the view?"
+          "description": "Required for a `report` unit: whether the author endorses the reported view, as `yes`, `no`, `neutral` or `unclear`. For any other unit it is `null` if present."
         },
         "props": {
-          "description": "The propositions of the map that the unit expresses, each by its id.",
+          "description": "Ids of the map's propositions that the unit expresses.",
           "type": [
             "array",
             "null"
@@ -315,12 +315,12 @@
       }
     },
     "map": {
-      "description": "The argument map of a reading (layer L5): what the text argues, in the words of the reader. Each section can be absent.",
+      "description": "The argument map (layer L5): what the text argues, in the reader's words. Every section is optional.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "props": {
-          "description": "The propositions: for the id of a proposition, its gloss and its kind. A unit of the reading can express a proposition.",
+          "description": "The propositions, keyed by id, each with its gloss and kind. A unit of the reading can express a proposition.",
           "type": [
             "object",
             "null"
@@ -336,12 +336,12 @@
             "additionalProperties": false,
             "properties": {
               "gloss": {
-                "description": "What the proposition says, in the words of the reader.",
+                "description": "What the proposition says, in the reader's words.",
                 "type": "string",
                 "pattern": "\\S"
               },
               "kind": {
-                "description": "The kind of the proposition. A proposition with no kind is a claim.",
+                "description": "The kind of proposition. A proposition without a kind is a claim.",
                 "enum": [
                   "claim",
                   "definition",
@@ -376,7 +376,7 @@
                 "$ref": "#/$defs/id"
               },
               "prems": {
-                "description": "The premises, each by the id of its proposition.",
+                "description": "Ids of the premise propositions.",
                 "type": "array",
                 "items": {
                   "$ref": "#/$defs/id"
@@ -384,17 +384,17 @@
               },
               "concl": {
                 "$ref": "#/$defs/id",
-                "description": "The conclusion, by the id of its proposition."
+                "description": "Id of the conclusion proposition."
               },
               "mode": {
-                "description": "`deductive`: the text presents the conclusion as necessary. `defeasible`: the text presents support.",
+                "description": "`deductive`: the text presents the conclusion as necessary. `defeasible`: the text presents the premises only as support.",
                 "enum": [
                   "deductive",
                   "defeasible"
                 ]
               },
               "marker": {
-                "description": "The obligation of the kind `CONN` whose connective signals the step: the reading answers it with an inference. The value `null` says that the text does not signal the step.",
+                "description": "The `CONN` obligation whose connective signals the step; the reading answers it with an inference. `null` means the text does not signal the step.",
                 "oneOf": [
                   {
                     "type": "string",
@@ -406,7 +406,7 @@
                 ]
               },
               "ctx": {
-                "description": "The context of the step: `root`, or the id of the unit with the force `suppose` that opened the context.",
+                "description": "The step's context: `root`, or the id of the `suppose` unit that opened it.",
                 "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
                 "not": {
@@ -414,7 +414,7 @@
                 }
               },
               "scheme": {
-                "description": "The scheme of the step: the pattern of reasoning that it follows. A step with no scheme has no check of its slots.",
+                "description": "The step's scheme: the pattern of reasoning it follows. The slots of a step without a scheme are not checked.",
                 "enum": [
                   "deduction",
                   "definition",
@@ -435,7 +435,7 @@
                 ]
               },
               "slots": {
-                "description": "The slot of the scheme that each premise fills: for the id of a premise of the step, the name of its slot.",
+                "description": "The scheme slot that each premise fills, mapping the id of a premise of the step to the slot's name.",
                 "type": [
                   "object",
                   "null"
@@ -481,7 +481,7 @@
                 }
               },
               "raised": {
-                "description": "The critical questions of the scheme of the step that the reader raises: the text leaves them open, and the answer matters to the conclusion. Each is the number of a question in the list of the scheme, and the first question has the number 1. A step with no scheme raises no question.",
+                "description": "The critical questions of the step's scheme that the reader raises: the text leaves them open, and their answers matter to the conclusion. Each is a question's number in the scheme's list, counting from 1. A step without a scheme raises no question.",
                 "type": [
                   "array",
                   "null"
@@ -495,7 +495,7 @@
           }
         },
         "attacks": {
-          "description": "The attacks: each says that one step attacks another step.",
+          "description": "The attacks: in each, one step attacks another.",
           "type": [
             "array",
             "null"
@@ -515,14 +515,14 @@
               },
               "src": {
                 "$ref": "#/$defs/id",
-                "description": "The step that attacks."
+                "description": "The attacking step."
               },
               "tgt": {
                 "$ref": "#/$defs/id",
-                "description": "The step that the attack is on."
+                "description": "The step under attack."
               },
               "how": {
-                "description": "`rebut`: the attacker denies the conclusion of the target. `undercut`: it denies that the premises support the conclusion. `undermine`: it denies a premise.",
+                "description": "`rebut`: the attacker denies the target's conclusion. `undercut`: it denies that the target's premises support its conclusion. `undermine`: it denies one of the target's premises.",
                 "enum": [
                   "rebut",
                   "undercut",
@@ -530,7 +530,7 @@
                 ]
               },
               "on": {
-                "description": "For an attack that undermines: the premise that it denies, by the id of its proposition.",
+                "description": "For an `undermine` attack: the id of the premise proposition it denies.",
                 "oneOf": [
                   {
                     "$ref": "#/$defs/id"
@@ -544,7 +544,7 @@
           }
         },
         "thesis": {
-          "description": "The thesis, by the id of its proposition.",
+          "description": "Id of the thesis proposition.",
           "oneOf": [
             {
               "$ref": "#/$defs/id"
@@ -557,7 +557,7 @@
       }
     },
     "gist": {
-      "description": "The gist of the text for the reader.",
+      "description": "The gist of the text, as the reader takes it.",
       "type": "object",
       "required": [
         "thesis",
@@ -585,7 +585,7 @@
           }
         },
         "unargued": {
-          "description": "The units that the text gives with no argument.",
+          "description": "The units that the text puts forward without argument.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/id"
@@ -596,7 +596,7 @@
     "REFBody": {
       "oneOf": [
         {
-          "description": "The word is a mention of a chain of the reading.",
+          "description": "The word mentions a chain of the reading.",
           "required": [
             "type",
             "chain"
@@ -617,7 +617,7 @@
           }
         },
         {
-          "description": "A quantifier phrase binds the word: the antecedent is the words of the phrase.",
+          "description": "A quantifier phrase binds the word; the antecedent is the words of the phrase.",
           "required": [
             "type",
             "ante"
@@ -659,7 +659,7 @@
           }
         },
         {
-          "description": "The word refers to nothing, or to no one thing.",
+          "description": "The word refers to nothing (`expletive`) or to no single thing (`generic`).",
           "required": [
             "type"
           ],
@@ -717,7 +717,7 @@
           }
         },
         {
-          "description": "A relation that is no inference, from one side or more to a side. A side is a unit or some words.",
+          "description": "A relation other than inference, from one or more sides to one side. A side is a unit or some words.",
           "required": [
             "type",
             "from",
@@ -754,7 +754,7 @@
       ]
     },
     "ATTRBody": {
-      "description": "Whose view the words introduce, the words to which the view extends, and the endorsement of the author.",
+      "description": "Whose view the words introduce, how far the view extends in the text, and whether the author endorses it.",
       "required": [
         "holder",
         "extent",
@@ -816,7 +816,7 @@
           }
         },
         {
-          "description": "A rhetorical question, with the unit that it asserts.",
+          "description": "A rhetorical question, with the unit it asserts.",
           "required": [
             "type",
             "asserts"
@@ -833,7 +833,7 @@
       ]
     },
     "PROMBody": {
-      "description": "What the text promises, and the unit that delivers it. The delivery can be `outside` the text, or `null` if the reader found none.",
+      "description": "What the text promises, and the unit that delivers it: `outside` if the delivery lies outside the text, or `null` if the reader found none.",
       "required": [
         "gloss",
         "delivered"
@@ -858,7 +858,7 @@
       }
     },
     "BACKBody": {
-      "description": "The unit or the words that the reference points at, or `null` if the reader found none.",
+      "description": "The unit or words that the back reference points at, or `null` if the reader found none.",
       "required": [
         "target"
       ],
@@ -876,7 +876,7 @@
       }
     },
     "REF": {
-      "description": "The answer to an obligation of the kind `REF`: how the word refers.",
+      "description": "The answer to a `REF` obligation: how the word refers.",
       "oneOf": [
         {
           "title": "no answer",
@@ -934,7 +934,7 @@
       ]
     },
     "CONN": {
-      "description": "The answer to an obligation of the kind `CONN`: the relation that the connective signals.",
+      "description": "The answer to a `CONN` obligation: the relation that the connective signals.",
       "oneOf": [
         {
           "title": "no answer",
@@ -991,7 +991,7 @@
       ]
     },
     "ATTR": {
-      "description": "The answer to an obligation of the kind `ATTR`.",
+      "description": "The answer to an `ATTR` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -1049,7 +1049,7 @@
       ]
     },
     "STANCE": {
-      "description": "The answer to an obligation of the kind `STANCE`.",
+      "description": "The answer to a `STANCE` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -1107,7 +1107,7 @@
       ]
     },
     "QUEST": {
-      "description": "The answer to an obligation of the kind `QUEST`.",
+      "description": "The answer to a `QUEST` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -1164,7 +1164,7 @@
       ]
     },
     "PROM": {
-      "description": "The answer to an obligation of the kind `PROM`.",
+      "description": "The answer to a `PROM` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -1222,7 +1222,7 @@
       ]
     },
     "BACK": {
-      "description": "The answer to an obligation of the kind `BACK`.",
+      "description": "The answer to a `BACK` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -1280,14 +1280,14 @@
       ]
     },
     "SCOPEBody": {
-      "description": "The body of an answer to an obligation of the kind `SCOPE`: an order of scope-bearing items of the sentence.",
+      "description": "The body of a `SCOPE` answer: an order of the sentence's scope-bearing items.",
       "type": "object",
       "required": [
         "order"
       ],
       "properties": {
         "order": {
-          "description": "Two items or more of the obligation, each by the number of its first word, from the item with the widest scope to the item with the narrowest. An item that the order does not name takes no part in it.",
+          "description": "At least two of the obligation's items, each named by the number of its first word, from widest scope to narrowest. An item left out of the order takes no part in it.",
           "type": "array",
           "minItems": 2,
           "uniqueItems": true,
@@ -1298,14 +1298,14 @@
       }
     },
     "MODALBody": {
-      "description": "The body of an answer to an obligation of the kind `MODAL`: the kind of modality of the word.",
+      "description": "The body of a `MODAL` answer: the kind of modality the word expresses.",
       "type": "object",
       "required": [
         "modality"
       ],
       "properties": {
         "modality": {
-          "description": "`epistemic`: what is so, for all that the speaker knows. `deontic`: what a rule or a duty requires or permits. `alethic`: what is necessary or possible in itself. `ability`: what somebody or something is able to do. `other`: none of these.",
+          "description": "`epistemic`: what is so, for all the speaker knows. `deontic`: what a rule or duty requires or permits. `alethic`: what is necessary or possible in itself. `ability`: what someone or something can do. `other`: none of these.",
           "enum": [
             "epistemic",
             "deontic",
@@ -1317,7 +1317,7 @@
       }
     },
     "QUANTBody": {
-      "description": "The body of an answer to an obligation of the kind `QUANT`: how many things the word speaks of, and of which domain.",
+      "description": "The body of a `QUANT` answer: how many things the word speaks of, and from which domain.",
       "type": "object",
       "required": [
         "force",
@@ -1325,7 +1325,7 @@
       ],
       "properties": {
         "force": {
-          "description": "`all`: each thing of the domain. `most`: more than half of them. `typical`: the normal things of the domain, with exceptions. `some`: one thing at least. `kind`: the kind as a whole, and not its members.",
+          "description": "`all`: every thing in the domain. `most`: more than half of them. `typical`: the normal members of the domain, with exceptions. `some`: at least one thing. `kind`: the kind as a whole, not its members.",
           "enum": [
             "all",
             "most",
@@ -1335,14 +1335,14 @@
           ]
         },
         "domain": {
-          "description": "The things that the word speaks of, in the words of the reader.",
+          "description": "The things the word speaks of, in the reader's words.",
           "type": "string",
           "pattern": "\\S"
         }
       }
     },
     "SCOPE": {
-      "description": "The answer to an obligation of the kind `SCOPE`.",
+      "description": "The answer to a `SCOPE` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -1400,7 +1400,7 @@
       ]
     },
     "MODAL": {
-      "description": "The answer to an obligation of the kind `MODAL`.",
+      "description": "The answer to a `MODAL` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -1458,7 +1458,7 @@
       ]
     },
     "QUANT": {
-      "description": "The answer to an obligation of the kind `QUANT`.",
+      "description": "The answer to a `QUANT` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -1516,14 +1516,14 @@
       ]
     },
     "NEGCBody": {
-      "description": "The body of an answer to an obligation of the kind `NEGC`: who puts forward the claim that the text denies.",
+      "description": "The body of a `NEGC` answer: who puts forward the claim that the text denies.",
       "type": "object",
       "required": [
         "claim"
       ],
       "properties": {
         "claim": {
-          "description": "The id of the unit that puts the denied claim forward. The value `null` says that no unit of the text does: nobody puts the claim forward.",
+          "description": "The id of the unit that puts the denied claim forward. `null` means that no unit of the text does: nobody holds the claim.",
           "oneOf": [
             {
               "$ref": "#/$defs/id"
@@ -1536,7 +1536,7 @@
       }
     },
     "NEGC": {
-      "description": "The answer to an obligation of the kind `NEGC`.",
+      "description": "The answer to a `NEGC` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -1594,7 +1594,7 @@
       ]
     },
     "TERMBody": {
-      "description": "The body of an answer to an obligation of the kind `TERM`: the sense in which the text uses the technical term.",
+      "description": "The body of a `TERM` answer: the sense in which the text uses the technical term.",
       "type": "object",
       "oneOf": [
         {
@@ -1614,7 +1614,7 @@
           }
         },
         {
-          "description": "The text takes the term as known: no unit of the text defines it.",
+          "description": "The text takes the term as known, and no unit defines it.",
           "required": [
             "type"
           ],
@@ -1627,7 +1627,7 @@
           }
         },
         {
-          "description": "One of the senses that the lexicon gives to the term.",
+          "description": "One of the senses the lexicon gives the term.",
           "required": [
             "type",
             "sense"
@@ -1646,7 +1646,7 @@
       ]
     },
     "TERM": {
-      "description": "The answer to an obligation of the kind `TERM`.",
+      "description": "The answer to a `TERM` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -1704,7 +1704,7 @@
       ]
     },
     "answers": {
-      "description": "The answers: the id of an obligation, and the answer of the form of its kind. The units of the reading answer an obligation of the kind `UNIT`, so it has no answer here.",
+      "description": "The answers, mapping each obligation id to an answer in the shape that the obligation's kind requires. The reading's units answer a `UNIT` obligation, so it has no entry here.",
       "type": "object",
       "additionalProperties": false,
       "patternProperties": {
@@ -1765,7 +1765,7 @@
       }
     },
     "DEFBody": {
-      "description": "The body of an answer to an obligation of the kind `DEF`: what makes the noun phrase definite.",
+      "description": "The body of a `DEF` answer: what makes the noun phrase definite.",
       "type": "object",
       "oneOf": [
         {
@@ -1781,7 +1781,7 @@
           }
         },
         {
-          "description": "Some earlier words of the text bring the thing with them, as `a house` brings `the door`.",
+          "description": "Earlier words of the text bring the thing with them, as `a house` brings `the door`.",
           "required": [
             "type",
             "anchor"
@@ -1797,7 +1797,7 @@
           }
         },
         {
-          "description": "The reader knows the thing before the text names it.",
+          "description": "The reader already knows the thing before the text names it.",
           "required": [
             "type"
           ],
@@ -1811,7 +1811,7 @@
       ]
     },
     "DEF": {
-      "description": "The answer to an obligation of the kind `DEF`.",
+      "description": "The answer to a `DEF` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -1869,14 +1869,14 @@
       ]
     },
     "CMPBody": {
-      "description": "The body of an answer to an obligation of the kind `CMP`: the standard of the comparison.",
+      "description": "The body of a `CMP` answer: the standard of comparison.",
       "type": "object",
       "required": [
         "standard"
       ],
       "properties": {
         "standard": {
-          "description": "What the text compares a thing with: the place of the words that name it, or some words of the reader if no words of the text name it.",
+          "description": "What the text compares a thing with: the place of the words that name it or, if no words of the text name it, a description in the reader's words.",
           "oneOf": [
             {
               "$ref": "#/$defs/place"
@@ -1890,7 +1890,7 @@
       }
     },
     "CMP": {
-      "description": "The answer to an obligation of the kind `CMP`.",
+      "description": "The answer to a `CMP` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -1948,14 +1948,14 @@
       ]
     },
     "EXBody": {
-      "description": "The body of an answer to an obligation of the kind `EX`: the general claim that the example is an instance of.",
+      "description": "The body of an `EX` answer: the general claim that the example is an instance of.",
       "type": "object",
       "required": [
         "general"
       ],
       "properties": {
         "general": {
-          "description": "The id of the unit with the general claim. The value `null` says that no unit of the text has this claim.",
+          "description": "The id of the unit that makes the general claim. `null` means that no unit of the text makes it.",
           "oneOf": [
             {
               "$ref": "#/$defs/id"
@@ -1968,7 +1968,7 @@
       }
     },
     "EX": {
-      "description": "The answer to an obligation of the kind `EX`.",
+      "description": "The answer to an `EX` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -2026,14 +2026,14 @@
       ]
     },
     "QUOTEBody": {
-      "description": "The body of an answer to an obligation of the kind `QUOTE`: who is quoted.",
+      "description": "The body of a `QUOTE` answer: who is quoted.",
       "type": "object",
       "required": [
         "source"
       ],
       "properties": {
         "source": {
-          "description": "The citation key of the source of the quoted words, such as `smith2020`. The value `null` says that the text names no source for the words.",
+          "description": "The citation key of the source of the quoted words, such as `smith2020`. `null` means that the text names no source for them.",
           "oneOf": [
             {
               "type": "string",
@@ -2047,7 +2047,7 @@
       }
     },
     "QUOTE": {
-      "description": "The answer to an obligation of the kind `QUOTE`.",
+      "description": "The answer to a `QUOTE` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -2105,14 +2105,14 @@
       ]
     },
     "CITEBody": {
-      "description": "The body of an answer to an obligation of the kind `CITE`: the claim that the citations of the sentence support.",
+      "description": "The body of a `CITE` answer: the claim that the sentence's citations support.",
       "type": "object",
       "required": [
         "claim"
       ],
       "properties": {
         "claim": {
-          "description": "The id of the unit with the claim. The value `null` says that the citations support no claim of the text.",
+          "description": "The id of the unit that makes the claim. `null` means that the citations support no claim of the text.",
           "oneOf": [
             {
               "$ref": "#/$defs/id"
@@ -2125,7 +2125,7 @@
       }
     },
     "CITE": {
-      "description": "The answer to an obligation of the kind `CITE`.",
+      "description": "The answer to a `CITE` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -2183,14 +2183,14 @@
       ]
     },
     "RANGEBody": {
-      "description": "The body of an answer to an obligation of the kind `RANGE`: the scale that joins the two ends of the range.",
+      "description": "The body of a `RANGE` answer: the scale that joins the two ends of the range.",
       "type": "object",
       "required": [
         "scale"
       ],
       "properties": {
         "scale": {
-          "description": "The scale that joins the two ends of the range, in some words of the reader: for example `time` for `from 1990 to 2000`. The value `null` says that no scale joins them: the two ends are two things, and the words give no range.",
+          "description": "The scale that joins the two ends, in the reader's words: for example `time` for `from 1990 to 2000`. `null` means that no scale joins them: the ends are just two things, and the words state no range.",
           "oneOf": [
             {
               "type": "string",
@@ -2204,7 +2204,7 @@
       }
     },
     "RANGE": {
-      "description": "The answer to an obligation of the kind `RANGE`.",
+      "description": "The answer to a `RANGE` obligation.",
       "oneOf": [
         {
           "title": "no answer",
@@ -2262,7 +2262,7 @@
       ]
     },
     "symbol": {
-      "description": "A symbol of a signature: a letter of ASCII, and then letters of ASCII, digits and the character `_`. A word of the language of the forms is no symbol.",
+      "description": "A signature symbol: an ASCII letter followed by ASCII letters, digits and `_`. The reserved words of the form language (`all`, `ex`, `box`, `dia`, `true`, `false`) cannot be symbols.",
       "type": "string",
       "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
       "not": {
@@ -2277,17 +2277,17 @@
       }
     },
     "formText": {
-      "description": "A form as text in the language of the forms, such as `all e. Event(e) -> ex c. Causes(c, e)`. The checks of the reading read the text for the signature of the reading.",
+      "description": "A form written in the form language, such as `all e. Event(e) -> ex c. Causes(c, e)`. The reading's checks parse it against the reading's signature.",
       "type": "string",
       "pattern": "\\S"
     },
     "forms": {
-      "description": "The forms of the propositions of a reading (layer L6), and the bridge premises of its steps. Each section can be absent.",
+      "description": "The forms of the reading's propositions (layer L6) and the bridge premises of its steps. Every section is optional.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "sig": {
-          "description": "The signature: the predicates, the constants and the modalities of the forms.",
+          "description": "The signature: the predicates, constants and modalities that the forms use.",
           "type": [
             "object",
             "null"
@@ -2295,7 +2295,7 @@
           "additionalProperties": false,
           "properties": {
             "preds": {
-              "description": "The predicates: for the symbol of a predicate, the number of its arguments and the template that says it in English, such as `{0} caused {1}`.",
+              "description": "The predicates, keyed by symbol, each with its number of arguments and an English template such as `{0} caused {1}`.",
               "type": [
                 "object",
                 "null"
@@ -2323,7 +2323,7 @@
               }
             },
             "consts": {
-              "description": "The constants: for the symbol of a constant, the words that name its thing.",
+              "description": "The constants, keyed by symbol, each with the words that name its thing.",
               "type": [
                 "object",
                 "null"
@@ -2346,7 +2346,7 @@
               }
             },
             "modals": {
-              "description": "The modalities: for the name of a modality, its frame condition and the two templates that say it in English. A modal operator of a form names a modality of the signature: `box[know] Rain`. An operator with no name has the first modality, in the order of the names.",
+              "description": "The modalities, keyed by name, each with its frame condition and two English templates. A modal operator in a form names a modality of the signature, as in `box[know] Rain`; an operator without a name uses the first modality in name order.",
               "type": [
                 "object",
                 "null"
@@ -2364,7 +2364,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "frame": {
-                    "description": "The frame condition of the modality: an assumption of each verdict about a step with the modality. `K`: no condition. `T`: what is necessary is so. `S4`: `T`, and what is necessary is necessary of necessity. `S5`: `S4`, and what is possible is necessary to be possible. `KD45`: what is necessary is possible, what is necessary is necessary of necessity, and what is possible is necessary to be possible. What is necessary can be false.",
+                    "description": "The modality's frame condition, which every verdict about a step with this modality assumes. `K`: no condition. `T`: what is necessary is so. `S4`: `T`, and what is necessary is necessarily necessary. `S5`: `S4`, and what is possible is necessarily possible. `KD45`: what is necessary is possible, what is necessary is necessarily necessary, and what is possible is necessarily possible; what is necessary may still be false.",
                     "enum": [
                       "K",
                       "T",
@@ -2374,12 +2374,12 @@
                     ]
                   },
                   "box": {
-                    "description": "The template that says that a thing is necessary in the sense of the modality, such as `the author knows that {0}`. `{0}` is the place of the thing.",
+                    "description": "The template saying that something is necessary in this modality's sense, such as `the author knows that {0}`, where `{0}` marks the place of the thing.",
                     "type": "string",
                     "pattern": "\\S"
                   },
                   "dia": {
-                    "description": "The template that says that a thing is possible in the sense of the modality, such as `for all that the author knows, {0}`.",
+                    "description": "The template saying that something is possible in this modality's sense, such as `for all that the author knows, {0}`.",
                     "type": "string",
                     "pattern": "\\S"
                   }
@@ -2389,7 +2389,7 @@
           }
         },
         "props": {
-          "description": "The forms: for the id of a proposition of the map, its form.",
+          "description": "The forms, keyed by the id of a proposition of the map.",
           "type": [
             "object",
             "null"
@@ -2402,7 +2402,7 @@
           }
         },
         "bridges": {
-          "description": "The bridge premises: for the id of a step of the map, the forms that the reader proposes for the gap of the step. A bridge premise is a premise that the text does not state, and that the step needs to be valid. A stored reading has no step with no bridge premise here.",
+          "description": "The bridge premises, mapping the id of a step of the map to the forms the reader proposes to close the step's gap. A bridge premise is one that the text does not state but that the step needs in order to be valid. In a stored reading, every step listed here has at least one bridge premise.",
           "type": [
             "object",
             "null"
@@ -2420,7 +2420,7 @@
       }
     },
     "propForm": {
-      "description": "The form of a proposition: a form with its alternatives, its liberties and its lexical map, or no form with a reason.",
+      "description": "A proposition's form, with its alternatives, liberties and lexical map; or a `null` form with a reason.",
       "oneOf": [
         {
           "type": "object",
@@ -2434,7 +2434,7 @@
               "type": "null"
             },
             "reason": {
-              "description": "Why the reader cannot state the proposition in the language of the forms.",
+              "description": "Why the reader cannot state the proposition in the form language.",
               "type": "string",
               "pattern": "\\S"
             }
@@ -2451,7 +2451,7 @@
               "$ref": "#/$defs/formText"
             },
             "alts": {
-              "description": "Other forms that a careful reader could give to the words.",
+              "description": "Other forms that a careful reader could give the words.",
               "type": [
                 "array",
                 "null"
@@ -2483,7 +2483,7 @@
               }
             },
             "liberties": {
-              "description": "The simplifications that the form makes: a name of the closed list, or the liberty `other` with a note.",
+              "description": "The simplifications the form makes: names from the closed list, or `other` with a note.",
               "type": [
                 "array",
                 "null"
@@ -2493,7 +2493,7 @@
               }
             },
             "lex": {
-              "description": "The lexical map: for a symbol of the form, the words that express it, or the fact that no words of the text express it.",
+              "description": "The lexical map: for each symbol of the form, the words that express it, or `implicit` if no words of the text express it.",
               "type": [
                 "array",
                 "null"
@@ -2553,7 +2553,7 @@
       ]
     },
     "liberty": {
-      "description": "A simplification that a form makes: a name of the closed list, or the liberty `other` with a note.",
+      "description": "A simplification a form makes: a name from the closed list, or `other` with a note.",
       "oneOf": [
         {
           "enum": [
@@ -2589,7 +2589,7 @@
       ]
     },
     "reviewAnswer": {
-      "description": "The answer of a reviewer about a form: the form says what the words of the text say (`same`), it says more (`more`), it says less (`less`), or it says another thing (`different`).",
+      "description": "A reviewer's answer about a form: it says what the words of the text say (`same`), more (`more`), less (`less`), or something else (`different`).",
       "enum": [
         "same",
         "more",
@@ -2598,7 +2598,7 @@
       ]
     },
     "reviews": {
-      "description": "The reviews of the forms of other readers (the round-trip review of the specification, section 11.8): for the name of a reader and the id of a proposition of this reader, the answer of the reviewer about the form of the proposition.",
+      "description": "Reviews of other readers' forms, mapping a reader's name, then one of that reader's proposition ids, to the reviewer's answer about the proposition's form.",
       "type": "object",
       "propertyNames": {
         "$ref": "urn:baroco:schema:common#/$defs/reader"
@@ -2617,7 +2617,7 @@
           "additionalProperties": false,
           "properties": {
             "say": {
-              "description": "The form in controlled English, as the reviewer read it in a response of `check`. A review is for the form with these words.",
+              "description": "The form in controlled English, as the reviewer read it in a `check` response. The review applies only to the form with these words.",
               "type": "string",
               "pattern": "\\S"
             },
@@ -2625,7 +2625,7 @@
               "$ref": "#/$defs/reviewAnswer"
             },
             "note": {
-              "description": "What the reviewer says about the answer, in some words.",
+              "description": "The reviewer's note on the answer, in free text.",
               "type": "string"
             }
           }

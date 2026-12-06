@@ -24,8 +24,7 @@ def lexicon : Lexicon :=
                  { kind := .conn, forms := ["before"], narrow := [.sconj, .cconj] },
                  { kind := .stance, forms := ["surely"] }] }
 
-/-- The paragraph of the worked example of the specification, appendix C, and a second
-paragraph. -/
+/-- The paragraph of the worked example, and a second paragraph. -/
 def text : String :=
   "Every event has a cause. So there is something that caused every event. " ++
   "If something caused every event, it existed before anything else. " ++

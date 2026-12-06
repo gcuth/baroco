@@ -1,16 +1,15 @@
-"""The parser reader: a statistical parser of Universal Dependencies as a child process.
+"""The parser as a reader: a statistical Universal Dependencies parser run as a child process.
 
-The parser is an optional extra, and it is off by default: the server has one
-only if the environment variable `BAROCO_PARSER` holds its command. The
-command reads CoNLL-U text on standard input: the words of the sentences of
-one paragraph, each with its id and its form, and `_` in each other column.
-It writes CoNLL-U text with the same sentences and the same words on standard
-output. The program `udpipe` of UDPipe 1 is such a command:
+The parser is optional and off by default: the server has one only if the environment
+variable `BAROCO_PARSER` holds its command. The command reads CoNLL-U text on standard
+input, holding the words of one paragraph's sentences with each word's id and form and `_`
+in every other column. It writes CoNLL-U text with the same sentences and words to standard
+output. The `udpipe` program of UDPipe 1 is such a command:
 
     BAROCO_PARSER="udpipe --tag --parse /path/to/english.udpipe"
 
-The server does not read the rows of the parser: the executable validates
-them as it validates the rows of each other reader.
+The server does not inspect the parser's rows: the executable validates them as it
+validates the rows of any other reader.
 """
 
 import shlex
@@ -21,34 +20,33 @@ import anyio
 from baroco_mcp import procs
 
 VARIABLE = "BAROCO_PARSER"
-"""The environment variable that holds the command of the parser."""
+"""Environment variable that holds the parser command."""
 
 BUDGET = 120.0
-"""The largest number of seconds that the parser gets for one paragraph."""
+"""Time limit, in seconds, for parsing one paragraph."""
 
 OUTPUT_LIMIT = 500
-"""The number of characters of the standard error of the parser that a message keeps."""
+"""Number of trailing characters of the parser's standard error that an error message keeps."""
 
 
 class ParserError(Exception):
-    """The parser gave no output. The message says why."""
+    """The parser produced no output. The message says why."""
 
 
 def command(environ: Mapping[str, str]) -> tuple[str, ...]:
-    """Return the command of the parser: the words of `BAROCO_PARSER`, as a shell cuts them.
+    """Return the parser command: the words of `BAROCO_PARSER`, split as a shell splits them.
 
-    Without the variable, or with an empty one, there is no parser: the
-    command is empty.
+    If the variable is unset or empty, there is no parser and the command is empty.
     """
     return tuple(shlex.split(environ.get(VARIABLE, "")))
 
 
 async def parse(argv: Sequence[str], text: str, *, budget: float = BUDGET) -> str:
-    """Run the parser on the words of a paragraph, and return its output.
+    """Run the parser on the words of a paragraph and return its output.
 
     Raises:
-        ParserError: The parser cannot start, it does not end in `budget` seconds, or it
-            ends with an error.
+        ParserError: The parser cannot start, does not finish within `budget` seconds, or
+            exits with a nonzero code.
 
     """
     ended: procs.Result | None = None

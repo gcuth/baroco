@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:check.response",
   "title": "Response of check",
-  "description": "The findings of the checks of some tiers on the reading of one reader, the paragraphs that the checks did not read, and the labels of the steps of the argument map of the reading. With tier T4, the verdict of each step that the text presents as necessary, and the proof files that the verdicts wait for.",
+  "description": "The findings of the requested tiers on one reader's reading, the paragraphs that the checks skipped, and the labels of the steps of the reading's argument map. With tier T4, also the verdict of every step that the text presents as necessary, and the proof files that the verdicts wait for.",
   "type": "object",
   "required": [
     "schema",
@@ -33,7 +33,7 @@
       "pattern": "^[a-z][a-z0-9-]*$"
     },
     "tiers": {
-      "description": "The tiers of the request, in the order of the tiers.",
+      "description": "The requested tiers, in tier order.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
@@ -45,7 +45,7 @@
       }
     },
     "checks": {
-      "description": "The checks of these tiers, so that a response with no finding says what it covers.",
+      "description": "The checks that these tiers cover, so that a response with no findings still says what was checked.",
       "type": "array",
       "uniqueItems": true,
       "items": {
@@ -54,7 +54,7 @@
       }
     },
     "scope": {
-      "description": "The paragraphs that the reading reads, in the order of the text: those in which it has a unit or an answer.",
+      "description": "The paragraphs the reading reads, in text order: those in which it has a unit or an answer.",
       "type": "array",
       "uniqueItems": true,
       "items": {
@@ -62,7 +62,7 @@
       }
     },
     "blocked": {
-      "description": "The paragraphs that the checks did not read, in the order of the text: a paragraph of the scope with an obligation that has no answer. The response has no finding at the words of such a paragraph.",
+      "description": "The paragraphs that the checks skipped, in text order: those in the scope with at least one unanswered obligation. The response has no findings at the words of such a paragraph.",
       "type": "array",
       "items": {
         "type": "object",
@@ -76,7 +76,7 @@
             "$ref": "urn:baroco:schema:common#/$defs/paraId"
           },
           "open": {
-            "description": "The number of the obligations of the paragraph with no answer.",
+            "description": "The number of unanswered obligations in the paragraph.",
             "type": "integer",
             "minimum": 1
           }
@@ -84,7 +84,7 @@
       }
     },
     "steps": {
-      "description": "The steps of the argument map of the reading, in the order of the map, each with its labels. A step is `in` if each step that attacks it is `out` and each of its premises that the map argues for has an argument that is `in`. It is `out` if a step that attacks it is `in`, or if each argument for one of its premises is `out`. Each other step is `undecided`. With tier T4, the record of a step that the text presents as necessary (`mode: deductive`) has its verdict too.",
+      "description": "The steps of the reading's argument map, in map order, each with its labels. A step is `in` if every step that attacks it is `out` and every premise of it that the map argues for has an argument that is `in`. It is `out` if an attacker is `in`, or if every argument for one of its premises is `out`. Any other step is `undecided`. With tier T4, a step that the text presents as necessary (`mode: deductive`) also carries its verdict.",
       "type": "array",
       "items": {
         "type": "object",
@@ -104,7 +104,7 @@
               "out",
               "undecided"
             ],
-            "description": "The label of the step under the attacks of the map."
+            "description": "The step's label under the map's attacks."
           },
           "with_questions": {
             "enum": [
@@ -112,7 +112,7 @@
               "out",
               "undecided"
             ],
-            "description": "The label of the step under the attacks of the map and the critical questions that the reader raises: each such question is an attacker with no attacker."
+            "description": "The step's label under the map's attacks together with the critical questions that the reader raises, each of which counts as an attacker that nothing attacks."
           },
           "verdict": {
             "enum": [
@@ -120,7 +120,7 @@
               "invalid",
               "unknown"
             ],
-            "description": "The verdict of tier T4. `valid`: the premises of the step entail its conclusion. `invalid`: a finite model makes each premise true and the conclusion false. `unknown`: the checks have no verdict."
+            "description": "The tier T4 verdict. `valid`: the step's premises entail its conclusion. `invalid`: a finite model makes every premise true and the conclusion false. `unknown`: the checks reached no verdict."
           },
           "certificate": {
             "enum": [
@@ -129,7 +129,7 @@
               "trivial",
               "model"
             ],
-            "description": "What a verdict rests on. For `valid`: `table` (the truth table of propositional reasoning), `script` (a proof of the tactic set that Lean checked) or `trivial` (the premises are inconsistent). For `invalid`: `model` (a countermodel)."
+            "description": "What the verdict rests on. For `valid`: `table` (a propositional truth table), `script` (a proof by the tactic set that Lean checked) or `trivial` (the premises are inconsistent). For `invalid`: `model` (a countermodel)."
           },
           "stage": {
             "enum": [
@@ -138,7 +138,7 @@
               "pending",
               "budget"
             ],
-            "description": "For the verdict `unknown`, the stage at which the procedure stopped. `unformalised`: a proposition of the step has no form. `unsupported`: the step has a modal operator, and a form of the step has a term, an equality or a quantifier. `pending`: the proof file of the step has no run. `budget`: the search found no countermodel, and the run of the proof file gave no proof."
+            "description": "For the verdict `unknown`: the stage at which the procedure stopped. `unformalised`: a proposition of the step has no form. `unsupported`: the step has a modal operator, and one of its forms has a term, an equality or a quantifier. `pending`: the step's proof file has no run. `budget`: the search found no countermodel, and the run of the proof file found no proof."
           },
           "consistency": {
             "enum": [
@@ -146,10 +146,10 @@
               "inconsistent",
               "unknown"
             ],
-            "description": "What the checks know of the premises of a step with a form of each proposition. `consistent`: a finite model makes each premise true. `inconsistent`: the premises entail a contradiction."
+            "description": "For a step whose propositions all have a form: what the checks know about the consistency of its premises. `consistent`: a finite model makes every premise true. `inconsistent`: the premises entail a contradiction."
           },
           "frames": {
-            "description": "For a modal step that the checks read: the frame condition of each modality of the forms of the step, for the name of the modality. The conditions are assumptions of the verdict. Each other step has no such field.",
+            "description": "For a modal step that the checks evaluate: the frame condition of each modality in its forms, keyed by modality name. The verdict assumes these conditions. Other steps have no such field.",
             "type": "object",
             "minProperties": 1,
             "propertyNames": {
@@ -166,14 +166,14 @@
             }
           },
           "idle": {
-            "description": "For a step that the truth table or a proof shows to be valid: the premises that the conclusion does not need, in the order of the step. For such a premise, the other premises of the step entail the conclusion. A step whose conclusion repeats one of its premises has none: the checks do not ask.",
+            "description": "For a step shown valid by truth table or proof: the premises that the conclusion does not need, in step order. Without such a premise, the step's other premises still entail the conclusion. A step whose conclusion repeats one of its premises lists none, because the checks do not test it.",
             "type": "array",
             "items": {
               "$ref": "urn:baroco:schema:reading#/$defs/id"
             }
           },
           "alternatives": {
-            "description": "For a step with a form of each proposition: the live alternatives of these forms, in the order of the step, each with the verdict of the step if the proposition has this alternative and each other proposition has its first form. A step with no live alternative has no such field.",
+            "description": "For a step whose propositions all have a form: the live alternatives of those forms, in step order, each with the step's verdict when that proposition takes the alternative and every other proposition keeps its first form. A step with no live alternative has no such field.",
             "type": "array",
             "minItems": 1,
             "items": {
@@ -187,10 +187,10 @@
               "properties": {
                 "prop": {
                   "$ref": "urn:baroco:schema:reading#/$defs/id",
-                  "description": "The proposition of the alternative."
+                  "description": "The proposition that has the alternative."
                 },
                 "alt": {
-                  "description": "The number of the alternative among the alternatives of the form of the proposition, from 1.",
+                  "description": "The alternative's position among the proposition's alternative forms, counting from 1.",
                   "type": "integer",
                   "minimum": 1
                 },
@@ -220,7 +220,7 @@
             }
           },
           "identified": {
-            "description": "For a step that is not valid: each pair of symbols of its forms that the reading gives to one word in two places, in the order of the forms, with the verdict of the step if the two are one symbol. A step with no such pair has no such field.",
+            "description": "For a step that is not valid: each pair of symbols in its forms that the reading assigns to the same word in two places, in form order, with the step's verdict when both are treated as one symbol. A step with no such pair has no such field.",
             "type": "array",
             "minItems": 1,
             "items": {
@@ -233,7 +233,7 @@
               "additionalProperties": false,
               "properties": {
                 "symbols": {
-                  "description": "The two symbols: the first one stays, and it is in each place of the second one.",
+                  "description": "The two symbols: the first is kept and takes the place of every occurrence of the second.",
                   "type": "array",
                   "minItems": 2,
                   "maxItems": 2,
@@ -243,7 +243,7 @@
                   }
                 },
                 "lemma": {
-                  "description": "The lemma of the word that has the two symbols.",
+                  "description": "The lemma of the word to which both symbols are assigned.",
                   "type": "string",
                   "minLength": 1
                 },
@@ -273,7 +273,7 @@
             }
           },
           "liberties": {
-            "description": "The liberties of the forms of the propositions of the step, in the order of the step, each one time: the simplifications that the verdict rests on.",
+            "description": "The liberties of the step's forms, in step order and without repeats: the simplifications that the verdict rests on.",
             "type": "array",
             "items": {
               "$ref": "urn:baroco:schema:reading#/$defs/liberty"
@@ -313,7 +313,7 @@
       }
     },
     "renderings": {
-      "description": "In a response with the tier T4: each form of the reading in controlled English, with the units that express its proposition. The words come from the form and from the templates of the signature. A reader who did not write the forms compares the words of each unit with the rendering: the round-trip review.",
+      "description": "With tier T4: every form of the reading rendered in controlled English, with the units that express its proposition. The wording comes from the form and the signature's templates. A reader who did not write the forms compares each unit's words with the rendering: the round-trip review.",
       "type": "array",
       "items": {
         "type": "object",
@@ -330,12 +330,12 @@
             "description": "The proposition."
           },
           "say": {
-            "description": "The form of the proposition in controlled English.",
+            "description": "The proposition's form in controlled English.",
             "type": "string",
             "minLength": 1
           },
           "units": {
-            "description": "The units that express the proposition, in the order of the text.",
+            "description": "The units that express the proposition, in text order.",
             "type": "array",
             "items": {
               "type": "object",
@@ -357,14 +357,14 @@
                   "$ref": "urn:baroco:schema:common#/$defs/span"
                 },
                 "quote": {
-                  "description": "The text of the words of the unit.",
+                  "description": "The unit's words, quoted from the source.",
                   "type": "string"
                 }
               }
             }
           },
           "reviews": {
-            "description": "The current reviews of the form by other readers: a review is current if the words that its reader read are the words of this form.",
+            "description": "Other readers' current reviews of the form. A review is current if the words its reader reviewed are this form's rendering.",
             "type": "array",
             "items": {
               "type": "object",
@@ -389,7 +389,7 @@
       }
     },
     "stale_reviews": {
-      "description": "In a response with the tier T4: the reviews of the forms of the reading that are for another form than the form of their proposition. They give no finding.",
+      "description": "With tier T4: the reviews of the reading's forms that were made for a form other than their proposition's current form. They produce no finding.",
       "type": "array",
       "items": {
         "type": "object",
@@ -411,7 +411,7 @@
       }
     },
     "commitments": {
-      "description": "In a response with the tier T4: what the tier knows of the commitments of the author of the reading. The author is committed to each proposition that the text asserts or denies outside a supposition, and the tier reads the commitments to a proposition with a form.",
+      "description": "With tier T4: what the tier knows about the author's commitments in the reading. The author is committed to every proposition that the text asserts or denies outside any supposition; the tier reads only the commitments to propositions with a form.",
       "type": "object",
       "required": [
         "props",
@@ -435,7 +435,7 @@
           }
         },
         "consistency": {
-          "description": "What the checks know of the forms of the commitments: one situation makes each of them true (`consistent`), no situation does (`inconsistent`), or the checks do not know (`unknown`).",
+          "description": "What the checks know about the commitments' forms: some situation makes all of them true (`consistent`), no situation does (`inconsistent`), or the checks cannot tell (`unknown`).",
           "enum": [
             "consistent",
             "inconsistent",
@@ -443,14 +443,14 @@
           ]
         },
         "by": {
-          "description": "For commitments that are inconsistent: the certificate, which is the truth table or a proof that Lean checked.",
+          "description": "For inconsistent commitments: the certificate, either the truth table (`table`) or a proof that Lean checked (`script`).",
           "enum": [
             "table",
             "script"
           ]
         },
         "stage": {
-          "description": "For no answer: the stage at which the procedure stopped.",
+          "description": "When the consistency is `unknown`: the stage at which the procedure stopped.",
           "enum": [
             "unsupported",
             "pending",
@@ -458,7 +458,7 @@
           ]
         },
         "frames": {
-          "description": "For commitments with a modal form that the checks read: the frame condition of each modality of the forms, for the name of the modality. The conditions are assumptions of the answer.",
+          "description": "For commitments with a modal form that the checks evaluate: the frame condition of each modality in the forms, keyed by modality name. The answer assumes these conditions.",
           "type": "object",
           "minProperties": 1,
           "propertyNames": {
@@ -477,7 +477,7 @@
       }
     },
     "restated": {
-      "description": "In a response with the tier T4: the pairs of units of the reading that are held to say one thing, each with what the forms of the reading say of the second unit. The reading marks a pair with the relation `restatement`, or another reader gives one proposition to the two places.",
+      "description": "With tier T4: the pairs of units in the reading that are taken to say the same thing, each with what the reading's forms say of the second unit. A pair is two units that the reading joins with the relation `restatement`, or two places to which another reader gives one proposition.",
       "type": "array",
       "items": {
         "type": "object",
@@ -490,7 +490,7 @@
         "additionalProperties": false,
         "properties": {
           "units": {
-            "description": "The first unit, and the unit that says it again.",
+            "description": "The first unit, then the unit that restates it.",
             "type": "array",
             "minItems": 2,
             "maxItems": 2,
@@ -499,7 +499,7 @@
             }
           },
           "relation": {
-            "description": "What the forms say of the second unit: it says what the first unit says (`same`), it says more (`stronger`), it says less (`weaker`), no unit entails the other one (`unrelated`), or the checks do not know (`unknown`).",
+            "description": "What the forms say of the second unit: it says the same as the first (`same`), more (`stronger`) or less (`weaker`); neither entails the other (`unrelated`); or the checks cannot tell (`unknown`).",
             "enum": [
               "same",
               "stronger",
@@ -513,7 +513,7 @@
             "type": "boolean"
           },
           "readers": {
-            "description": "The other readers who give one proposition to the two places.",
+            "description": "The other readers who give both places one proposition.",
             "type": "array",
             "items": {
               "type": "string",
@@ -521,7 +521,7 @@
             }
           },
           "frames": {
-            "description": "For a pair of units with a modal form that the checks read: the frame condition of each modality of the forms, for the name of the modality. The conditions are assumptions of the answer.",
+            "description": "For a pair with a modal form that the checks evaluate: the frame condition of each modality in the forms, keyed by modality name. The answer assumes these conditions.",
             "type": "object",
             "minProperties": 1,
             "propertyNames": {
@@ -541,7 +541,7 @@
       }
     },
     "prove": {
-      "description": "With tier T4: the proof files that the verdicts wait for, each one time, in the order of the steps. The executable starts no process: the server runs Lean on each file, keeps the record of the run, and gives the runs in the field `proofs` of the next request. The result of the MCP tool has no such field.",
+      "description": "With tier T4: the proof files that the verdicts wait for, each listed once, in step order. The executable starts no process: the server runs Lean on each file, keeps the record of the run, and passes the runs in `proofs` of the next request. The MCP tool's result has no such field.",
       "type": "array",
       "items": {
         "type": "object",
@@ -557,7 +557,7 @@
             "pattern": "^[0-9a-f]{64}$"
           },
           "source": {
-            "description": "The text of the Lean file: the statement that the premises of a step entail a form, with literals for the forms, the tactic set as its proof, and the command that prints the axioms of the proof.",
+            "description": "The Lean text of the file: a statement that a step's premises entail a form, with literals for the forms, the tactic set as its proof, and the command that prints the proof's axioms.",
             "type": "string"
           }
         }
@@ -565,11 +565,11 @@
     },
     "findings": {
       "$ref": "urn:baroco:schema:common#/$defs/findings",
-      "description": "The first 30 findings of the checks, in text order, each with its id and its decision from the findings log. Each finding rests on the reading of the reader, and it has the flag for the independence of its readers."
+      "description": "The first 30 findings of the checks in text order, each with its id and decision from the findings log. Every finding rests on the reader's reading and carries the independence flag of its readers."
     },
     "findings_total": {
       "$ref": "urn:baroco:schema:common#/$defs/count",
-      "description": "The number of all findings of the checks."
+      "description": "The total number of findings of the checks."
     },
     "append": {
       "$ref": "urn:baroco:schema:common#/$defs/append"

@@ -1,9 +1,10 @@
 #!/bin/sh
-# Search Lean sources for constructs that the project forbids (docs/SPEC.md, section 6.7).
+# Search Lean sources for constructs that the project forbids (see "Rules for code" in
+# docs/development.md).
 #
 # In every file:        sorry, native_decide, an axiom declaration.
 # On the checking path: partial definitions, unsafe, implemented_by, extern.
-# The checking path is every file that is not in a `Wire` directory and is not `Main.lean`.
+# The checking path is every file outside a `Wire` directory, except `Main.lean`.
 #
 # Usage: scripts/forbidden.sh [path...]
 # With no path, the search covers the library and the executable.
@@ -21,7 +22,7 @@ modifiers='(@\[[^]]*\][[:space:]]*)*((private|protected|public|noncomputable|uns
 everywhere="${before}(sorry|native_decide)${after}|^[[:space:]]*${modifiers}axiom[[:space:]]"
 checking_path="${before}partial[[:space:]]+(def|instance|abbrev|opaque|theorem)${after}|${before}(unsafe|implemented_by|extern)${after}"
 
-# A failure of `find` (for example a path that does not exist) stops the script.
+# If `find` fails (on a path that does not exist, for example), the script stops.
 files=$(find "$@" -type f -name '*.lean')
 files=$(printf '%s\n' "$files" | sort)
 

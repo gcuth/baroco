@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:style_check.response",
   "title": "Response of style_check",
-  "description": "The findings of the style rules, and the rules with the fact that each ran or did not run.",
+  "description": "The findings of the style rules, and every rule with whether it ran.",
   "type": "object",
   "required": [
     "schema",
@@ -25,7 +25,7 @@
     },
     "findings_total": {
       "$ref": "urn:baroco:schema:common#/$defs/count",
-      "description": "The number of all findings."
+      "description": "The total number of findings."
     },
     "rules": {
       "$ref": "urn:baroco:schema:common#/$defs/rules"
@@ -39,7 +39,7 @@
     },
     "inactive_entries": {
       "$ref": "urn:baroco:schema:common#/$defs/count",
-      "description": "The number of lexicon members with a part of speech. They do not apply without a syntax annotation."
+      "description": "The number of lexicon members tagged with a part of speech that did not apply everywhere, because a tagged member matches only where a syntax annotation is in force. It is 0 if every paragraph with words has an annotation in force, and otherwise counts every tagged member."
     },
     "packs": {
       "$ref": "urn:baroco:schema:common#/$defs/packs"

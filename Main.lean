@@ -3,22 +3,22 @@ import Baroco
 /-!
 # The `baroco` executable
 
-The executable moves text between the streams and the pure functions of
-`Baroco.Wire.Cli`. It also holds the texts that are compiled in: the version
-in `lakefile.toml` and the texts of `kit/`.
+The executable passes text between the standard streams and the pure
+functions of `Baroco.Wire.Cli`. It also embeds texts at compile time: the
+version from `lakefile.toml` and the texts of `kit/`.
 -/
 
 open Baroco
 
-/-- The text of `lakefile.toml` when this module was compiled. -/
+/-- Text of `lakefile.toml` at compile time. -/
 def lakefileText : String := include_str "lakefile.toml"
 
 #guard (versionOf lakefileText).isSome
 
-/-- The version of this build. -/
+/-- Version of the executable, from `lakefile.toml`. -/
 def version : String := (versionOf lakefileText).getD ""
 
-/-- The texts of `kit/`, read when this module was compiled. -/
+/-- Texts of `kit/`, read at compile time. -/
 def kit : Kit :=
   { usage := include_str "kit/usage.md"
     readBlind := include_str "kit/protocols/read-blind.md"
@@ -28,7 +28,7 @@ def kit : Kit :=
     triage := include_str "kit/protocols/triage.md"
     revise := include_str "kit/protocols/revise.md" }
 
-/-- The entry point. The return value is the exit code. -/
+/-- Entry point. Returns the exit code. -/
 def main (args : List String) : IO UInt32 := do
   let output ← match Wire.plan (commands kit version) version args with
     | .print output => pure output

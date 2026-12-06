@@ -15,8 +15,8 @@ open Baroco.Report
 open Baroco.State
 open BarocoTest.State.Step (unit reader step worked obligation)
 
-/-- The document of the tests: the text of the worked example of the specification. Its
-sentences are the words 0 to 6, 6 to 15, 15 to 27 and 27 to 34. -/
+/-- The document of the tests: the text of the worked example. Its sentences are the words
+0 to 6, 6 to 15, 15 to 27 and 27 to 34. -/
 def doc : Doc :=
   Doc.of (segment ("Every event has a cause. So there is something that caused every event. " ++
     "If something caused every event, it existed before anything else. Therefore something " ++

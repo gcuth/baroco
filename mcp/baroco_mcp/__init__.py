@@ -1,8 +1,8 @@
 """MCP server for baroco.
 
-The server exposes each subcommand of the `baroco` executable as an MCP tool.
-It keeps the workspace on disk and controls the child processes. It contains
-no checking logic.
+The server exposes every subcommand of the `baroco` executable as an MCP tool of the same
+name, keeps the workspace on disk and runs the child processes. It contains no checking
+logic: every decision about a check is made by the executable.
 """
 
 from typing import TYPE_CHECKING, TypeAlias
@@ -14,4 +14,5 @@ JSON: TypeAlias = "str | int | float | bool | Mapping[str, JSON] | Sequence[JSON
 """A JSON value."""
 
 SCHEMA = "baroco/0.1"
-"""The id of the wire schema. The executable rejects each other id."""
+"""Id of the wire schema, carried by every request and response. The executable rejects any
+other id."""

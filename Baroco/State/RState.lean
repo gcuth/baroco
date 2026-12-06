@@ -2,71 +2,66 @@ import Baroco.Read.Reading
 import Baroco.State.Profile
 
 /-!
-# The state of a reader
+# Reader state
 
-A reader takes a text in from its first unit to its last one. The state of
-the reader at a place says what the reader has at that place (the
-specification, section 10.1):
+A reader takes in a text from its first unit to its last. The reader's state at a given place
+records what the reader holds at that point:
 
 * the technical terms that the text has defined;
-* the chains that the text has introduced: the things that a later word can
-  refer to;
-* the commitments: who takes which proposition to be so, or to be not so, and
-  on which ground;
-* the suppositions that are open, the innermost first;
-* the questions that the text has asked and not answered;
-* the promises that the text has made and not kept;
-* the objections that the author has not replied to.
+* the chains that the text has introduced: the things a later word can refer to;
+* the commitments: who takes which proposition to be true or false, and on what ground;
+* the open suppositions, innermost first;
+* the questions that the text has asked and not yet answered;
+* the promises that the text has made and not yet kept;
+* the objections that the author has not yet replied to.
 
-A question and a promise are in the state by the id of their obligation. The
-specification names a unit for each. An obligation is more exact: one unit
-can make two promises, and the answer to the obligation says where the text
-keeps each of them.
+Questions and promises are tracked by the id of their obligation, not by unit. An obligation
+is more precise: one unit can make two promises, and the answer to each obligation says where
+the text keeps it.
 
-A commitment has its unit too, so that a finding about it has words.
+A commitment also records its unit, so that a finding about it can point at words.
 -/
 
 namespace Baroco.State
 
 open Baroco.Read
 
-/-- A commitment: a holder takes a proposition to be so, or to be not so, on a ground. -/
+/-- A commitment: a holder takes a proposition to be true or false, on some ground. -/
 structure Commit where
   /-- Who is committed. -/
   holder : Holder
-  /-- The proposition, by its id. -/
+  /-- Id of the proposition. -/
   prop : String
-  /-- Does the holder take the proposition to be so? A denial has `false`. -/
+  /-- Whether the holder takes the proposition to be true; `false` for a denial. -/
   polarity : Bool
   /-- Why a reader can take the commitment as established. -/
   ground : Ground
-  /-- The unit that makes the commitment, by its id. -/
+  /-- Id of the unit that makes the commitment. -/
   unit : String
   deriving DecidableEq, Repr
 
 /-- The state of a reader after some units of a text. -/
 structure RState where
-  /-- The technical terms that the text has defined, each by its key. -/
+  /-- Keys of the technical terms that the text has defined. -/
   defined : List String := []
-  /-- The chains that the text has introduced, each by its id. -/
+  /-- Ids of the chains that the text has introduced. -/
   chains : List String := []
-  /-- The commitments, in the order of the text. -/
+  /-- Commitments, in text order. -/
   commits : List Commit := []
-  /-- The suppositions that are open, the innermost first: each the id of its unit. -/
+  /-- Unit ids of the open suppositions, innermost first. -/
   path : List String := []
-  /-- The questions that the text has asked and not answered: each the id of its
-  obligation. -/
+  /-- Obligation ids of the questions that the text has asked and not yet answered. -/
   questions : List String := []
-  /-- The promises that the text has made and not kept: each the id of its obligation. -/
+  /-- Obligation ids of the promises that the text has made and not yet kept. -/
   promises : List String := []
-  /-- The objections with no reply of the author: the proposition that an objection is
-  against, and the unit that states the objection. -/
+  /-- Objections the author has not replied to, as pairs of the proposition the objection is
+  against and the id of the unit that states it. -/
   objections : List (String × String) := []
   deriving DecidableEq, Repr
 
-/-- The items of a state that another state does not have, for each field. With the state
-before a unit as the other state, the result is what the unit added to the state after it.
-In the other direction, the result is what the unit removed. -/
+/-- Field by field, the items of `state` that `other` lacks. Called on the state after a unit,
+with the state before it as `other`, it returns what the unit added; called the other way
+round, it returns what the unit removed. -/
 def RState.without (state other : RState) : RState where
   defined := state.defined.filter (!other.defined.contains ·)
   chains := state.chains.filter (!other.chains.contains ·)

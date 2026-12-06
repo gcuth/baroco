@@ -1,9 +1,9 @@
 import Baroco.Logic.Form
 
 /-!
-# The parser of the forms
+# Form parser
 
-A reader gives a form as text in ASCII (the specification, section 11.3):
+A reader writes a form as ASCII text in this grammar:
 
 ```
 form  := imp ( "<->" imp )?
@@ -17,86 +17,85 @@ atom  := name "(" term ("," term)* ")" | name | term "=" term | term "!=" term
 term  := name
 ```
 
-A name is a letter, and then letters, digits and the character `_`. The words
-`all`, `ex`, `box`, `dia`, `true` and `false` are no names.
+A name is a letter followed by letters, digits and `_`. The keywords `all`,
+`ex`, `box`, `dia`, `true` and `false` are not names.
 
-`parse` reads the text of a form for a signature. A name in the place of a
-term is a variable if a quantifier around it binds this name, and a constant
-of the signature if not. So the form of a text is closed. A name before `(`,
-and a name that is a form of its own, is a predicate of the signature, with
-the number of arguments that the signature gives it. The body of a quantifier
-goes as far to the right as it can.
+`parse` reads a form against a signature. A name in term position is a
+variable if an enclosing quantifier binds it, and a constant of the signature
+otherwise, so every parsed form is closed. A name followed by `(`, or a name
+that stands alone as a form, is a predicate of the signature and must have the
+arity the signature declares. The body of a quantifier extends as far to the
+right as it can.
 
-A text that is no form gives a fault with the place of the fault in the text:
-the number of the character, from 0.
+Text that is not a form produces a `Fault` that locates the problem by
+character index, from 0.
 
-The parser reads the modal operators. A name in square brackets after `box`
-or `dia` is the name of a modality of the signature, and the operator has the
-number of this modality. An operator with no name has the first modality of
-the signature. A signature with no modality has no modal form.
+After `box` or `dia`, a name in square brackets selects a modality of the
+signature. An operator without one uses the first modality. If the signature
+declares no modality, a modal operator is an error.
 
-The functions of the grammar go down one level at each call, so a number of
-steps bounds them (`fuel`). `parse` gives enough steps for each text: a
-function uses one step, and at most seven functions run between two tokens.
+Every grammar function descends one level per call, so a step count (`fuel`)
+bounds the recursion. `parse` supplies enough fuel for any text: each call
+uses one step, and at most seven calls happen between two tokens.
 -/
 
 namespace Baroco.Logic
 
-/-- A token of the text of a form. -/
+/-- A token of form text. -/
 inductive Tok where
   /-- A name: a predicate, a constant or a variable. -/
   | name (text : String)
-  /-- A word of the language: `all`, `ex`, `box`, `dia`, `true` or `false`. -/
+  /-- A keyword: `all`, `ex`, `box`, `dia`, `true` or `false`. -/
   | word (text : String)
   /-- A mark: an operator, a bracket, a comma or a full stop. -/
   | mark (text : String)
   deriving DecidableEq, Repr
 
-/-- A token with the number of its first character in the text. -/
+/-- A token with the index of its first character in the text. -/
 structure Token where
   /-- The token. -/
   tok : Tok
-  /-- The number of the first character of the token, from 0. -/
+  /-- Index of the token's first character, from 0. -/
   place : Nat
   deriving DecidableEq, Repr
 
-/-- A fault of the text of a form. -/
+/-- A fault in form text. -/
 structure Fault where
-  /-- The number of the character at which the text is no form, from 0. -/
+  /-- Index of the character where the text stops being a form, from 0. -/
   place : Nat
-  /-- What is wrong, as a sentence for a reader. -/
+  /-- What is wrong, as a sentence for the reader. -/
   message : String
   deriving DecidableEq, Repr
 
-/-- The words of the language of the forms. -/
+/-- The keywords of the form language. -/
 def keywords : List String := ["all", "ex", "box", "dia", "true", "false"]
 
-/-- Is the character a letter of ASCII? -/
+/-- Whether the character is an ASCII letter. -/
 private def isLetter (c : Char) : Bool := ('a' ≤ c && c ≤ 'z') || ('A' ≤ c && c ≤ 'Z')
 
-/-- Is the character a part of a name after its first letter? -/
+/-- Whether the character can follow the first letter of a name. -/
 private def isNameChar (c : Char) : Bool := isLetter c || ('0' ≤ c && c ≤ '9') || c == '_'
 
-/-- Is the text a name of the language of the forms: a letter of ASCII, and then letters of
-ASCII, digits and the character `_`, and no word of the language? A symbol of a signature is
-such a name. -/
+/-- Whether the text is a name in the form language: an ASCII letter followed by ASCII
+letters, digits and `_`, and not a keyword. Every symbol of a signature must be such a
+name. -/
 def isName (text : String) : Bool :=
   match text.toList with
   | first :: rest => isLetter first && rest.all isNameChar && !keywords.contains text
   | [] => false
 
-/-- The token of a run of name characters that starts at `place`. -/
+/-- The token for a run of name characters that starts at `place`: a keyword or a name. -/
 private def nameToken (place : Nat) (run : List Char) : Token :=
   let text := String.ofList run
   { tok := if keywords.contains text then .word text else .name text, place }
 
-/-- The token of the name that ends before the place `place`, if `run` has its characters,
-last character first. -/
+/-- The token for the name that ends just before `place`, whose characters `run` holds in
+reverse; empty if `run` is empty. -/
 private def ended (place : Nat) (run : List Char) : List Token :=
   if run.isEmpty then [] else [nameToken (place - run.length) run.reverse]
 
-/-- The tokens of some characters. `place` is the number of the first of them, and `run` has
-the characters of the name that ends before them, last character first. -/
+/-- Tokenizes the remaining characters. `place` is the index of the first of them, and `run`
+holds, in reverse, the characters of a name still being read. -/
 private def lexFrom (place : Nat) (run : List Char) : List Char → Except Fault (List Token)
   | [] => pure (ended place run)
   | '<' :: '-' :: '>' :: rest => do
@@ -114,22 +113,22 @@ private def lexFrom (place : Nat) (run : List Char) : List Char → Except Fault
         { tok := .mark (String.singleton c), place } :: (← lexFrom (place + 1) [] rest))
     else throw { place, message := s!"The character \"{c}\" is no part of a form." }
 
-/-- The tokens of the text of a form, or the fault of the first character that is no part of
-a form. -/
+/-- Tokenizes form text, or reports the first character that cannot occur in a form. -/
 def lex (text : String) : Except Fault (List Token) := lexFrom 0 [] text.toList
 
-/-- What the parser knows at a place of a form: the signature, and the names of the
-variables that the quantifiers around the place bind, innermost first. -/
+/-- What the parser knows at a point in a form: the signature, and the variables bound by
+the enclosing quantifiers, innermost first. -/
 private structure Scope where
-  /-- The signature of the form. -/
+  /-- Signature of the form. -/
   sig : Signature
-  /-- The names of the bound variables, innermost first. -/
+  /-- Names of the bound variables, innermost first. -/
   vars : List String := []
 
-/-- The place after the last token: the place of a fault at the end of a text. -/
+/-- The position just past the last character, where a fault at the end of the text is
+reported. -/
 private def endOf (text : String) : Nat := text.length
 
-/-- The fault of a token that is not what the grammar needs, or of the end of the text. -/
+/-- The fault for a token the grammar does not expect, or for a premature end of text. -/
 private def unexpected (stop : Nat) (needs : String) : List Token → Fault
   | [] => { place := stop, message := s!"The form ends where {needs} must come." }
   | token :: _ =>
@@ -137,8 +136,8 @@ private def unexpected (stop : Nat) (needs : String) : List Token → Fault
       | .name text | .word text | .mark text => text
     { place := token.place, message := s!"The form has \"{found}\" where {needs} must come." }
 
-/-- The term of a name: a variable of a quantifier around the place, or a constant of the
-signature. -/
+/-- Resolves a name to a term: a variable of an enclosing quantifier, otherwise a constant of
+the signature. -/
 private def termOf (scope : Scope) (name : String) (place : Nat) : Except Fault Term :=
   match scope.vars.idxOf? name, scope.sig.constIndex? name with
   | some index, _ => pure (.var index)
@@ -148,7 +147,8 @@ private def termOf (scope : Scope) (name : String) (place : Nat) : Except Fault 
             message := s!"The name \"{name}\" is no variable of a quantifier around it and no " ++
               "constant of the signature." }
 
-/-- The predicate of a name with a number of arguments, as its number in the signature. -/
+/-- Resolves a predicate name applied to `count` arguments to its index in the signature,
+and checks its arity. -/
 private def predOf (scope : Scope) (name : String) (place count : Nat) : Except Fault Nat :=
   match scope.sig.predIndex? name with
   | none => throw { place, message := s!"The signature has no predicate \"{name}\"." }
@@ -160,8 +160,8 @@ private def predOf (scope : Scope) (name : String) (place count : Nat) : Except 
               message := s!"The predicate \"{name}\" has {arity} argument" ++
                 (if arity == 1 then "" else "s") ++ s!" in the signature, and {count} here." }
 
-/-- The terms of the arguments of a predicate, to the closing bracket, and the tokens after
-this bracket. The tokens start after the opening bracket. -/
+/-- Parses the arguments of a predicate up to the closing bracket, starting just after the
+opening bracket. Returns the terms and the tokens after the closing bracket. -/
 private def arguments (scope : Scope) (stop : Nat) : List Token →
     Except Fault (List Term × List Token)
   | { tok := .name name, place } :: { tok := .mark ",", .. } :: rest => do
@@ -173,8 +173,8 @@ private def arguments (scope : Scope) (stop : Nat) : List Token →
   | { tok := .name _, .. } :: rest => throw (unexpected stop "a comma or a closing bracket" rest)
   | tokens => throw (unexpected stop "the name of a term" tokens)
 
-/-- The names of the variables of a quantifier, to its full stop, and the tokens after the
-full stop. -/
+/-- Parses the variables of a quantifier up to its full stop. Returns the names and the
+tokens after the full stop. -/
 private def variables (stop : Nat) : List Token → Except Fault (List String × List Token)
   | { tok := .name name, .. } :: { tok := .mark ",", .. } :: rest => do
     let (more, after) ← variables stop rest
@@ -183,8 +183,8 @@ private def variables (stop : Nat) : List Token → Except Fault (List String ×
   | { tok := .name _, .. } :: rest => throw (unexpected stop "a comma or a full stop" rest)
   | tokens => throw (unexpected stop "the name of a variable" tokens)
 
-/-- The fault of the grammar with no steps left. `parse` gives enough steps, so no text has
-this fault. -/
+/-- The fault raised when the grammar runs out of fuel. `parse` supplies enough fuel, so no
+text produces it. -/
 private def tooDeep (stop : Nat) : Fault :=
   { place := stop, message := "The form has too many parts." }
 
@@ -214,7 +214,7 @@ private def impOf (scope : Scope) (stop : Nat) : Nat → List Token →
       pure (.imp left right, last)
     | _ => pure (left, rest)
 
-/-- `or := and ( "|" and )*`, where `left` is the form of the parts before the tokens. -/
+/-- `or := and ( "|" and )*`, where `left` is the form parsed so far. -/
 private def orTail (scope : Scope) (stop : Nat) (left : Form) : Nat → List Token →
     Except Fault (Form × List Token)
   | 0, _ => throw (tooDeep stop)
@@ -233,7 +233,7 @@ private def orOf (scope : Scope) (stop : Nat) : Nat → List Token →
     let (left, rest) ← andOf scope stop fuel tokens
     orTail scope stop left fuel rest
 
-/-- `and := un ( "&" un )*`, where `left` is the form of the parts before the tokens. -/
+/-- `and := un ( "&" un )*`, where `left` is the form parsed so far. -/
 private def andTail (scope : Scope) (stop : Nat) (left : Form) : Nat → List Token →
     Except Fault (Form × List Token)
   | 0, _ => throw (tooDeep stop)
@@ -268,8 +268,8 @@ private def unOf (scope : Scope) (stop : Nat) : Nat → List Token →
     | { tok := .word "dia", place } :: rest => modal scope stop fuel place .dia rest
     | _ => atomOf scope stop fuel tokens
 
-/-- The form of a quantifier, from the tokens after the word `all` or `ex` at `place`. The
-first variable has the outermost quantifier. -/
+/-- Parses a quantified form from the tokens after the keyword `all` or `ex` at `place`.
+The first variable gets the outermost quantifier. -/
 private def quantified (scope : Scope) (stop : Nat) (fuel place : Nat) (bind : Form → Form)
     (tokens : List Token) : Except Fault (Form × List Token) := do
   let (names, rest) ← variables stop tokens
@@ -281,9 +281,9 @@ private def quantified (scope : Scope) (stop : Nat) (fuel place : Nat) (bind : F
     let (body, after) ← formOf { scope with vars := names.reverse ++ scope.vars } stop fuel rest
     pure (names.foldr (fun _ inner => bind inner) body, after)
 
-/-- The form of a modal operator, from the tokens after the word `box` or `dia` at `place`.
-A name in square brackets is the name of a modality of the signature. An operator with no
-name has the first modality of the signature. -/
+/-- Parses a modal form from the tokens after the keyword `box` or `dia` at `place`. A name
+in square brackets selects a modality of the signature; without one, the operator uses the
+first modality. -/
 private def modal (scope : Scope) (stop : Nat) (fuel place : Nat) (wrap : Nat → Form → Form)
     (tokens : List Token) : Except Fault (Form × List Token) := do
   let (number, rest) ← match tokens with
@@ -330,7 +330,7 @@ private def atomOf (scope : Scope) (stop : Nat) : Nat → List Token →
       pure (.atom (← predOf scope name place 0) [], rest)
     | _ => throw (unexpected stop "a form" tokens)
 
-/-- The form of two terms with `=` or `!=` between them, from the tokens after this mark. -/
+/-- Parses an equation or inequation from the tokens after its `=` or `!=`. -/
 private def equation (scope : Scope) (stop : Nat) (left : String) (place : Nat)
     (make : Term → Term → Form) : List Token → Except Fault (Form × List Token)
   | { tok := .name right, place := other } :: rest => do
@@ -339,7 +339,7 @@ private def equation (scope : Scope) (stop : Nat) (left : String) (place : Nat)
 
 end
 
-/-- The form of a text for a signature, or the fault of the text. The form is closed, and it
+/-- Parses form text against a signature, or reports its fault. The result is closed and
 fits the signature. -/
 def parse (sig : Signature) (text : String) : Except Fault Form := do
   let tokens ← lex text

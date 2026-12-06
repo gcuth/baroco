@@ -3,17 +3,15 @@ import Baroco.Wire.Lexicon
 import Baroco.Wire.Reading
 
 /-!
-# The JSON form of an intent sheet
+# Intent sheet JSON
 
-`schema/intent.json` describes the record of a stored sheet. A request of
-`intent_put` has the parts of a sheet as its fields, and each part is
-optional. The record for the workspace has each part but the thesis, which
-it has only if the author gave one, and the stamp of each paragraph whose
-words the sheet names.
+`schema/intent.json` describes the record of a stored sheet. An `intent_put` request carries
+the parts of a sheet as its fields, and every part is optional. The workspace record always
+holds every part, except that the thesis appears only if the author gave one. It also holds
+the stamp of each paragraph whose words the sheet names.
 
-The place of a thesis or of a claim is in the field `at`. A request can give
-`null` for it, as the specification does; a record has no field for a place
-that the author did not give.
+The place of a thesis or a claim is in the field `at`. A request may set it to `null`; a
+record omits the field when the author gave no place.
 -/
 
 namespace Baroco.Wire
@@ -23,7 +21,7 @@ open Baroco.Source
 open Baroco.Oblig
 open Baroco.Read
 
-/-- The gloss at a cursor: a text with a character that is no whitespace. -/
+/-- The gloss at a cursor: a string with at least one character that is not whitespace. -/
 private def gloss (cursor : Cursor) : Decoded String := do
   let text ← cursor.string
   if text.trimAscii.isEmpty then cursor.mustBe "a text with one character or more" else pure text
@@ -48,11 +46,11 @@ private def claim (cursor : Cursor) : Decoded Claim := do
       | some found => do (← found.array).mapM (·.id)
       | none => pure [] }
 
-/-- What the key of a referent must be, for a message. -/
+/-- Describes a valid referent key, for error messages. -/
 private def referentRule : String :=
   "the id of an obligation of the kind REF, such as \"O:p03:REF:21\""
 
-/-- The referents in the object at a cursor, in the order of the obligations. -/
+/-- Decodes the referents in the object at a cursor, sorted by obligation. -/
 private def referents (cursor : Cursor) : Decoded (List (Key × Place)) := do
   let fields ← cursor.anyObject
   let found ← fields.fields.toList.mapM fun (name, _) => do
@@ -62,12 +60,12 @@ private def referents (cursor : Cursor) : Decoded (List (Key × Place)) := do
         s!"The field \"{cursor.path}\" has the name \"{name}\", which is not {referentRule}."
   pure (sortBy (fun first second => first.1.isBefore second.1) found)
 
-/-- Is `text` the id of an opponent: the name of a holder that is no word of the closed
-list? -/
+/-- Whether `text` is an opponent id: a holder name that is not in the closed list of holder
+words. -/
 def isOpponentId (text : String) : Bool :=
   isHolder text && !(Holder.words.map (·.name)).contains text
 
-/-- The opponent at a cursor: an id, and one paragraph or more. -/
+/-- The opponent at a cursor: an id and at least one paragraph. -/
 private def opponent (cursor : Cursor) : Decoded Opponent := do
   let fields ← cursor.object ["id", "paras"]
   let id ← fields.required "id"
@@ -83,12 +81,13 @@ private def opponent (cursor : Cursor) : Decoded Opponent := do
     throw <| badRequest s!"The field \"{paras.path}\" must name one paragraph at least."
   pure { id := name, paras := ids }
 
-/-- Is `text` a term as a sheet writes it: one word or more with one space between two
-words, where each word is a form as the lexicon writes it? Such a form is in lower case, with
-`'` for each apostrophe and `-` for each hyphen. -/
+/-- Whether `text` is a term as a sheet writes it: one or more words separated by single
+spaces, each a form as the lexicon writes it. Such a form is lower-case, with `'` for every
+apostrophe and `-` for every hyphen. -/
 def isTerm (text : String) : Bool := (text.splitOn " ").all isForm
 
-/-- The terms in the object at a cursor, in the order of the terms. -/
+/-- Decodes the terms in the object at a cursor, each with the author's note, sorted by
+term. -/
 private def terms (cursor : Cursor) : Decoded (List (String × String)) := do
   let fields ← cursor.anyObject
   fields.fields.toList.mapM fun (name, _) => do
@@ -98,10 +97,10 @@ private def terms (cursor : Cursor) : Decoded (List (String × String)) := do
         "word or more in lower case, with one space between two words."
     pure (name, ← gloss (← fields.required name))
 
-/-- The fields of a sheet: its parts. -/
+/-- The field names of the parts of a sheet. -/
 def intentFields : List String := ["thesis", "claims", "referents", "opponents", "terms"]
 
-/-- The sheet in the fields of an object: each part that the object has. -/
+/-- Decodes a sheet from the fields of an object. A missing part is empty. -/
 def Fields.intent (fields : Fields) : Decoded Intent := do
   pure {
     thesis := ← (fields.optional "thesis").mapM thesis
@@ -118,11 +117,11 @@ def Fields.intent (fields : Fields) : Decoded Intent := do
       | some found => terms found
       | none => pure [] }
 
-/-- The field `at` for a place that the author gave. -/
+/-- The field `at`, present only if the author gave a place. -/
 private def atField (place : Option Place) : List (String × Json) :=
   (place.map fun found => ("at", placeJson found)).toList
 
-/-- The fields of the JSON form of a sheet. A sheet with no thesis has no field `thesis`. -/
+/-- Encodes a sheet as JSON fields. A sheet without a thesis has no field `thesis`. -/
 def intentJson (intent : Intent) : List (String × Json) :=
   (intent.thesis.map fun found =>
     ("thesis", Json.mkObj (("gloss", (found.gloss : Json)) :: atField found.place))).toList ++
@@ -138,14 +137,15 @@ def intentJson (intent : Intent) : List (String × Json) :=
        ("paras", Json.arr (found.paras.map fun para => (para.toString : Json)).toArray)]).toArray),
    ("terms", Json.mkObj (intent.terms.map fun (term, note) => (term, (note : Json))))]
 
-/-- The numbers of the parts of a sheet, as a response has them. -/
+/-- How many items each part of a sheet holds (for the thesis, whether there is one), as
+response JSON. -/
 def intentCounts (intent : Intent) : Json :=
   Json.mkObj [("thesis", intent.thesis.isSome), ("claims", intent.claims.length),
     ("referents", intent.referents.length), ("opponents", intent.opponents.length),
     ("terms", intent.terms.length)]
 
-/-- The stored sheet in the record at a cursor. The record has each part but the thesis,
-which it has if the author gave one. -/
+/-- Decodes the stored sheet in the record at a cursor. The record must hold every part except
+the thesis, which is present only if the author gave one. -/
 def Cursor.storedIntent (cursor : Cursor) : Decoded StoredIntent := do
   let fields ← cursor.object (["schema", "paras"] ++ intentFields)
   let schema ← fields.required "schema"
@@ -156,24 +156,24 @@ def Cursor.storedIntent (cursor : Cursor) : Decoded StoredIntent := do
       throw <| badRequest s!"The record at \"{cursor.path}\" has no part \"{name}\"."
   pure { intent := ← fields.intent, stamps := ← (← fields.required "paras").stamps }
 
-/-- The record of a stored sheet. -/
+/-- Encodes the record of a stored sheet. -/
 def storedIntentJson (stored : StoredIntent) : Json :=
   Json.mkObj (stampFields stored.stamps ++ intentJson stored.intent)
 
-/-- The stored sheet in the field `intent` of a request, if the request has one. The MCP
-server reads the file `intent.json` of the version. -/
+/-- The stored sheet in the request field `intent`, if present. The MCP server fills it from
+the version's `intent.json`. -/
 def Fields.storedIntent (fields : Fields) : Decoded (Option StoredIntent) :=
   (fields.optional "intent").mapM (·.storedIntent)
 
-/-- The intent sheet of a version for the checks: the part of the stored sheet that is
-current for a document with the blocks `blocks`, and the paragraphs that are stale for it. A
-version with no stored sheet has none. -/
+/-- The intent sheet that the checks use: the part of the stored sheet that is still current
+for `blocks`, and the paragraphs that are stale for it. `none` if the version has no stored
+sheet. -/
 def currentIntent (blocks : List Block) (stored : Option StoredIntent) :
     Option (Intent × List ParaId) :=
   stored.map (·.current (stampOf blocks))
 
-/-- The state of the intent sheet of a version, as a response has it: `absent`, or the
-numbers of the parts of the current part and the paragraphs that are stale for the sheet. -/
+/-- The state of a version's intent sheet, as response JSON: `absent`, or `current` or
+`stale` with the part sizes of the current part and the list of stale paragraphs. -/
 def sheetJson : Option (Intent × List ParaId) → Json
   | none => Json.mkObj [("state", "absent")]
   | some (intent, stale) =>

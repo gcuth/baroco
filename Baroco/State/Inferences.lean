@@ -2,29 +2,28 @@ import Baroco.State.Render
 import Baroco.State.Walk
 
 /-!
-# The checks of the inferences
+# Inference checks
 
-A step of the argument map offers premises as reasons for a conclusion. A
-connective of the text can signal it: the step then has the obligation of
-the connective as its marker. The checks (the specification, section 10.2):
+A step of the argument map offers premises as reasons for a conclusion. A connective in the
+text can signal it, and the step then takes the connective's obligation as its marker. The
+checks:
 
-* `READ-INFER-UNMARKED`, a note: a step with a premise and no marker. The
-  text does not signal the inference.
-* `READ-MARK-NOINFER`, a warning: the reader takes a connective as the sign
-  of an inference, and finds no premise of it in the text.
-* `READ-PREM-LATE`, a note: the text states a premise of a step for the
-  first time after the sentence that draws the conclusion of the step.
+* `READ-INFER-UNMARKED`, a note: a step with at least one premise and no marker. The text does
+  not signal the inference.
+* `READ-MARK-NOINFER`, a warning: the reader takes a connective to signal an inference but
+  finds no premise for it in the text.
+* `READ-PREM-LATE`, a note: the text first states a premise of a step only after the sentence
+  that draws the step's conclusion.
 
-A step draws its conclusion at one unit. For a step with a marker, this is
-the conclusion unit of the answer to the marker. For a step with no marker,
-it is the last unit that expresses the conclusion: a thesis at the start of a
-text that the last sentence gives again has its premises in time.
+A step draws its conclusion at one unit. For a step with a marker, this is the conclusion unit
+of the answer to the marker. For a step without one, it is the last unit that expresses the
+conclusion, so that a thesis stated at the start of a text and restated in its last sentence
+has its premises in time.
 
-A premise in the sentence of the conclusion is in time: `C, because P` is one
-move of a text. A premise that no unit expresses is not in the text, so it is
-not late.
+A premise in the same sentence as the conclusion is in time: `C, because P` is a single move.
+A premise that no unit expresses is not in the text, so it cannot be late.
 
-A step with no premise is a position and no inference: it needs no marker.
+A step with no premises is a position, not an inference, so it needs no marker.
 -/
 
 namespace Baroco.State
@@ -36,15 +35,15 @@ open Baroco.Report
 
 namespace Walk
 
-/-- The units that express a proposition, in the order of the text. -/
+/-- Units that express a proposition, in text order. -/
 def stating (walk : Walk) (prop : String) : List TextUnit :=
   (walk.steps.map (·.1)).filter (·.props.contains prop)
 
-/-- The obligation of the marker of a step, if the step has a marker. -/
+/-- Obligation of a step's marker, if the step has one. -/
 def markerOf (walk : Walk) (step : Arg.Step) : Option Obligation :=
   step.marker.bind fun key => walk.frame.obligations.find? (·.key == key)
 
-/-- The unit at which a step draws its conclusion: the conclusion unit of the answer to its
+/-- Unit at which a step draws its conclusion: the conclusion unit of the answer to its
 marker or, for a step with no marker, the last unit that expresses its conclusion. -/
 def drawnAt (walk : Walk) (step : Arg.Step) : Option TextUnit :=
   let signalled := (walk.markerOf step).bind fun obligation =>
@@ -53,15 +52,15 @@ def drawnAt (walk : Walk) (step : Arg.Step) : Option TextUnit :=
     | _ => none
   signalled.orElse fun _ => (walk.stating step.concl).getLast?
 
-/-- The words of a step: the unit that draws its conclusion or, if no unit does, the first
-unit that expresses one of its premises. A step with no such unit has no words. -/
+/-- Place of a step: the unit that draws its conclusion or, if none does, the first unit that
+expresses one of its premises. A step with neither has no place. -/
 def placeOf (walk : Walk) (step : Arg.Step) : Option Place :=
   ((walk.drawnAt step).orElse fun _ =>
     (walk.steps.map (·.1)).find? fun unit => step.prems.any unit.props.contains).map (·.place)
 
-/-- The place after the last word of the sentence of a unit: a place that starts here, or
-after it, is after the sentence. A unit in no sentence of its paragraph is its own
-sentence. -/
+/-- The place just past the last word of a unit's sentence: any place that starts here or
+later is after the sentence. A unit that starts in no sentence of its paragraph counts as its
+own sentence. -/
 private def afterSentence (walk : Walk) (unit : TextUnit) : Place :=
   let sentences := ((walk.doc.paras.find? (·.block.id == unit.place.para)).map
     (·.sentences)).getD []
@@ -72,9 +71,10 @@ private def afterSentence (walk : Walk) (unit : TextUnit) : Place :=
 
 end Walk
 
-/-- The findings of `READ-INFER-UNMARKED`: a step with a premise and no marker, at the unit
-that draws its conclusion. A step whose conclusion no unit expresses is at the first unit of
-one of its premises, and a step with no unit is about the document as a whole. -/
+/-- Findings of `READ-INFER-UNMARKED`: a step with at least one premise and no marker, placed
+at the unit that draws its conclusion. A step whose conclusion no unit expresses is placed at
+the first unit of one of its premises, and a step with no unit at all is about the document
+as a whole. -/
 def unmarkedFindings (walk : Walk) : List Finding :=
   (walk.frame.reading.map.steps.filter fun step =>
     step.marker.isNone && !step.prems.isEmpty).map fun step =>
@@ -83,8 +83,8 @@ def unmarkedFindings (walk : Walk) : List Finding :=
          "marker.")
         [("step", .text step.id)]
 
-/-- The findings of `READ-MARK-NOINFER`: an answer that a connective signals an inference,
-with no premise. -/
+/-- Findings of `READ-MARK-NOINFER`: an answer that a connective signals an inference with no
+premises. -/
 def noPremiseFindings (walk : Walk) : List Finding :=
   walk.frame.obligations.filterMap fun obligation =>
     match walk.frame.answer obligation with
@@ -95,8 +95,8 @@ def noPremiseFindings (walk : Walk) : List Finding :=
         [("obligation", .text obligation.id)] (walk.annotators [obligation])
     | _ => none
 
-/-- The findings of `READ-PREM-LATE`: a premise of a step whose first unit starts after the
-sentence of the unit that draws the conclusion of the step. -/
+/-- Findings of `READ-PREM-LATE`: a premise of a step whose first unit starts after the
+sentence of the unit that draws the step's conclusion. -/
 def lateFindings (walk : Walk) : List Finding :=
   walk.frame.reading.map.steps.flatMap fun step =>
     match walk.drawnAt step with
@@ -115,7 +115,7 @@ def lateFindings (walk : Walk) : List Finding :=
               [("step", .text step.id), ("prop", .text prop)]
               (walk.annotators (walk.markerOf step).toList)
 
-/-- The findings of the checks of the inferences. -/
+/-- Findings of all inference checks. -/
 def inferenceFindings (walk : Walk) : List Finding :=
   unmarkedFindings walk ++ noPremiseFindings walk ++ lateFindings walk
 

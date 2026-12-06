@@ -1,5 +1,5 @@
 #!/bin/sh
-# Set the project version in each file that holds it.
+# Set the project version in every file that holds it.
 # Usage: scripts/bump.sh <major.minor.patch>
 set -eu
 
@@ -31,6 +31,6 @@ set_version() {
 
 set_version "$root/lakefile.toml"
 set_version "$root/mcp/pyproject.toml"
-# `uv.lock` records the version of the package.
+# `uv.lock` records the package version, so regenerate it.
 (cd "$root/mcp" && uv lock --quiet)
 echo "version $version"

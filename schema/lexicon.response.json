@@ -6,7 +6,7 @@
   "oneOf": [
     {
       "title": "get",
-      "description": "The merged lexicon of a request: the base document, then the house document, then the local document.",
+      "description": "The merged lexicon of the request: the base document, then the triggers, then the house document, then the local document.",
       "type": "object",
       "required": [
         "schema",
@@ -27,7 +27,7 @@
           "const": "get"
         },
         "classes": {
-          "description": "The members of each class, without the dropped members. With the name of a class in the request, only this class.",
+          "description": "The members of each class, excluding dropped members. If the request names a class, only that class.",
           "type": "object",
           "propertyNames": {
             "type": "string",
@@ -38,7 +38,7 @@
           }
         },
         "register": {
-          "description": "The register of each word that has one. A later document replaces the register that an earlier document gives.",
+          "description": "The register of each word that has one. A register in a later document replaces one from an earlier document.",
           "type": "object",
           "propertyNames": {
             "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
@@ -53,7 +53,7 @@
           }
         },
         "sense": {
-          "description": "The senses of each word that has them, in the order of the words.",
+          "description": "The senses of each word that has them, ordered by word.",
           "type": "object",
           "propertyNames": {
             "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
@@ -82,7 +82,7 @@
     },
     {
       "title": "audit",
-      "description": "The words of a version of a document that need a decision. A word of the first list is not in the list of common words, has no register and is in no class of the lexicon. The two other lists read the paragraphs with a syntax annotation in force.",
+      "description": "The words of a version of a document that need a decision. A word in the first list is not in the list of common words, has no register and belongs to no class of the lexicon. The other two lists cover only the paragraphs with a syntax annotation in force.",
       "type": "object",
       "required": [
         "schema",
@@ -107,21 +107,21 @@
           "description": "The handle of the version."
         },
         "undecided": {
-          "description": "The words that are not in the list of common words, have no register and are in no class, in the order of their first places. Each of them needs a register.",
+          "description": "The words that are not in the list of common words, have no register and belong to no class, in order of first occurrence. Each needs a register.",
           "type": "array",
           "items": {
             "$ref": "urn:baroco:schema:common#/$defs/undecided"
           }
         },
         "verbs": {
-          "description": "The verbs with no decision on the class `animate`, in the order of their first places: the words with the part of speech `VERB` whose form and lemma have no entry in the lexicon. A member of the class is a decision for it, and each other entry is a decision against it.",
+          "description": "The verbs with no decision on the class `animate`, in order of first occurrence: words tagged `VERB` whose form and lemma both lack a lexicon entry. Membership of the class is a decision for it, and any other entry is a decision against it.",
           "type": "array",
           "items": {
             "$ref": "urn:baroco:schema:common#/$defs/undecided"
           }
         },
         "nouns": {
-          "description": "The nouns that look like nominalisations, with no decision on the class `nominal`, in the order of their first places: the words with the part of speech `NOUN` and with an ending such as `tion` or `ment`, whose form and lemma have no entry in the lexicon.",
+          "description": "The nouns that look like nominalisations and have no decision on the class `nominal`, in order of first occurrence: words tagged `NOUN` with an ending such as `tion` or `ment` whose form and lemma both lack a lexicon entry.",
           "type": "array",
           "items": {
             "$ref": "urn:baroco:schema:common#/$defs/undecided"
@@ -131,14 +131,14 @@
           "$ref": "urn:baroco:schema:common#/$defs/inForce"
         },
         "text": {
-          "description": "The same data as text for a reader. It lists 30 words of a list at most.",
+          "description": "The same data as text for a reader. It shows at most 30 words of each list.",
           "type": "string"
         }
       }
     },
     {
       "title": "put",
-      "description": "The decisions of a reader, and the local lexicon document that has them.",
+      "description": "A reader's decisions, and the local lexicon document that records them.",
       "type": "object",
       "required": [
         "schema",
@@ -157,10 +157,10 @@
         },
         "local": {
           "$ref": "urn:baroco:schema:lexicon",
-          "description": "The new local lexicon document: the document of the request with the decisions. The MCP server stores it in `lexicon/local.json` of the workspace and does not return it to the client."
+          "description": "The new local lexicon document: the request's local document with the decisions applied. The MCP server stores it in `lexicon/local.json` in the workspace and does not return it to the client."
         },
         "decisions": {
-          "description": "The decisions: the registers in the order of the words, then the members in the order of the classes, and then the senses in the order of the words.",
+          "description": "The decisions: registers ordered by word, then class members ordered by class, then senses ordered by word.",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -195,7 +195,7 @@
                       "rare",
                       "plain"
                     ],
-                    "description": "The register that the lexicon gave to the word before this decision, if it gave one."
+                    "description": "The word's register in the lexicon before this decision, if it had one."
                   }
                 },
                 "description": "The register of a word."
@@ -216,7 +216,7 @@
                     "pattern": "^[a-z]+(-[a-z]+)*$"
                   },
                   "member": {
-                    "description": "The member: a form, or a lemma and a part of speech.",
+                    "description": "The member: a form, or a lemma followed by `/` and a part of speech.",
                     "type": "string",
                     "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})(/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X))?$"
                   },
@@ -224,7 +224,7 @@
                     "$ref": "urn:baroco:schema:common#/$defs/reader"
                   },
                   "before": {
-                    "description": "`true` if the class had the member in the lexicon before this decision: the local document does not change for it.",
+                    "description": "`true` if the class already had the member before this decision, in which case the local document does not change; absent otherwise.",
                     "const": true
                   }
                 }
@@ -262,7 +262,7 @@
                       "type": "string",
                       "pattern": "^[a-z][a-z0-9-]*$"
                     },
-                    "description": "The senses that the lexicon gave to the word before this decision, if it gave some."
+                    "description": "The word's senses in the lexicon before this decision, if it had any."
                   }
                 }
               }

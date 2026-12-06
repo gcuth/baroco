@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:reading_put.response",
   "title": "Response of reading_put",
-  "description": "The result of the merge of sections into the reading of a reader. A reading with no error is accepted. A reading with an error is rejected, and the workspace does not store it.",
+  "description": "The result of merging sections into a reader's reading. A reading with no errors is accepted; one with an error is rejected, and the workspace does not store it.",
   "oneOf": [
     {
       "title": "accepted",
-      "description": "The reading has no error. The response has its record for the workspace, the numbers of the obligations and the first open obligations. A warning about the reading is a finding of the document: it has its id and its state from the findings log.",
+      "description": "The reading has no errors. The response carries its record for the workspace, the obligation counts and the first open obligations. A warning about the reading is a finding of the document, with its id and state from the findings log.",
       "type": "object",
       "required": [
         "schema",
@@ -32,11 +32,11 @@
         },
         "reader": {
           "$ref": "urn:baroco:schema:common#/$defs/reader",
-          "description": "The reader of the reading."
+          "description": "The reader whose reading it is."
         },
         "findings_total": {
           "$ref": "urn:baroco:schema:common#/$defs/count",
-          "description": "The number of all findings."
+          "description": "The total number of findings."
         },
         "text": {
           "description": "The same data as text for a reader.",
@@ -46,22 +46,22 @@
           "const": true
         },
         "changed": {
-          "description": "Is the record another record than the stored one? The same call a second time changes nothing.",
+          "description": "Whether the record differs from the stored one. Repeating a call changes nothing the second time.",
           "type": "boolean"
         },
         "reading": {
           "$ref": "urn:baroco:schema:reading",
-          "description": "The record of the reading for the workspace. The MCP server writes it to the file `readings/<reader>/reading.json` of the version and does not return it to the client."
+          "description": "The reading's record for the workspace. The MCP server writes it to `readings/<reader>/reading.json` in the version and does not return it to the client."
         },
         "stale": {
-          "description": "The paragraphs of the stored reading whose text is another text now. The call removed their items, and each item that names a removed item.",
+          "description": "The paragraphs of the stored reading whose text has since changed. The call removed their items, and every item that names a removed item.",
           "type": "array",
           "items": {
             "$ref": "urn:baroco:schema:common#/$defs/paraId"
           }
         },
         "counts": {
-          "description": "The numbers of the items of the reading after the merge.",
+          "description": "The number of items of each kind in the reading after the merge.",
           "type": "object",
           "required": [
             "chains",
@@ -89,45 +89,45 @@
             },
             "props": {
               "$ref": "urn:baroco:schema:common#/$defs/count",
-              "description": "The number of propositions of the map."
+              "description": "The number of propositions in the map."
             },
             "steps": {
               "$ref": "urn:baroco:schema:common#/$defs/count",
-              "description": "The number of steps of the map."
+              "description": "The number of steps in the map."
             },
             "attacks": {
               "$ref": "urn:baroco:schema:common#/$defs/count",
-              "description": "The number of attacks of the map."
+              "description": "The number of attacks in the map."
             },
             "thesis": {
-              "description": "Does the map have a thesis?",
+              "description": "Whether the map has a thesis.",
               "type": "boolean"
             },
             "forms": {
               "$ref": "urn:baroco:schema:common#/$defs/count",
-              "description": "The number of propositions with a form of layer L6, or with a reason for no form."
+              "description": "The number of propositions with a form (layer L6) or with a reason for having none."
             },
             "bridges": {
-              "description": "The number of the bridge premises of the steps.",
+              "description": "The number of bridge premises, over all steps.",
               "type": "integer",
               "minimum": 0
             },
             "gist": {
-              "description": "Does the reading have a gist?",
+              "description": "Whether the reading has a gist.",
               "type": "boolean"
             },
             "reviews": {
               "$ref": "urn:baroco:schema:common#/$defs/count",
-              "description": "The number of the reviews of the forms of other readers."
+              "description": "The number of reviews of other readers' forms."
             }
           }
         },
         "obligations": {
           "$ref": "urn:baroco:schema:common#/$defs/tally",
-          "description": "The numbers of the reading for the obligations of the paragraphs that it reads."
+          "description": "The reading's counts, by kind, for the obligations in the paragraphs it reads."
         },
         "open": {
-          "description": "The first 30 obligations of the paragraphs that the reading reads and that it does not answer, in the order of the text. An open obligation of the kind `UNIT` is a sentence or a clause with no unit. The field `open_total` counts all of them.",
+          "description": "The first 30 unanswered obligations in the paragraphs the reading reads, in text order. An open `UNIT` obligation is a sentence or clause with no unit. `open_total` counts all of them.",
           "type": "array",
           "maxItems": 30,
           "items": {
@@ -136,7 +136,7 @@
         },
         "open_total": {
           "$ref": "urn:baroco:schema:common#/$defs/count",
-          "description": "The number of all open obligations."
+          "description": "The total number of open obligations."
         },
         "findings": {
           "$ref": "urn:baroco:schema:common#/$defs/findings"
@@ -145,7 +145,7 @@
           "$ref": "urn:baroco:schema:common#/$defs/append"
         },
         "scope": {
-          "description": "The paragraphs that the reading reads, in text order: those in which it has a unit or the answer to an obligation. The numbers of the obligations and the open obligations are those of these paragraphs. A reader can read a part of a document.",
+          "description": "The paragraphs the reading reads, in text order: those in which it has a unit or an answer to an obligation. The obligation counts and the open obligations cover only these paragraphs. A reader may read only part of a document.",
           "type": "array",
           "items": {
             "$ref": "urn:baroco:schema:common#/$defs/paraId"
@@ -155,7 +155,7 @@
     },
     {
       "title": "rejected",
-      "description": "The reading has an error: a name that names nothing, words that the paragraph does not have, units that overlap, or an antecedent that is not before its word. The findings say what to correct. They have no id, and the findings log gets no record.",
+      "description": "The reading has an error: a name that names nothing, words that the paragraph does not contain, overlapping units, or an antecedent that does not come before its word. The findings say what to correct. They have no id, and nothing is added to the findings log.",
       "type": "object",
       "required": [
         "schema",
@@ -173,11 +173,11 @@
         },
         "reader": {
           "$ref": "urn:baroco:schema:common#/$defs/reader",
-          "description": "The reader of the reading."
+          "description": "The reader whose reading it is."
         },
         "findings_total": {
           "$ref": "urn:baroco:schema:common#/$defs/count",
-          "description": "The number of all findings."
+          "description": "The total number of findings."
         },
         "text": {
           "description": "The same data as text for a reader.",
@@ -187,7 +187,7 @@
           "const": false
         },
         "findings": {
-          "description": "The first 30 errors, in the order of the checks. The field `findings_total` counts all errors.",
+          "description": "The first 30 errors, in check order. `findings_total` counts all of them.",
           "type": "array",
           "minItems": 1,
           "maxItems": 30,
@@ -210,7 +210,7 @@
           }
         },
         "append": {
-          "description": "No record: the findings log does not change.",
+          "description": "Always empty: the findings log does not change.",
           "type": "array",
           "maxItems": 0
         }

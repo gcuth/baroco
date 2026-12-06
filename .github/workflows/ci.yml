@@ -28,7 +28,7 @@ jobs:
       UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@v7
-      # Install elan and the toolchain of `lean-toolchain`. `scripts/ci.sh` runs the build.
+      # Install elan and the toolchain that `lean-toolchain` names; `scripts/ci.sh` runs the build.
       - uses: leanprover/lean-action@v1
         with:
           auto-config: "false"

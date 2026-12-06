@@ -1,17 +1,16 @@
 /-!
-# The repairs of the checks of the coherence of a text
+# Repairs for coherence checks
 
-A finding says what an author can do about it (the specification, section
-10.2). Each check has its repairs in one table, so each finding of a check
-has the same repairs, and a test can read all of them. The table has the
-checks of the reader state (`READ-`) and the checks of the argument map
-(`ARG-`, section 11.2): they are the checks of tier T3.
+Every finding says what the author can do about it. The repairs of all checks live in one
+table, so every finding of a check carries the same repairs and a test can read them all. The
+table covers the reader-state checks (`READ-`) and the argument-map checks (`ARG-`), which
+together make up tier T3.
 -/
 
 namespace Baroco.State
 
-/-- The repairs of each check: the id of the check, and what an author can do about a
-finding of it. -/
+/-- Repairs for each check, as pairs of check id and what an author can do about one of its
+findings. -/
 def repairs : List (String × List String) :=
   [("READ-TERM-UNDEF",
     ["Define the term before its first use.",
@@ -99,7 +98,7 @@ def repairs : List (String × List String) :=
      "For a step that is not valid, call check with the tier T4: the finding LOG-GAP has the " ++
        "situation that refutes the step."])]
 
-/-- The repairs of a check. A check that the table does not have has none. -/
+/-- Repairs of a check; empty for a check that is not in the table. -/
 def repairsOf (check : String) : List String := (repairs.lookup check).getD []
 
 end Baroco.State

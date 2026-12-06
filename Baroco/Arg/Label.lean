@@ -1,91 +1,85 @@
 import Baroco.Arg.Attack
 
 /-!
-# The labels of the steps of an argument map
+# Step labels
 
-A labelling says which steps of a map stand (the specification, section
-11.2). It is the grounded labelling of Dung (1995) in the form of Caminada
-(2006), for the arguments that the steps make:
+A labelling says which steps of a map stand. It is the grounded labelling of Dung (1995), in
+the formulation of Caminada (2006), applied to the arguments that the steps make:
 
-* a step is `in` if each step that attacks it is `out`, and if for each of
-  its premises that the text argues for, a step that argues for the premise
-  is `in`. So a step with no attacker and with no such premise is `in`;
-* a step is `out` if a step that attacks it is `in`, or if each step that
-  argues for one of its premises is `out`;
-* each other step is `undecided`. Two steps that attack each other, with no
-  other attacker, are undecided. So are the steps of a circle, where each
-  step needs another step of the circle.
+* a step is `in` if every step that attacks it is `out` and, for each premise that the text
+  argues for, some step arguing for that premise is `in`. So a step with no attacker and no
+  such premise is `in`;
+* a step is `out` if some step that attacks it is `in`, or if every step that argues for one
+  of its premises is `out`;
+* every other step is `undecided`. Two steps that attack each other, with no other attacker,
+  are undecided; so are the steps of a cycle in which each step needs another.
 
-A step that the logic refutes is `out` before the labelling starts (the
-first change of the specification, section 11.2).
+A step that the logic refutes is `out` before labelling starts.
 
-There are two labellings. The first one has the attacks of the map: what
-the text itself gives. The second one has one attacker more for each
-critical question that the reader raises: this attacker has no attacker, so
-it is `in`, and the step of the question is `out` with each step that needs
-it.
+There are two labellings. The first uses only the attacks of the map: what the text itself
+provides. The second adds one attacker for each critical question that the reader raises.
+That attacker has no attacker of its own, so it is `in`, and the step of the question is
+`out`, together with every step that needs it.
 
-The labelling is the least fixed point of one round. A round decides one
-node at least, or it changes nothing and no later round changes a label. So
-the labelling is there after as many rounds as there are nodes, and the
-kernel can evaluate it.
+The labelling is the least fixed point of a single round. A round either decides at least one
+node or changes nothing, and in the second case no later round changes a label either. So as
+many rounds as there are nodes reach the fixed point, and the kernel can evaluate it.
 
-This module is a port of the labellings of `LangLib/World/Rules.lean` of
-StoryLangLib (commit `47f8343`, MIT licence; the notice is in
-`LICENSES/StoryLangLib.txt`). The source gives each attack on a step to the
-steps that it builds on that step. Here the rule of the premises does this
-work, so that a premise with two arguments stands while one of them stands.
+This module ports the labellings of `LangLib/World/Rules.lean` of StoryLangLib (commit
+`47f8343`, MIT licence; the notice is in `LICENSES/StoryLangLib.txt`). The source passes each
+attack on a step on to the steps that it builds on that step. Here the premise rule does that
+work, so that a premise with two arguments stands as long as one of them stands.
 -/
 
 namespace Baroco.Arg
 
 /-- The label of a step. -/
 inductive Label where
-  /-- Each attacker of the step is out, and each premise that the text argues for has an
-  argument that is in. -/
+  /-- Every attacker of the step is out, and every premise that the text argues for has an
+  argument that is in. Its wire name is `in`. -/
   | accepted
-  /-- An attacker of the step is in, each argument for one of its premises is out, or the
+  /-- Some attacker of the step is in, every argument for one of its premises is out, or the
   logic refutes the step. -/
   | out
-  /-- The attacks and the arguments do not decide. -/
+  /-- The attacks and arguments leave the step open. -/
   | undecided
   deriving DecidableEq, Repr
 
-/-- The name of a label on the wire. -/
+/-- Wire name of a label. -/
 def Label.name : Label → String
   | .accepted => "in"
   | .out => "out"
   | .undecided => "undecided"
 
-/-- A node of a labelling: a step, or a critical question that a reader raises about a
+/-- A node in a labelling: a step, or a critical question that a reader raises about a
 step. -/
 inductive Node where
   /-- A step, by its id. -/
   | step (id : String)
-  /-- The critical question with the number `number` of the step `step`. -/
+  /-- Critical question number `number` of the step `step`. -/
   | question (step : String) (number : Nat)
   deriving DecidableEq, Repr
 
-/-- What a labelling reads: the nodes, the attacks between them, the arguments that a node
-needs, and the nodes that are out from the start. -/
+/-- Input to a labelling: the nodes, the attacks between them, the arguments each node needs,
+and the nodes that are out from the start. -/
 structure Framework where
   /-- The nodes. -/
   nodes : List Node
-  /-- The attacks: each the node that attacks and its target. -/
+  /-- Attacks, as pairs of attacker and target. -/
   attacks : List (Node × Node)
-  /-- The arguments that a node needs: the node, and the nodes of which one must be in. A
-  node can have more than one such item. -/
+  /-- Arguments that a node needs, as pairs of the node and a list of nodes of which at least
+  one must be in. A node can appear in more than one pair. -/
   needs : List (Node × List Node)
-  /-- The nodes that are out from the start. -/
+  /-- Nodes that are out from the start. -/
   refuted : List Node
 
-/-- The label of a node in a labelling. A node that the labelling does not have is
+/-- Label of a node in a labelling. A node that the labelling does not contain is
 undecided. -/
 private def labelOf (labels : List (Node × Label)) (node : Node) : Label :=
   (labels.lookup node).getD .undecided
 
-/-- One round of the labelling: the label of each undecided node, from the labels of the
-round before. -/
+/-- Runs one round of the labelling: relabels each undecided node from the labels of the
+previous round, and keeps every decided label. -/
 private def round (framework : Framework) (labels : List (Node × Label)) :
     List (Node × Label) :=
   labels.map fun (node, label) =>
@@ -98,7 +92,8 @@ private def round (framework : Framework) (labels : List (Node × Label)) :
           needed.any (·.all (labelOf labels · == .out)) then (node, .out)
       else (node, .undecided)
 
-/-- The grounded labelling of a framework. -/
+/-- The grounded labelling of a framework. Refuted nodes start `out`, all others
+`undecided`. -/
 def grounded (framework : Framework) : List (Node × Label) :=
   (List.range (framework.nodes.length + 1)).foldl (fun labels _ => round framework labels)
     (framework.nodes.map fun node =>
@@ -106,8 +101,8 @@ def grounded (framework : Framework) : List (Node × Label) :=
 
 namespace ArgMap
 
-/-- The framework of a map with the critical questions `questions`, each as its step and its
-number. -/
+/-- Builds the framework of a map, with each of `questions` (pairs of step id and question
+number) as an extra node that attacks its step. -/
 private def framework (map : ArgMap) (verdicts : Verdicts) (questions : List (String × Nat)) :
     Framework where
   nodes := map.steps.map (Node.step ·.id) ++
@@ -119,23 +114,23 @@ private def framework (map : ArgMap) (verdicts : Verdicts) (questions : List (St
   needs := map.needs.map fun (step, steps) => (Node.step step, steps.map Node.step)
   refuted := verdicts.invalid.map Node.step
 
-/-- The label of each step of a labelling, in the order of the steps. -/
+/-- Label of each step in a labelling, in step order. -/
 private def stepLabels (map : ArgMap) (found : List (Node × Label)) : List (String × Label) :=
   map.steps.map fun step => (step.id, labelOf found (.step step.id))
 
-/-- The label of each step under the attacks of the map, in the order of the steps. -/
+/-- Label of each step under the attacks of the map, in step order. -/
 def labels (map : ArgMap) (verdicts : Verdicts := {}) : List (String × Label) :=
   stepLabels map (grounded (framework map verdicts []))
 
-/-- The label of each step under the attacks of the map and the critical questions that the
-reader raises, in the order of the steps. -/
+/-- Label of each step under the attacks of the map and the critical questions that the
+reader raises, in step order. -/
 def labelsWithQuestions (map : ArgMap) (verdicts : Verdicts := {}) : List (String × Label) :=
   stepLabels map (grounded (framework map verdicts (map.questionPairs verdicts)))
 
 end ArgMap
 
-/-- The labels of some steps as a part of a sentence: each step that is not `in` with its
-label, as in `s2 out, s4 undecided; each other step is in`. -/
+/-- Renders step labels as part of a sentence that names only the steps that are not `in`, as
+in `s2 out, s4 undecided; each other step is in`. -/
 def labelText (labels : List (String × Label)) : String :=
   let named := (labels.filter (·.2 != .accepted)).map fun (step, label) =>
     s!"{step} {label.name}"

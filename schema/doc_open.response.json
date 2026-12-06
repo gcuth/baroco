@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:doc_open.response",
   "title": "Response of doc_open",
-  "description": "The first version of a document: its handle, the word count of each paragraph, its layer records, and the findings of the style rules that need only these layers.",
+  "description": "The first version of a document: its handle, the word count of every paragraph, its layer records, and the findings of the style rules that need only those layers.",
   "type": "object",
   "required": [
     "schema",
@@ -29,11 +29,11 @@
       "description": "The handle of the first version of the document."
     },
     "title": {
-      "description": "The title of the request, if the request has one.",
+      "description": "The title from the request, if it has one.",
       "type": "string"
     },
     "paras": {
-      "description": "The blocks of text of the document, in text order, each with its id, its kind and its number of words. A punctuation mark and the marker of a block are not words.",
+      "description": "The text blocks of the document in text order, each with its id, kind and word count. Punctuation marks and block markers do not count as words.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -69,7 +69,7 @@
     },
     "findings_total": {
       "$ref": "urn:baroco:schema:common#/$defs/count",
-      "description": "The number of all findings."
+      "description": "The total number of findings."
     },
     "rules": {
       "$ref": "urn:baroco:schema:common#/$defs/rules"
@@ -79,7 +79,7 @@
     },
     "inactive_entries": {
       "$ref": "urn:baroco:schema:common#/$defs/count",
-      "description": "The number of lexicon members with a part of speech. They do not apply without a syntax annotation."
+      "description": "The number of lexicon members tagged with a part of speech that did not apply everywhere, because a tagged member matches only where a syntax annotation is in force. It is 0 if every paragraph with words has an annotation in force, and otherwise counts every tagged member."
     },
     "packs": {
       "$ref": "urn:baroco:schema:common#/$defs/packs"

@@ -87,8 +87,7 @@ example : ¬ Entails [letter 0] (letter 1) := by
   have holds := entails Unit model (by simp [letter, Form.den, model])
   simp [letter, Form.den, model] at holds
 -- Each event has a cause, and nothing caused each event: the first step of the worked
--- example of the specification is not valid. The model has two events, and each caused the
--- other one.
+-- example is not valid. The model has two events, and each caused the other one.
 example : ¬ Entails [.all (.imp (.atom 0 [.var 0]) (.ex (.atom 1 [.var 0, .var 1])))]
     (.ex (.all (.imp (.atom 0 [.var 0]) (.atom 1 [.var 1, .var 0])))) := by
   intro entails

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:meta",
   "title": "The description of a document",
-  "description": "The file `meta.json` in the directory of a document.",
+  "description": "The file `meta.json` in a document's directory.",
   "type": "object",
   "required": [
     "schema",
@@ -17,7 +17,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/docId"
     },
     "title": {
-      "description": "The title that `doc_open` got, if it got one.",
+      "description": "The title passed to `doc_open`, if any.",
       "type": "string"
     }
   }

@@ -2,39 +2,38 @@ import Baroco.Read.Reader
 import Baroco.Wire.Decode
 
 /-!
-# The name of a reader
+# Reader names
 
-A reader is a named producer of layers: a model session, a parser or a
-person. The caller gives the name. A name has only lower-case ASCII letters,
-digits and hyphens, with a letter first, so it is safe as the name of a
-directory. The word `intent` is no name of a reader: in a comparison it is
-the name of the intent sheet.
+A reader is a named producer of layers: a model session, a parser or a person. The caller
+chooses the name. A name contains only lower-case ASCII letters, digits and hyphens, and
+starts with a letter, so it is safe to use as a directory name. The word `intent` cannot be a
+reader name, because a comparison uses it for the intent sheet.
 -/
 
 namespace Baroco.Wire
 
-/-- Is `name` the name of a reader: lower-case ASCII letters, digits and hyphens, with a
-letter first, and not the name of the intent sheet? -/
+/-- Whether `name` is a reader name: lower-case ASCII letters, digits and hyphens, starting
+with a letter, and not the name of the intent sheet. -/
 def isReaderName (name : String) : Bool :=
   name != Read.sheetName &&
   match name.toList with
   | first :: rest => first.isLower && rest.all fun c => c.isLower || c.isDigit || c == '-'
   | [] => false
 
-/-- What the name of a reader is, for a message. -/
+/-- Describes a valid reader name, for error messages. -/
 def readerNameRule : String :=
   "the name of a reader: lower-case letters, digits and hyphens, with a letter first, such " ++
   s!"as \"b1\", and not the word \"{Read.sheetName}\""
 
-/-- The name of a reader at a cursor. -/
+/-- The reader name at a cursor. -/
 def Cursor.reader (cursor : Cursor) : Decoded String := do
   let name ← cursor.string
   unless isReaderName name do
     cursor.mustBe readerNameRule
   pure name
 
-/-- The values of the object at a cursor, which has a value for each reader by the name of the
-reader: each name with the cursor of its value, in the order of the names. -/
+/-- The entries of an object keyed by reader name: each name with a cursor at its value,
+sorted by name. Every key must be a valid reader name. -/
 def Cursor.readerValues (cursor : Cursor) : Decoded (List (String × Cursor)) := do
   let fields ← cursor.anyObject
   fields.fields.toList.mapM fun (name, _) => do

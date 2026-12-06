@@ -10,49 +10,40 @@ import Baroco.Wire.Proofs
 import Baroco.Wire.Reading
 
 /-!
-# The subcommand `check`
+# The `check` subcommand
 
-`check` runs the checks of some tiers on the reading of one reader (the
-specification, section 14). The request names the reader in the field
-`reader` and the tiers in the field `tiers`, and it has the document of a
-profile in the field `profile`.
+`check` runs the checks of the requested tiers on one reader's reading. The request names the
+reader in `reader` and the tiers in `tiers`, and carries a profile document in `profile`.
 
-* Tier T3 is the coherence of a text: the checks read what a reader with a
-  profile has at each place of the text, if the reader takes the text as the
-  reading says.
-* Tier T4 is the validity of the steps: the checks read the forms of the
-  propositions of each step that the text presents as necessary, and give
-  the step a verdict (`Baroco.Validity`).
+* Tier T3 is coherence: the checks track the state of a reader with the profile at each place
+  in the text, assuming that the reader takes the text as the reading says.
+* Tier T4 is validity: the checks read the forms of the propositions in every step that the
+  text presents as necessary, and give each such step a verdict (`Baroco.Validity`).
 
-The response has the findings in the order of the text. An obligation with
-no answer blocks the tiers for its paragraph: the response names each such
-paragraph in the field `blocked`, with the number of its open obligations,
-and it has no finding at the words of such a paragraph. The field `checks`
-names the checks of the tiers, so that a response with no finding says what
-it covers.
+The response lists the findings in text order. An obligation without an answer blocks the tiers
+for its paragraph: the response names every such paragraph in `blocked`, with its number of open
+obligations, and reports no finding on its words. The `checks` field names the checks of the
+requested tiers, so that a response without findings still says what it covers.
 
-The text of a response has a line for each listed finding, and then the
-repairs of each check that has a finding among them (the specification,
-section 10.2). The record of each finding has its repairs too.
+The response text has one line per listed finding, followed by the repairs of every check that
+has a listed finding. The record of each finding carries its repairs too.
 
-The field `steps` has the labels of the steps of the argument map of the
-reading: the label of each step under the attacks of the map, and its label
-with the critical questions that the reader raises (the specification,
-section 11.2). The text has one line for them, which names each step that is
-not `in`. With tier T4, the record of a step that the text presents as
-necessary has its verdict too, and the text has a line with the verdicts.
+The `steps` field contains the labels of the steps in the reading's argument map: each step's
+label under the map's attacks, and its label once the critical questions that the reader raises
+are added. The text has one line for these, which names every step that is not `in`. With tier
+T4, the record of a step that the text presents as necessary also carries its verdict, and the
+text has a line with the verdicts.
 
-The executable starts no process. A verdict can need a proof that Lean
-checks: the response of tier T4 has the proof files that the verdicts wait
-for in its field `prove`, and the request has the runs of proof files that
-the server has in its field `proofs` (`Baroco.Wire.Proofs`). A step that
-waits for a proof has the verdict `unknown`.
+The executable starts no process. A verdict may need a proof that Lean checks: a T4 response
+lists in `prove` the proof files that its verdicts wait for, and the request carries in `proofs`
+the runs of proof files that the server holds (`Baroco.Wire.Proofs`). A step that still waits
+for a proof gets the verdict `unknown`.
 
-A finding has its id from the findings log: the request holds the log, and
-the field `append` of the response holds the new records. It has the flag
-for the independence of its readers, as in the report of the version.
+Finding ids come from the findings log: the request carries the log, and the response's `append`
+field contains the new records. Every finding carries the independence flag of its readers, as
+in the version's report.
 
-A reading with a fault of its form has no part in the tier.
+A malformed reading takes no part in either tier.
 -/
 
 namespace Baroco.Command
@@ -64,10 +55,11 @@ open Baroco.Read
 open Baroco.State
 open Baroco.Validity (StepResult)
 
-/-- The tiers whose checks `check` runs in this build. -/
+/-- Tiers whose checks `check` runs. -/
 def checkTiers : List String := ["T3", "T4"]
 
-/-- The tiers in the field `tiers` of a request: one tier or more, each named once. -/
+/-- Parses the `tiers` field of a request: at least one tier, none named twice. Returns the
+tiers in the order of `checkTiers`. -/
 private def tiersOf (fields : Wire.Fields) : Wire.Decoded (List String) := do
   let cursor ← fields.required "tiers"
   let items ← cursor.array
@@ -84,8 +76,9 @@ private def tiersOf (fields : Wire.Fields) : Wire.Decoded (List String) := do
       throw <| Wire.badRequest s!"The field \"{item.path}\" repeats the tier \"{name}\"."
   pure (checkTiers.filter names.contains)
 
-/-- The steps that a request names in its field `steps`, each one time: the response then
-asks only for the proof files of these steps. A request with no such field names none. -/
+/-- Parses the `steps` field of a request, without duplicates. If the field is present, the
+response asks only for the proof files of these steps; if it is missing, the result is
+`none`. -/
 private def stepsOf (fields : Wire.Fields) : Wire.Decoded (Option (List String)) :=
   match fields.optional "steps" with
   | none => pure none
@@ -93,9 +86,9 @@ private def stepsOf (fields : Wire.Fields) : Wire.Decoded (Option (List String))
     let ids ← (← cursor.array).mapM (·.id)
     pure (some ids.eraseDups)
 
-/-- The line of the labels of the steps of a map. A map with no step has no such line. The
-line names the steps `refuted` that the logic refutes: such a step is out before the
-labelling starts. -/
+/-- The line with the labels of a map's steps, or no line for a map without steps. The line also
+names the steps in `refuted`, which the logic refutes: such a step is out before labelling
+starts. -/
 private def stepsLine (steps : List (String × Arg.Label × Arg.Label)) (refuted : List String) :
     List String :=
   if steps.isEmpty then [] else
@@ -106,10 +99,10 @@ private def stepsLine (steps : List (String × Arg.Label × Arg.Label)) (refuted
        s!"{if second == first then "the same labels" else Arg.labelText second}." ++
        (if refuted.isEmpty then "" else s!" A step that is not valid is out: {joined refuted}.")]
 
-/-- The lines of the forms of a reading in words: the number of the forms, and for each
-proposition its units with their words, the form in controlled English, and the answers of
-the current reviews. A last line names the reviews that are for another form. A reading with
-no form has no such line. -/
+/-- Lines that render a reading's forms in words: the number of forms and, for every
+proposition, its units with their words, the form in controlled English, and the answers of its
+current reviews. A final line names the reviews that were made for another form. A reading
+without forms gets no lines. -/
 private def renderingLines (blocks : List Source.Block) (known : Validity.Known) : List String :=
   let renderings := known.renderings
   let stale := (known.reviews.filter (!·.current)).map fun found =>
@@ -131,7 +124,7 @@ private def renderingLines (blocks : List Source.Block) (known : Validity.Known)
       [s!"Reviews of another form: {", ".intercalate stale}. A review is for the words that " ++
        "its reader read: review the new form."])
 
-/-- The subcommand `check`. -/
+/-- The `check` subcommand. -/
 def check : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     (["lexicon", "syntax", "log", "readings", "reader", "tiers", "profile", "proofs", "steps"] ++
@@ -151,18 +144,18 @@ def check : Wire.Handler := fun request => do
   let doc := Doc.of blocks lexicon (Wire.parsesOf layer)
   let asked := Oblig.asked doc
   let readings := current.map (·.1)
-  -- What tier T4 knows of each reading: the labelling of tier T3 reads the verdicts.
+  -- Tier T4 results for every reading, computed first because the T3 labelling reads the
+  -- verdicts.
   let known := Validity.validity doc asked (Wire.runsOf proofs) readings
   let own := ((coherence doc asked profile readings (Validity.provedOf known)).find?
     (·.reader == reading.reader.id)).getD
     { reader := reading.reader.id, findings := [], blocked := [], steps := [] }
-  -- The findings and the verdicts of tier T4 are in the response if the request names this
-  -- tier.
+  -- The response includes the T4 findings and verdicts only if the request names tier T4.
   let logic := if tiers.contains "T4" then known.find? (·.reader == reading.reader.id)
     else none
   let results := (logic.map (·.steps)).getD []
-  -- The proof files that the response asks for: those of the steps of the field `steps`, or
-  -- each file that an answer of the tier waits for.
+  -- Proof files the response asks for: those of the steps named in `steps`, or otherwise every
+  -- file that a T4 result waits for.
   let wanted ← match logic, steps with
     | none, _ => pure []
     | some found, none => pure found.awaited

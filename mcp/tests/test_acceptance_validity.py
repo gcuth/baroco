@@ -1,20 +1,18 @@
-"""The acceptance of milestone M5: appendix C of the specification, and the time of a step.
+"""Acceptance tests for validity: the worked example, and the time of a step.
 
-The specification, section 18, asks that the worked example of appendix C
-gives the findings that the appendix states. The first test goes the whole
-way with the tools of the server and with Lean: it opens the text, gives the
-reading of the reader `b1` with its argument map and its forms, runs the
-checks of the tiers T3 and T4, and reads the report. The five findings of the
-appendix are in the report, each with its check, its severity and its words.
+The worked example must give its five expected findings. The first test goes
+the whole way with the tools of the server and with Lean: it opens the text,
+gives the reading of the reader `b1` with its argument map and its forms,
+runs the checks of the tiers T3 and T4, and reads the report. The five
+findings are in the report, each with its check, its severity and its words.
 
-The second test is the performance condition of the tier (section 14): a
-propositional step has its verdict in less than 0.2 seconds. The other
-conditions of the milestone are those of the evaluation set E2
+The second test is the performance condition of the tier: a propositional
+step has its verdict in less than 0.2 seconds. The other acceptance
+conditions for validity are those of the evaluation set E2
 (`test_eval_e2.py`).
 
-The third test is about the modal steps of milestone M7 (section 11.9): the
-server runs Lean on the proof file of the first-order step of a modal step,
-for each frame condition.
+The third test is about modal steps: the server runs Lean on the proof file
+of the first-order step of a modal step, for each frame condition.
 """
 
 import itertools
@@ -39,7 +37,7 @@ READING: Json = oracle.WORKED_READING | {
     "map": oracle.WORKED_MAP,
     "forms": oracle.WORKED_FORMS,
 }
-"""The reading of the reader `b1` (appendix C): the units, the answers, the argument map with
+"""The reading of the worked example by `b1`: the units, the answers, the argument map with
 its two steps, the forms of the four propositions with the live alternative of the first
 premise, and the gist."""
 
@@ -50,8 +48,8 @@ STATED = [
     ("ARG-THESIS-OUT", "error", [(28, 33)]),
     ("READ-CLAIM-BARE", "warn", [(0, 5), (15, 26)]),
 ]
-"""The findings of appendix C, in its order: the check, the severity, and the words of each
-place. The fifth finding of the appendix has two places: the report has a finding for each."""
+"""The expected findings of the worked example: the check, the severity, and the words of each
+place. The fifth finding has two places: the report has a finding for each."""
 
 SECONDS = 0.2
 """The time limit of the performance condition: `check` at tier T4 on a propositional step."""
@@ -64,7 +62,7 @@ LIBERTIES = {
     "s1": ["tense-dropped"],
     "s2": ["tense-dropped", "donkey-as-universal", "conditional-as-material"],
 }
-"""The liberties that the verdict of each step rests on (appendix C)."""
+"""The liberties that the verdict of each step rests on."""
 
 
 MODAL_SIGNATURE: Json = {
@@ -113,8 +111,8 @@ def places_of(findings: list[Json], check: str) -> list[tuple[str, tuple[int, in
     ]
 
 
-async def test_appendix_c_gives_its_findings_from_the_text_to_the_report(tmp_path: Path) -> None:
-    """The worked example of the specification has the five findings that appendix C states.
+async def test_the_worked_example_gives_its_findings_in_the_report(tmp_path: Path) -> None:
+    """The worked example has its five expected findings, from the text to the report.
 
     The server runs Lean on the proof file of the second step: the step is
     valid by a proof of the tactic set. The first step has a countermodel with
@@ -134,7 +132,7 @@ async def test_appendix_c_gives_its_findings_from_the_text_to_the_report(tmp_pat
         shown = await client.call_tool("report", {"doc": handle, "profile": "sceptic"})
         drawn = await client.call_tool("report", {"doc": handle, "format": "argdown"})
 
-    # The map of the reading is an Argdown document: the two steps of the appendix.
+    # The map of the reading is an Argdown document: the two steps of the worked example.
     assert text_of(drawn).startswith(f"# Argument maps of {handle}\n\n## Reader b1\n\n[b1 C1]: ")
     assert "\n\n<b1 s1>\n\n(1) [b1 P1]\n--\ndeductive\n--\n(2) [b1 C1]\n\n" in text_of(drawn)
     assert drawn.structured_content["format"] == "argdown"
@@ -147,8 +145,8 @@ async def test_appendix_c_gives_its_findings_from_the_text_to_the_report(tmp_pat
     assert before.structured_content["next"] == "check"
     assert after.structured_content["next"] == "report"
 
-    # The verdicts (appendix C): the first step is not valid with the first reading of its
-    # premise, and valid with the live alternative. The second step is valid.
+    # The verdicts: the first step is not valid with the first reading of its premise, and
+    # valid with the live alternative. The second step is valid.
     steps = {step["id"]: step for step in cast("list[Json]", checked.structured_content["steps"])}
     first, second = steps["s1"], steps["s2"]
     assert (first["verdict"], first["certificate"]) == ("invalid", "model")
@@ -166,7 +164,7 @@ async def test_appendix_c_gives_its_findings_from_the_text_to_the_report(tmp_pat
     # The thesis rests on the first step, which is out.
     assert (first["label"], second["label"]) == ("out", "out")
 
-    # The report has the five findings of the appendix.
+    # The report has the five expected findings.
     content = cast("Json", report.structured_content["report"])
     findings = [
         finding

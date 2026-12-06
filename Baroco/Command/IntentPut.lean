@@ -6,22 +6,20 @@ import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
 
 /-!
-# The subcommand `intent_put`
+# The `intent_put` subcommand
 
-`intent_put` takes the intent sheet of the author for a version of a
-document: the thesis, the claims, the referents, the opponents and the terms.
-Each part is optional. The sheet of a request is the whole sheet: it takes
-the place of the sheet that the workspace has.
+`intent_put` accepts the author's intent sheet for a version of a document: the thesis, the
+claims, the referents, the opponents and the terms. Every part is optional. The sheet in a
+request is the whole sheet, and it replaces the sheet in the workspace.
 
-A sheet with an error of its form is a result with `accepted: false`: an id
-that names two things, a name that names nothing, or words that the
-document does not have. The findings say what to correct. They have no id,
-and the workspace does not store the sheet.
+A malformed sheet returns `accepted: false`: an id that names two things, a name that names
+nothing, or words that the document does not contain. The findings say what to correct. They
+have no id, and the workspace does not store the sheet.
 
-A sheet with no such error is accepted. The response then has the record for
-the file of the workspace, in the field `intent`, with the stamp of each
-paragraph whose words the sheet names. The request can hold the stored
-record in the same field: the response then says if the sheet changed.
+Otherwise the sheet is accepted. The response then carries the record for the workspace file in
+the `intent` field, with the stamp of every paragraph whose words the sheet names. The request
+may carry the stored record in the same field, and the response then says whether the sheet
+changed.
 -/
 
 namespace Baroco.Command
@@ -30,7 +28,7 @@ open Lean (Json)
 open Baroco.Oblig
 open Baroco.Read
 
-/-- The subcommand `intent_put`. -/
+/-- The `intent_put` subcommand. -/
 def intentPut : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     (["lexicon", "syntax", "intent"] ++ Wire.intentFields ++ Wire.documentFields)

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:proof",
   "title": "The record of a run of a proof file",
-  "description": "The server runs Lean on a proof file that the executable wrote for a step, and keeps the record of the run in the file `proofs/<id>.json` of the document. The text of the proof file is in `proofs/<id>.lean`. A request of a later check has the fields `elaborated`, `axioms` and `stopped` of the record.",
+  "description": "The record of one Lean run on a proof file that the executable wrote for a step. The server keeps it in the document's `proofs/<id>.json`, next to the proof file's text in `proofs/<id>.lean`. A later check request passes back the record's fields `elaborated`, `axioms` and `stopped`.",
   "type": "object",
   "required": [
     "schema",
@@ -26,22 +26,22 @@
       "pattern": "^[0-9a-f]{64}$"
     },
     "version": {
-      "description": "The version of the server that made the run. The tactic set can change from one version to the next, so a server reads only the runs of its own version.",
+      "description": "Version of the server that made the run. The tactic set can change between versions, so a server reads only the runs made by its own version.",
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
     "budget": {
-      "description": "The number of seconds that the run had.",
+      "description": "Time limit of the run, in seconds.",
       "type": "number",
       "exclusiveMinimum": 0
     },
     "seconds": {
-      "description": "The duration of the run.",
+      "description": "Duration of the run, in seconds.",
       "type": "number",
       "minimum": 0
     },
     "elaborated": {
-      "description": "Whether Lean accepted the file: the run ended with no error, and printed the axioms of the theorem.",
+      "description": "Whether Lean accepted the file: the run ended without an error and printed the theorem's axioms.",
       "type": "boolean"
     },
     "axioms": {
@@ -52,11 +52,11 @@
       }
     },
     "stopped": {
-      "description": "Whether the run used its time, so that the server stopped it. A later check with a larger budget runs the file again.",
+      "description": "Whether the run hit its time limit, so the server stopped it. A stopped run is never `elaborated`. A later check with a larger budget runs the file again.",
       "type": "boolean"
     },
     "output": {
-      "description": "The start of the output of Lean: the errors of a file that Lean did not accept.",
+      "description": "The start of Lean's output; for a file that Lean did not accept, its errors.",
       "type": "string"
     }
   },

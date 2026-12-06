@@ -10,67 +10,54 @@ import Baroco.Validity.Drift
 import Baroco.Validity.Rendering
 
 /-!
-# The checks of the validity of the steps: tier T4
+# Validity checks: tier T4
 
-Tier T4 reads the reading of one reader: the steps of its argument map that
-the text presents as necessary, and the forms of their propositions.
-`validityOf` gives what the tier knows of one reading, and `validity` gives
-it for each reading of a version.
+Tier T4 reads one reader's reading: the steps of its argument map that the text presents as
+necessary, and the forms of their propositions. `validityOf` computes what the tier knows of
+one reading, and `validity` does so for every reading of a version.
 
-* A reading that is not well-formed has no part in the tier.
-* An obligation with no answer blocks the tier for its paragraph, as it
-  blocks tier T3 (the specification, section 8.3): the tier gives no finding
-  at the words of such a paragraph. The result has the verdict of each step.
-* A finding is at the words of the marker of its step: the connective that
-  signals the step. A step with no marker has its findings at the last unit
-  that expresses its conclusion (the specification, section 11.6, step 5).
-  A finding of `LOG-CIRCULAR` is about what the conclusion says, so it is at
-  the last unit that expresses the conclusion, and at the marker only if
-  the conclusion has no unit.
-* A finding has the flag for the independence of its readers
-  (`Baroco.Read.Flag`).
+* A reading that is not well-formed takes no part in the tier.
+* An unanswered obligation blocks the tier for its paragraph, as it blocks tier T3: the tier
+  reports no finding at the words of such a paragraph. The result still carries the verdict
+  of every step.
+* A finding sits at the words of its step's marker, the connective that signals the step. A
+  step without a marker has its findings at the last unit that expresses its conclusion.
+  `LOG-CIRCULAR` is about what the conclusion says, so its finding sits at the last unit that
+  expresses the conclusion, and at the marker only if the conclusion has no unit.
+* Every finding carries the independence flag of its readers (`Baroco.Read.Flag`).
 
-The checks of this build:
+The checks:
 
-* `LOG-INCONSISTENT`, an error: the premises of a step are inconsistent. The
-  step is valid for a trivial reason, and it gives no support to its
-  conclusion.
-* `LOG-IDLE`, a note: the conclusion of a valid step does not need one of
-  its premises. The other premises entail the conclusion.
-* `LOG-CIRCULAR`, a note: the conclusion of a valid step is one of its
-  premises, or it has the form of one of its premises; or valid steps form a
-  circle, in which each step has a premise that another step of the circle
-  concludes. A step with a conclusion that repeats a premise has no finding
-  of `LOG-IDLE`.
-* `LOG-GAP`, an error: a step is not valid. The finding has the countermodel
-  in words: a situation in which each premise is true and the conclusion is
-  false (the specification, section 11.8). It says what each bridge premise
-  of the reading does to the gap: the premise closes it, closes it for a
-  trivial reason, is inconsistent with the premises of the step, or does not
-  close it.
-* `LOG-ALT`, a warning: a live alternative of the form of a proposition
-  changes the verdict of a step. With this alternative and the first form of
-  each other proposition, a step that is not valid is valid, or a valid step
-  is not valid. An alternative that makes the step valid has the findings of
-  `LOG-IDLE` and of `LOG-CIRCULAR` for its forms too.
-* `LOG-EQUIVOC`, a warning: a step that is not valid is valid with one
-  symbol for two symbols that the reading gives to one word in two places.
-  The step works only if the word means one thing in the two places, and the
-  reading says that it does not.
-* `LOG-DRIFT`, a warning: two units are held to say one thing, and the
-  forms of the reading say that the second unit says more, says less or
-  says another thing (`Baroco/Validity/Drift.lean`).
-* `LOG-ROUNDTRIP`, a warning: a reader who did not write a form says that
-  the form says more than its words, less, or another thing
-  (`Baroco/Validity/Rendering.lean`).
-* `LOG-UNKNOWN`, a note: a step that the text presents as necessary has no
-  verdict. The message says at which stage the procedure stopped: a
-  proposition has no form, the step has a modal operator that the checks do
-  not read, the proof file of the step has no run, or the search and the
-  run gave no answer.
+* `LOG-INCONSISTENT`, an error: the premises of a step are inconsistent. The step is valid for
+  a trivial reason and gives its conclusion no support.
+* `LOG-IDLE`, a note: the conclusion of a valid step does not need one of its premises,
+  because the other premises entail it.
+* `LOG-CIRCULAR`, a note: the conclusion of a valid step is one of its premises or has the
+  form of one; or valid steps form a circle, in which every step has a premise that another
+  step of the circle concludes. A step whose conclusion repeats a premise gets no `LOG-IDLE`
+  finding.
+* `LOG-GAP`, an error: a step is invalid. The finding gives the countermodel in words: a
+  situation in which every premise is true and the conclusion is false. It also reports what
+  each bridge premise of the reading does to the gap: the premise closes it, closes it for a
+  trivial reason, is inconsistent with the step's premises, or does not close it.
+* `LOG-ALT`, a warning: a live alternative form of a proposition changes a step's verdict.
+  With this alternative and the first form of every other proposition, an invalid step
+  becomes valid, or a valid step becomes invalid. An alternative that makes the step valid
+  also gets `LOG-IDLE` and `LOG-CIRCULAR` findings for its forms.
+* `LOG-EQUIVOC`, a warning: an invalid step becomes valid when two symbols that the reading
+  ties to the same word at two places are merged into one. The step works only if the word
+  means the same thing in both places, and the reading says that it does not.
+* `LOG-DRIFT`, a warning: two units are held to say the same thing, and the reading's forms
+  say that the second says more, says less or says something else
+  (`Baroco/Validity/Drift.lean`).
+* `LOG-ROUNDTRIP`, a warning: a reader who did not write a form says that the form says more
+  than its words, less, or something else (`Baroco/Validity/Rendering.lean`).
+* `LOG-UNKNOWN`, a note: a step that the text presents as necessary has no verdict. The
+  message names the stage at which the procedure stopped: a proposition has no form, the step
+  has a modal operator that the checks do not read, the step's proof file has not been run,
+  or the search and the run found no answer.
 
-Each check has its repairs in one table (`repairs`), as the checks of tier
-T3 have.
+All the repairs live in one table (`repairs`), as they do for tier T3.
 -/
 
 namespace Baroco.Validity
@@ -80,8 +67,8 @@ open Baroco.Oblig
 open Baroco.Read
 open Baroco.Report
 
-/-- The repairs of each check of tier T4: the id of the check, and what an author or a
-reader can do about a finding of it. -/
+/-- The repairs for every tier T4 check: the check id, and what an author or reader can do
+about one of its findings. -/
 def repairs : List (String × List String) :=
   [("LOG-INCONSISTENT",
     ["Find the premises that contradict each other, and remove one of them or state it again.",
@@ -121,74 +108,73 @@ def repairs : List (String × List String) :=
      "If the text does not present the conclusion as necessary, give the step the mode " ++
        "defeasible."])]
 
-/-- The repairs of a check of tier T4. -/
+/-- The repairs for a tier T4 check. -/
 def repairsOf (check : String) : List String := (repairs.lookup check).getD []
 
-/-- The ids of the checks of tier T4, in the order of the table of repairs. -/
+/-- The ids of the tier T4 checks, in the order of the repairs table. -/
 def checks : List String := repairs.map (·.1)
 
-/-- What tier T4 knows of the reading of one reader. -/
+/-- What tier T4 knows of one reader's reading. -/
 structure Known where
   /-- The reader. -/
   reader : String
-  /-- The signature of the forms of the reading. -/
+  /-- The signature of the reading's forms. -/
   sig : Logic.Signature := {}
-  /-- The findings of the checks, without those at the words of a blocked paragraph. -/
+  /-- The findings of the checks, except those at the words of a blocked paragraph. -/
   findings : List Finding
-  /-- What the tier knows of each step that the text presents as necessary, in the order of
-  the map. -/
+  /-- What the tier knows of every step that the text presents as necessary, in map order. -/
   steps : List StepResult
-  /-- What the tier knows of the commitments of the author. -/
+  /-- What the tier knows of the author's commitments. -/
   commitments : Commitments
-  /-- What the tier knows of the pairs of units that are held to say one thing. -/
+  /-- What the tier knows of the pairs of units held to say the same thing. -/
   drifts : List Drift := []
-  /-- Each form of the reading in words, with the units of its proposition: what a reader
-  needs for a review of the forms. -/
+  /-- Every form of the reading in words, with the units of its proposition: what a reader
+  needs to review the forms. -/
   renderings : List Rendering := []
-  /-- The reviews of the forms of the reading, by the other readers. -/
+  /-- The other readers' reviews of the reading's forms. -/
   reviews : List Reviewed := []
-  /-- Has the reading forms: a symbol, a form or a bridge premise? The tier has nothing to
-  check in a reading with none. -/
+  /-- Whether the reading has any forms: a symbol, a form or a bridge premise. The tier has
+  nothing to check in a reading without them. -/
   formal : Bool := false
-  /-- The paragraphs that an open obligation blocks for the reading, each with the number of
-  its obligations with no answer: the findings have no finding at their words. -/
+  /-- The paragraphs that an open obligation blocks for the reading, each with its number of
+  unanswered obligations. No finding sits at their words. -/
   blocked : List (ParaId × Nat) := []
   deriving DecidableEq, Repr
 
-/-- The verdicts of the logic for the labelling of the steps (the specification, section
-11.2): a step with the verdict `valid` has a certificate of its validity, and the logic
-refutes a step with a countermodel. A step with no verdict is in no list. -/
+/-- The logic's verdicts, for labelling the steps: a step with the verdict `valid` has a
+certificate of its validity, and a step that the logic refutes has a countermodel. A step
+without a verdict is in neither list. -/
 def Known.verdicts (known : Known) : Arg.Verdicts :=
   let named (name : String) : List String :=
     (known.steps.filter (·.verdictName == name)).map (·.step.id)
   { valid := named "valid", invalid := named "invalid" }
 
-/-- What the logic knows of the reading, for the checks of tier T3: the verdicts of the
-steps, and the commitments of the author if the logic refutes them. -/
+/-- What the logic knows of the reading, for the tier T3 checks: the step verdicts, and the
+author's commitments if the logic refutes them. -/
 def Known.proved (known : Known) : State.Proved :=
   { verdicts := known.verdicts, clash := known.commitments.clash? }
 
-/-- The proof files that the result waits for, each as the premises and the conclusion of
-the file: those of the steps, the file of the commitments of the author, and those of the
-pairs of units that are held to say one thing. -/
+/-- The proof files that the result waits for, each given as its premises and conclusion:
+those of the steps, the file for the author's commitments, and those of the pairs of units
+held to say the same thing. -/
 def Known.awaited (known : Known) : List (List Logic.Form × Logic.Form) :=
   known.steps.flatMap (·.awaited known.sig) ++
     (known.commitments.awaited known.sig).toList ++
     known.drifts.flatMap (·.awaited known.sig)
 
-/-- What the logic knows of a reading, for the checks of tier T3: the result of its reader
-in `known`. A reading that is not well-formed has no result. -/
+/-- What the logic knows of a reading, for the tier T3 checks: its reader's result in
+`known`. A reading that is not well-formed has no result. -/
 def provedOf (known : List Known) (reading : Reading) : State.Proved :=
   ((known.find? (·.reader == reading.reader.id)).map (·.proved)).getD {}
 
-/-- The obligation of the marker of a step, if the step has a marker and the document has
-its obligation. -/
+/-- The obligation for a step's marker, if the step has a marker and the document has that
+obligation. -/
 def markerOf (found : Asked) (step : Arg.Step) : Option Obligation :=
   step.marker.bind fun key => found.obligations.find? (·.key == key)
 
-/-- The words of a step for a finding of the logic: the words of its marker or, for a step
-with no marker, the last unit that expresses its conclusion, in the order of the text. A
-step with no marker and no such unit has no words. -/
+/-- Where a logic finding about a step sits: the words of its marker or, for a step without a
+marker, the last unit in text order that expresses its conclusion. A step with neither has
+no place. -/
 def placeOf (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.Step) : Option Place :=
   match markerOf found step with
   | some obligation => some ⟨obligation.para, obligation.span⟩
@@ -196,18 +182,17 @@ def placeOf (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.Step) : 
     ((doc.blocks.flatMap fun block => reading.units.filter fun unit =>
       unit.place.para == block.id && unit.props.contains step.concl).getLast?).map (·.place)
 
-/-- The words of the conclusion of a step: the last unit that expresses the conclusion, in
-the order of the text. A step whose conclusion no unit expresses has the words of its
-marker. -/
+/-- Where a step's conclusion sits: the last unit in text order that expresses it. If no unit
+expresses the conclusion, the words of the step's marker. -/
 def conclusionPlace (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.Step) :
     Option Place :=
   (placeOf doc { found with raised := {} } reading step).orElse fun _ =>
     placeOf doc found reading step
 
-/-- A finding of a check of tier T4 about a step, at the words `place`: it rests on the
-reading and, if only a syntax annotation raises the obligation of the marker of the step, on
-the reader of this annotation. `alsoBy` has the other readers that it rests on. It has the
-repairs of its check. -/
+/-- Builds a tier T4 finding about a step, at the words `place`. It rests on the reading and,
+if only a syntax annotation raises the obligation for the step's marker, also on the reader
+of that annotation. `alsoBy` lists any other readers it rests on. The finding carries its
+check's repairs. -/
 private def faultAt (place : Option Place) (doc : Doc) (found : Asked) (reading : Reading)
     (step : Arg.Step) (check : String) (severity : Severity) (message : String)
     (evidence : List (String × Datum)) (alsoBy : List String := []) : Finding :=
@@ -218,19 +203,19 @@ private def faultAt (place : Option Place) (doc : Doc) (found : Asked) (reading 
     repairs := repairsOf check
     readers := reader :: sortBy (· < ·) (others.filter (· != reader)) }
 
-/-- A finding of a check of tier T4 about a step, at the words of the step (`placeOf`). -/
+/-- Builds a tier T4 finding about a step, at the step's words (`placeOf`). -/
 private def fault (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.Step) :
     String → Severity → String → List (String × Datum) → Finding :=
   faultAt (placeOf doc found reading step) doc found reading step
 
-/-- Some propositions as a part of a sentence: `the proposition P1`, or `the propositions P1
-and P2`. -/
+/-- Names some propositions as part of a sentence: `the proposition P1`, or
+`the propositions P1 and P2`. -/
 private def named (props : List String) : String :=
   s!"the proposition{if props.length == 1 then "" else "s"} {joined props}"
 
-/-- What the search for a countermodel gave, as a part of a sentence. `exhausted` says if
-the search read each domain to its end. The models of a modal step are Kripke models, and
-their things are worlds. -/
+/-- What the countermodel search found, as part of a sentence. `exhausted` tells whether the
+search covered every domain completely. The models of a modal step are Kripke models, whose
+things are worlds. -/
 private def searchText (limits : Logic.Search.Limits) (exhausted modal : Bool) : String :=
   if !exhausted then "the search for a countermodel used its budget"
   else if modal then
@@ -269,7 +254,7 @@ private def unknownReason (reading : Reading) (limits : Logic.Search.Limits)
         else "the tactic set found no proof of the step", [])
     | _ => none
 
-/-- The finding of `LOG-UNKNOWN` for a step with no verdict. -/
+/-- The `LOG-UNKNOWN` finding for a step without a verdict. -/
 private def unknownFinding (doc : Doc) (found : Asked) (reading : Reading)
     (limits : Logic.Search.Limits) (result : StepResult) : Option Finding :=
   (unknownReason reading limits result).map fun (reason, evidence) =>
@@ -277,8 +262,8 @@ private def unknownFinding (doc : Doc) (found : Asked) (reading : Reading)
       s!"The step {result.step.id} has no verdict: {reason}."
       (("stage", .text (result.stage?.getD "")) :: evidence)
 
-/-- The assumptions of the verdict of a modal step, as a sentence: the frame condition of
-each modality of its forms. Each other step has no such sentence. -/
+/-- The assumptions of a modal step's verdict, as a sentence: the frame condition of every
+modality in its forms. Any other step has no such sentence. -/
 def framesText (frames : List (String × Logic.Frame)) : Option String :=
   match frames with
   | [] => none
@@ -288,14 +273,14 @@ def framesText (frames : List (String × Logic.Frame)) : Option String :=
     some <| "The verdict assumes these frame conditions: " ++
       joined (frames.map fun (name, frame) => s!"{frame.name} for the modality {name}") ++ "."
 
-/-- The assumptions of the verdict of a modal step, as evidence of a finding: the name and
-the frame condition of each modality of its forms. Each other step has no such evidence. -/
+/-- The assumptions of a modal step's verdict, as evidence for a finding: the name and frame
+condition of every modality in its forms. Any other step has no such evidence. -/
 def framesEvidence (frames : List (String × Logic.Frame)) : List (String × Datum) :=
   if frames.isEmpty then [] else
     [("frames", .texts (frames.map fun (name, frame) => s!"{name} {frame.name}"))]
 
-/-- The finding of `LOG-INCONSISTENT` for a step with premises that are inconsistent. The
-message of a modal step has the frame conditions that the verdict assumes. -/
+/-- The `LOG-INCONSISTENT` finding for a step whose premises are inconsistent. For a modal
+step, the message lists the frame conditions that the verdict assumes. -/
 private def inconsistentFinding (doc : Doc) (found : Asked) (reading : Reading)
     (result : StepResult) : Option Finding :=
   match result.judged with
@@ -313,23 +298,23 @@ private def inconsistentFinding (doc : Doc) (found : Asked) (reading : Reading)
        framesEvidence result.frames)
   | _ => none
 
-/-- The start of a sentence about a step: `The` for its first forms, and for the forms of an
-alternative, the words that name this reading and then `the`. -/
+/-- The opening of a sentence about a step: `The` for its first forms or, for the forms of an
+alternative, words that name that reading followed by `the`. -/
 private def lead (step : Arg.Step) : Option Alternative → String
   | none => "The"
   | some alt =>
     s!"On the reading that makes the step {step.id} valid (the alternative {alt.number} of " ++
     s!"{alt.prop}), the"
 
-/-- The evidence that names the alternative of a finding about the forms of an
-alternative. -/
+/-- The evidence that names the alternative behind a finding about an alternative's
+forms. -/
 private def altEvidence : Option Alternative → List (String × Datum)
   | none => []
   | some alt => [("prop", .text alt.prop), ("alt", .count alt.number)]
 
-/-- The finding of `LOG-IDLE` for a valid step with premises that its conclusion does not
-need: `needs` has the answers of step 4. With `alt`, the answers are those of the step with
-the forms of this alternative. -/
+/-- The `LOG-IDLE` finding for a valid step with premises that its conclusion does not need.
+`needs` holds the answers about premise need from `stepFour`. With `alt`, they are the
+answers for the step under that alternative's forms. -/
 private def idleFinding (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.Step)
     (needs : List PremiseNeed) (alt : Option Alternative := none) : Option Finding :=
   let idle := needs.filterMap fun item =>
@@ -346,8 +331,8 @@ private def idleFinding (doc : Doc) (found : Asked) (reading : Reading) (step : 
        s!"premise{if idle.length == 1 then "" else "s"} {joined idle}: {reason}")
       (("props", .texts idle) :: altEvidence alt)
 
-/-- The finding of `LOG-CIRCULAR` for a valid step with a conclusion that repeats the
-premises `repeated`. With `alt`, the step is valid with the forms of this alternative. -/
+/-- The `LOG-CIRCULAR` finding for a valid step whose conclusion repeats the premises
+`repeated`. With `alt`, the step is valid under that alternative's forms. -/
 private def repeatFinding (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.Step)
     (repeated : List String) (alt : Option Alternative := none) : Option Finding :=
   if repeated.isEmpty then none else
@@ -365,8 +350,8 @@ private def repeatFinding (doc : Doc) (found : Asked) (reading : Reading) (step 
        "to its conclusion.")
       (("props", .texts repeated) :: altEvidence alt)
 
-/-- The findings of `LOG-CIRCULAR` for the valid steps of a reading that form a circle: each
-step of the circle has a premise that another step of the circle concludes. A circle has one
+/-- The `LOG-CIRCULAR` findings for valid steps of a reading that form a circle, in which
+every step has a premise that another step of the circle concludes. Each circle gets one
 finding, at the conclusion of its first step. -/
 private def circleFindings (doc : Doc) (found : Asked) (reading : Reading)
     (results : List StepResult) : List Finding :=
@@ -384,15 +369,15 @@ private def circleFindings (doc : Doc) (found : Asked) (reading : Reading)
          "their conclusions.")
         [("steps", .texts circle)]
 
-/-- A liberty as text for the evidence of a finding: its name, and the note of the liberty
+/-- A liberty as text for the evidence of a finding: its name, plus the note for the liberty
 `other`. -/
 def libertyText : Liberty → String
   | .other note => s!"{Liberty.otherName}: {note}"
   | plain => plain.name
 
-/-- What the bridge premises of the reading do to the gap of a step that is not valid, as
-sentences: the number of the premises, and a sentence for each of them, with the premise in
-controlled English. A step with no bridge premise has no sentence. -/
+/-- What the reading's bridge premises do to an invalid step's gap, as sentences: one that
+counts the premises, then one for each premise, rendered in controlled English. A step
+without bridge premises gets no sentences. -/
 private def bridgeSentences (reading : Reading) (result : StepResult) : List String :=
   if result.bridges.isEmpty then [] else
     s!"The reading proposes {counted result.bridges.length "bridge premise"} for the step." ::
@@ -406,12 +391,11 @@ private def bridgeSentences (reading : Reading) (result : StepResult) : List Str
       | .stays => s!"B{said} does not close the gap."
       | .unknown => s!"The checks do not know if b{said} closes the gap."
 
-/-- The finding of `LOG-GAP` for a step that is not valid, with its countermodel in words:
-the things of a situation, its atomic facts, and what is true and false in it. The
-countermodel of a modal step is a Kripke model: the worlds of a situation, the letters that
-are true in each world, and the worlds that are possible from each world. The message says
-too what each bridge premise of the reading does to the gap, and the frame conditions that
-the verdict of a modal step assumes. -/
+/-- The `LOG-GAP` finding for an invalid step, with its countermodel in words: the things in
+a situation, its atomic facts, and what is true and false in it. A modal step's countermodel
+is a Kripke model: the worlds of a situation, the letters true in each world, and the worlds
+possible from each world. The message also reports what each bridge premise of the reading
+does to the gap, and the frame conditions that a modal step's verdict assumes. -/
 private def gapFinding (doc : Doc) (found : Asked) (reading : Reading) (result : StepResult) :
     Option Finding :=
   result.countermodel?.map fun model =>
@@ -447,17 +431,17 @@ private def gapFinding (doc : Doc) (found : Asked) (reading : Reading) (result :
        [("liberties", .texts (result.liberties.map libertyText))] ++
        named "bridges" (texts .closes) ++ named "trivial" (texts .trivial))
 
-/-- The words of a proposition for a finding: the first unit that expresses it, in the order
-of the text. -/
+/-- Where a finding about a proposition sits: the first unit in text order that expresses
+it. -/
 def propPlace (doc : Doc) (reading : Reading) (prop : String) : Option Place :=
   ((doc.blocks.flatMap fun block => reading.units.filter fun unit =>
     unit.place.para == block.id && unit.props.contains prop).head?).map (·.place)
 
-/-- The findings of the live alternatives of the forms of a step (step 6). `LOG-ALT`: an
-alternative makes valid a step that is not valid, or it makes not valid a step that is
-valid. The finding is at the first unit that expresses the proposition of the alternative:
-the reading of this unit decides the matter. An alternative that makes the step valid has
-the findings of step 4 for its forms too. -/
+/-- The findings for the live alternatives of a step's forms. `LOG-ALT` reports an
+alternative that makes an invalid step valid, or a valid step invalid. The finding sits at
+the first unit that expresses the alternative's proposition, because the reading of that
+unit decides the matter. An alternative that makes the step valid also gets the `LOG-IDLE`
+and `LOG-CIRCULAR` findings for its forms. -/
 private def alternativeFindings (doc : Doc) (found : Asked) (reading : Reading)
     (result : StepResult) : List Finding :=
   let step := result.step
@@ -482,10 +466,10 @@ private def alternativeFindings (doc : Doc) (found : Asked) (reading : Reading)
       (idleFinding doc found reading step alt.needs (some alt)).toList ++
       (repeatFinding doc found reading step alt.repeats (some alt)).toList
 
-/-- The findings of `LOG-EQUIVOC` for a step that is not valid (step 7): the step is valid
-with one symbol for two symbols that the reading gives to one word in two places. The
-finding is at the later of the two places in the text. It rests on the reader of the syntax
-annotation of each of the two paragraphs too: the lemma of a word is from this annotation. -/
+/-- The `LOG-EQUIVOC` findings for an invalid step: the step becomes valid when two symbols
+that the reading ties to the same word at two places are merged into one. The finding sits
+at the later of the two places. It also rests on the reader of the syntax annotation for
+each of the two paragraphs, since the word's lemma comes from that annotation. -/
 private def equivocFindings (doc : Doc) (found : Asked) (reading : Reading)
     (result : StepResult) : List Finding :=
   let step := result.step
@@ -513,7 +497,7 @@ private def equivocFindings (doc : Doc) (found : Asked) (reading : Reading)
         ([first.place, second.place].filterMap fun place => doc.readerOf place.para)
     | _ => none
 
-/-- The findings of the checks of tier T4 for the result of a step. -/
+/-- The tier T4 findings for a step's result. -/
 def findingsOf (doc : Doc) (found : Asked) (reading : Reading) (limits : Logic.Search.Limits)
     (result : StepResult) : List Finding :=
   (inconsistentFinding doc found reading result).toList ++
@@ -524,12 +508,12 @@ def findingsOf (doc : Doc) (found : Asked) (reading : Reading) (limits : Logic.S
     equivocFindings doc found reading result ++
     (unknownFinding doc found reading limits result).toList
 
-/-- The findings of `LOG-DRIFT`: a pair of units that are held to say one thing, where the
-forms of the reading say that the second unit says more, says less, or says another thing.
-The finding is at the second unit, with a situation for each direction that fails. It rests
-on the reading and on the reading of each other reader who gives the two units one
-proposition. For forms with a modal operator, a situation is a Kripke model, and the message
-has the frame conditions that the answer assumes. -/
+/-- The `LOG-DRIFT` findings: pairs of units held to say the same thing, where the reading's
+forms say that the second unit says more, says less, or says something else. The finding
+sits at the second unit, with a situation for each direction that fails. It rests on the
+reading and on the reading of every other reader who gives both units one proposition. For
+forms with a modal operator, a situation is a Kripke model, and the message lists the frame
+conditions that the answer assumes. -/
 private def driftFindings (reading : Reading) (drifts : List Drift) : List Finding :=
   drifts.filterMap fun drift =>
     let (first, second) := (drift.first, drift.second)
@@ -584,10 +568,10 @@ private def driftFindings (reading : Reading) (drifts : List Drift) : List Findi
         repairs := repairsOf "LOG-DRIFT"
         readers := reader :: sortBy (· < ·) ((drift.readers.filter (· != reader)).eraseDups) }
 
-/-- The findings of `LOG-ROUNDTRIP`: a reader who did not write a form says that the form
-does not say what its words say (the specification, section 11.8). There is a finding for
-each current review with an answer other than `same`, at the first unit that expresses the
-proposition. It rests on the reading and on the reading of the reviewer. -/
+/-- The `LOG-ROUNDTRIP` findings: a reader who did not write a form says that the form does
+not say what its words say. Every current review with an answer other than `same` yields a
+finding, at the first unit that expresses the proposition. It rests on the reading and on
+the reviewer's reading. -/
 private def roundtripFindings (doc : Doc) (reading : Reading) (reviews : List Reviewed) :
     List Finding :=
   reviews.filterMap fun found =>
@@ -612,9 +596,9 @@ private def roundtripFindings (doc : Doc) (reading : Reading) (reviews : List Re
           repairs := repairsOf "LOG-ROUNDTRIP"
           readers := reader :: (if found.reviewer == reader then [] else [found.reviewer]) }
 
-/-- What tier T4 knows of a well-formed reading of a document, with the runs of proof files
-that the server has. `found` has the obligations of the document, and `others` has the
-readings of the other readers. -/
+/-- What tier T4 knows of a well-formed reading, given the runs of proof files that the
+server holds. `found` holds the document's obligations, and `others` the other readers'
+readings. -/
 def validityOf (doc : Doc) (found : Asked) (runs : Logic.Runs) (reading : Reading)
     (limits : Logic.Search.Limits := {}) (others : List Reading := []) : Known :=
   let blocked := blockedParas doc found reading
@@ -637,8 +621,8 @@ def validityOf (doc : Doc) (found : Asked) (runs : Logic.Runs) (reading : Readin
       fun finding =>
       !finding.place.any fun place => blocked.any (·.1 == place.para) }
 
-/-- What tier T4 knows of a version of a document: the result of each well-formed reading,
-in the order of `readings`. Each finding has the flag for the independence of its readers. -/
+/-- What tier T4 knows of a version of a document: the result for every well-formed reading,
+in the order of `readings`. Every finding carries the independence flag of its readers. -/
 def validity (doc : Doc) (found : Asked) (runs : Logic.Runs) (readings : List Reading)
     (limits : Logic.Search.Limits := {}) : List Known :=
   let sound := wellFormed doc.blocks readings

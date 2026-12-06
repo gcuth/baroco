@@ -1,6 +1,7 @@
 #!/bin/sh
-# Test scripts/forbidden.sh: it must reject each fixture under
-# fixtures/forbidden/reject and accept each fixture under fixtures/forbidden/accept.
+# Test scripts/forbidden.sh: it must reject every fixture under fixtures/forbidden/reject
+# (naming line 2), accept every fixture under fixtures/forbidden/accept, and fail on a path
+# that does not exist.
 set -eu
 
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)

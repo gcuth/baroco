@@ -1,26 +1,26 @@
 /-!
-# Numbers and lists in a line of text
+# Counts and lists in messages
 
-A line of text frequently gives a number of things, or names some things.
-`counted` writes a number with a noun in the singular or in the plural.
-`joined` and `quoted` write a list of names with commas and the word `and`.
+Messages often state how many things there are, or list them by name.
+`counted` writes a number followed by a singular or plural noun. `joined` and
+`quoted` write a list of names separated by commas, with `and` before the last.
 -/
 
 namespace Baroco
 
-/-- A number and a noun, such as `1 word` or `3 words`. The plural of the noun must be the
-noun and `s`. -/
+/-- A number and a noun, such as `1 word` or `3 words`. Works only for nouns whose plural
+adds `s`. -/
 def counted (count : Nat) (noun : String) : String :=
   s!"{count} {noun}{if count == 1 then "" else "s"}"
 
-/-- Some names in a message: `a and b`, or `a, b and c`. -/
+/-- Names joined for a message: `a and b`, or `a, b and c`. -/
 def joined (names : List String) : String :=
   match names.reverse with
   | [] => ""
   | [only] => only
   | last :: before => s!"{", ".intercalate before.reverse} and {last}"
 
-/-- Some terms in a message, each in quotation marks: `"a" and "b"`, or `"a", "b" and "c"`. -/
+/-- Terms joined for a message, each in quotation marks: `"a" and "b"`, or `"a", "b" and "c"`. -/
 def quoted (terms : List String) : String := joined (terms.map fun term => s!"\"{term}\"")
 
 end Baroco

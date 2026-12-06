@@ -869,7 +869,7 @@ def daily (alt : String := "Alt=5:advmod:live") : List (List String) :=
 #guard (doc [adverbs, bare (" ".intercalate (List.replicate 300 "w"))]).parsedWordCount = 12
 #guard ((Pack.styW09.findings (doc [adverbs, bare (" ".intercalate (List.replicate 300 "w"))])).map
     fun finding => (finding.place.map (·.span.start), finding.readers)) = [(some 3, ["s1"])]
--- The rules of the refined detectors read the syntax layer in this build.
+-- The rules of the refined detectors read the syntax layer.
 #guard Pack.styW04.readsSyntax && Pack.styW06.readsSyntax && Pack.styW09.readsSyntax
 -- The budget of the rule of triads counts the triads only: a semicolon chain is a finding in
 -- each case.
@@ -892,8 +892,8 @@ def daily (alt : String := "Alt=5:advmod:live") : List (List String) :=
 #guard Pack.clarity.rules.map (·.id) =
   ["STY-S10", "STY-S11", "STY-S12", "STY-S13", "STY-S14", "STY-S15", "STY-S16", "STY-S17",
    "STY-S18", "STY-P04", "STY-P05", "STY-P06"]
--- The rule of inflated stakes reads the tree in this build, and the rule of vague
--- attribution needs the syntax layer and the Markdown structure.
+-- The rule of inflated stakes reads the tree, and the rule of vague attribution needs the
+-- syntax layer and the Markdown structure.
 #guard Pack.styT06.readsSyntax && Pack.styT06.needs = [.words]
 #guard ((Pack.styT06.findings (doc [keyRole, lasting])).map fun finding =>
     (finding.place.map (·.para.toString), finding.readers)) =

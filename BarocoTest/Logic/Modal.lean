@@ -31,7 +31,7 @@ def stepOf (frames : List Frame) (Γ : List Form) (φ : Form) : List Form × For
 #guard Frame.all.all fun frame => Frame.parse frame.name == some frame
 #guard Frame.parse "S3" = none && Frame.parse "s5" = none
 
--- A modal form of this build has letters, connectives and modal operators only.
+-- A propositional modal form has letters, connectives and modal operators only.
 #guard (Form.box 0 (.imp p (.dia 1 q))).isModalProp && Form.fls.isModalProp
 #guard !(Form.box 0 (.atom 0 [.const 0])).isModalProp && !(Form.all p).isModalProp &&
   !(Form.and p (.eq (.const 0) (.const 0))).isModalProp
@@ -51,7 +51,7 @@ def stepOf (frames : List Frame) (Γ : List Form) (φ : Form) : List Form × For
   .ex (.and (.atom 3 [.const 0, .var 0]) (.atom 0 [.var 0]))
 #guard (Form.box 0 (.dia 0 p)).world 2 (.const 0) =
   .all (.imp (.atom 2 [.const 0, .var 0]) (.ex (.and (.atom 2 [.var 1, .var 0]) (.atom 0 [.var 0]))))
--- A form that is no modal form of this build is never true.
+-- The translation turns a quantifier or an equality into falsehood.
 #guard (Form.all p).world 2 (.const 0) = .fls &&
   (Form.eq (.const 0) (.const 1)).world 2 (.const 0) = .fls
 -- The form of a step is about the world of a constant. A form with no modal operator has no
@@ -153,7 +153,8 @@ def sig : Signature :=
 
 #guard sig.frames = [.s5, .kd45]
 #guard sig.modalIndex? "ought" = some 1 && sig.modalIndex? "may" = none
--- A modal step of this build has a modal operator, and letters only.
+-- A modal step has at least one modal operator, and every form in it is a propositional
+-- modal form.
 #guard isModalStep [p] (.box 0 q) && isModalStep [.dia 1 p, q] p
 #guard !isModalStep [p] q && !isModalStep [.box 0 p] (.all q) &&
   !isModalStep [.box 0 (.atom 0 [.const 0])] p

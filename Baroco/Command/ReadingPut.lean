@@ -8,32 +8,29 @@ import Baroco.Wire.Oblig
 import Baroco.Wire.Reading
 
 /-!
-# The subcommand `reading_put`
+# The `reading_put` subcommand
 
-`reading_put` takes sections of the reading of a version by one reader: the
-record of the reader, and chains, units, answers and a gist. It merges them
-into the reading that the workspace has for the reader, by id, and it can
-remove items by their ids.
+`reading_put` accepts sections of one reader's reading of a version: the reader's record, and
+chains, units, answers, an argument map, forms, a gist and reviews of other readers' forms. It
+merges them by id into the reading that the workspace holds for the reader, and it can remove
+items by id (`remove`).
 
-The request holds the stored reading in the field `reading`. A paragraph of
-the stored reading whose text is another text now is stale: its items are
-removed before the merge, and the response names the paragraph.
+The request carries the stored reading in `reading`. A paragraph of the stored reading whose
+text has since changed is stale: its items are removed before the merge, and the response names
+the paragraph.
 
-A reading with an error of its form is a result with `accepted: false`:
-a name that names nothing, words that the paragraph does not have, units
-that overlap, or an antecedent that is not before its word. The findings say
-what to correct. They have no id, and the workspace does not store the
+A malformed reading returns `accepted: false`: a name that names nothing, words that the
+paragraph does not contain, overlapping units, or an antecedent that does not come before its
+word. The findings say what to correct. They have no id, and the workspace does not store the
 reading.
 
-A reading with no such error is accepted. The response then has the record
-for the file of the workspace, in the field `reading`, and the answer to
-"did the stored reading change?". A reader can read a part of a document: the
-reading reads the paragraphs in which it has a unit or an answer. The response
-names these paragraphs. It has the numbers of their obligations for each kind
-and the first of them that are open: a reader sends a reading in more than
-one call, so an open obligation is no finding here. A warning
-about the reading, such as an answer to no obligation, is a finding of the
-document with its id from the findings log.
+Otherwise the reading is accepted. The response then carries the record for the workspace file
+in `reading`, and whether the stored reading changed. A reader may read only part of a document:
+the reading covers the paragraphs in which it has a unit or an answer, and the response names
+them. It also counts the obligations of those paragraphs by kind and lists the first open ones.
+A reader sends a reading over several calls, so an open obligation is not a finding here. A
+warning about the reading, such as an answer to no obligation, is a document finding with an id
+from the findings log.
 -/
 
 namespace Baroco.Command
@@ -43,8 +40,8 @@ open Baroco.Source
 open Baroco.Oblig
 open Baroco.Read
 
-/-- The ids in the field `remove` of a request: each is the id of a chain, of a unit or of an
-item of the map, or the id of an obligation whose answer the call removes. -/
+/-- Parses the ids in the `remove` field of a request. Each is the id of a chain, a unit or a map
+item, or the id of an obligation whose answer the call removes. -/
 private def removed (fields : Wire.Fields) : Wire.Decoded (List String) :=
   match fields.optional "remove" with
   | none => pure []
@@ -55,11 +52,10 @@ private def removed (fields : Wire.Fields) : Wire.Decoded (List String) :=
         item.mustBe s!"the id of a chain, of a unit or of an item of the map, or {Wire.answerKeyRule}"
       pure text
 
-/-- The numbers of the items of a reading, as text: `1 chain, 4 units, 4 answers, a gist`. A
-reading with a map has the numbers of the map too: `a map with 4 propositions, 2 steps and
-0 attacks`. A reading with layer L6 has the number of its forms, and the number of its
-bridge premises if it has one: `the forms of 4 propositions and 1 bridge premise`. A reading
-with reviews has their number: `2 reviews of the forms of other readers`. -/
+/-- Item counts of a reading as text: `1 chain, 4 units, 4 answers, a gist`. The text also
+counts the map if there is one (`a map with 4 propositions, 2 steps and 0 attacks`), the forms
+of layer L6 and any bridge premises (`the forms of 4 propositions and 1 bridge premise`), and
+any reviews (`2 reviews of the forms of other readers`). -/
 private def sizeText (reading : Reading) : String :=
   let map := reading.map
   let bridges := (reading.forms.bridges.map (·.2.length)).sum
@@ -75,7 +71,7 @@ private def sizeText (reading : Reading) : String :=
   (if reading.reviews.isEmpty then "" else
     s!", {counted reading.reviews.length "review"} of the forms of other readers")
 
-/-- The numbers of the items of a reading, as a response has them. -/
+/-- Item counts of a reading, as the response's `counts` field. -/
 private def sizeJson (reading : Reading) : Json :=
   Json.mkObj [("chains", reading.chains.length), ("units", reading.units.length),
     ("answers", reading.answers.length), ("props", reading.map.props.length),
@@ -84,8 +80,8 @@ private def sizeJson (reading : Reading) : Json :=
     ("bridges", ((reading.forms.bridges.map (·.2.length)).sum : Nat)),
     ("gist", reading.gist.isSome), ("reviews", reading.reviews.length)]
 
-/-- The line of text with the numbers of the obligations: all of them, the open ones, and
-the reasons for no answer if the reading has one. -/
+/-- The line that counts the obligations: all of them, the open ones, and the reasons for no
+answer if the reading gives any. -/
 private def tallyLine (numbers : List Tally) : String :=
   let reasons := numbers.map fun item => (item.kind, item.na)
   s!"Obligations: {Wire.withKinds (numbers.map fun item => (item.kind, item.total))}. " ++
@@ -93,7 +89,7 @@ private def tallyLine (numbers : List Tally) : String :=
   (if (reasons.map (·.2)).sum == 0 then ""
    else s!" Reasons for no answer: {Wire.withKinds reasons}.")
 
-/-- The subcommand `reading_put`. -/
+/-- The `reading_put` subcommand. -/
 def readingPut : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     (["lexicon", "syntax", "log", "reading", "remove"] ++ Wire.readingFields ++

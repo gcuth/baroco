@@ -2,10 +2,10 @@ import Baroco.Read.Comparison
 import Baroco.Wire.Decode
 
 /-!
-# The JSON form of a comparison
+# Comparison JSON
 
-A response has a comparison as the names of its two sides, the agreement for
-each kind of item, and the numbers of the units with no aligned unit.
+A response encodes a comparison as the names of its two sides, the agreement rate for each
+kind of item, and how many units on each side have no aligned unit on the other.
 -/
 
 namespace Baroco.Wire
@@ -13,8 +13,8 @@ namespace Baroco.Wire
 open Lean (Json)
 open Baroco.Read
 
-/-- The fields of a comparison in a response: the sides `a` and `b`, the agreement for each
-of the kinds `kinds` that has a rate, and the numbers of the units with no aligned unit. -/
+/-- The response fields for a comparison: the sides `a` and `b`, the agreement for every kind
+in `kinds` that has a rate, and the number of unaligned units on each side. -/
 def comparisonFields (comparison : Comparison) (kinds : List String := itemKinds) :
     List (String × Json) :=
   let rates := comparison.rates.filter fun (kind, _, _) => kinds.contains kind

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:doc_revise.request",
   "title": "Request of doc_revise",
-  "description": "Make the next version of a document from a new text. The request holds the version that the author revised: its handle, its source, its record of layer L0 and its findings log.",
+  "description": "Make the next version of a document from a new text. The request carries the version that the author revised: its handle, source, layer L0 record and findings log.",
   "type": "object",
   "required": [
     "schema",
@@ -27,7 +27,7 @@
     },
     "blocks": {
       "$ref": "urn:baroco:schema:blocks",
-      "description": "The record of layer L0 of that version."
+      "description": "The layer L0 record of that version."
     },
     "log": {
       "anyOf": [
@@ -48,7 +48,7 @@
           "type": "null"
         }
       ],
-      "description": "The syntax annotations of the version that is revised."
+      "description": "The syntax annotations of the version being revised."
     },
     "text": {
       "description": "The text of the new version, in Markdown.",
@@ -69,10 +69,10 @@
           "type": "null"
         }
       ],
-      "description": "The readings of the version before: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version."
+      "description": "The readings of the version being revised, keyed by reader name. The MCP server reads them from `readings/<reader>/reading.json` in that version."
     },
     "intent": {
-      "description": "The record of the intent sheet of the version, if the workspace has one. The MCP server reads the file `intent.json` of the version.",
+      "description": "The record of the intent sheet of the version being revised, if the workspace has one. The MCP server reads it from `intent.json` in that version.",
       "oneOf": [
         {
           "$ref": "urn:baroco:schema:intent"
@@ -91,7 +91,7 @@
           "type": "null"
         }
       ],
-      "description": "The registered source texts. Without a source text, the rule `STY-Q02` does not run. The MCP server reads the files `sources/<key>.txt` of the workspace."
+      "description": "The registered source texts. Without any, the rule `STY-Q02` does not run. The MCP server reads them from `sources/<key>.txt` in the workspace."
     }
   }
 }

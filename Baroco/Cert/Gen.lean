@@ -5,70 +5,58 @@ import Baroco.State.Check
 import Baroco.Style.Audit
 
 /-!
-# The certificate file of a document
+# Certificate files
 
-A certificate is a Lean file that the executable writes for a version of a
-document and for the reading of one reader (the specification, section 16).
-Lean checks the file. This module writes the parts of the file: the literals,
-the `#guard` lines that tie each literal to its file, and the theorems.
+A certificate is a Lean file that the executable writes for one version of a document and one
+reader's reading. Lean checks the file. This module writes its parts: the literals, the
+`#guard` lines that tie each literal to its file, and the theorems.
 
-A literal is a definition whose value is data: the source, its blocks, the
-lexicon, the syntax annotations in force, the paragraphs with their words,
-the obligations and the reading. The reading has its argument map and its
-forms. The file states each later item about these literals.
+A literal is a definition whose value is data: the source, its blocks, the lexicon, the
+syntax annotations in force, the paragraphs with their words, the obligations, and the reading
+with its argument map and forms. Everything later in the file is stated about these literals.
 
-Three literals restate what a function gives for other literals: the typed
-rows of the annotations, the paragraphs of the document and its
-obligations. A theorem states each of them one time. Each later theorem
-reads the literal, so the kernel does not cut the text into words again for
-each check.
+Three literals restate what a function computes from other literals: the typed rows of the
+annotations, the document's paragraphs, and its obligations. One theorem states each of them,
+once. Every later theorem reads the literal, so the kernel does not split the text into words
+again for every check.
 
-The value of a literal is the printed form of the data (the instance `Repr`
-of its type), on one line. A text of a client is in the file only as a string
-literal or as a character literal of this printed form, so the file has no
-Lean code of a client.
+A literal's value is the printed form of the data (its type's `Repr` instance), on one line.
+Client text appears in the file only as string or character literals inside this printed
+form, so the file contains no client Lean code.
 
-A value has no line break, because Lean reads the columns of a structure
-that has more than one line: each field must start at the column of the first
-field or after it. The printed form of a structure in an argument of a
-constructor, such as `some { ... }`, does not keep this rule when it has more
-than one line.
+A value has no line breaks because Lean is sensitive to the columns of a structure that spans
+several lines: every field must start at or after the column of the first field. The printed
+form of a structure inside a constructor argument, such as `some { ... }`, breaks this rule
+when it spans more than one line.
 
-A `#guard` line reads a file of the workspace by its path from the directory
-of the certificate file, `cert/` in the directory of the version (the
-specification, section 6.5). The documents of the lexicon are not files of
-the version: the MCP server writes the documents that it sent to the
-directory `cert/lexicon/`.
+A `#guard` line reads a workspace file by its path relative to the certificate file's
+directory, `cert/` inside the version directory. The lexicon documents are not files of the
+version: the MCP server writes the documents it sent into `cert/lexicon/`.
 
-A theorem states the result of one check for the literals, and the kernel of
-Lean evaluates the check (`decide +kernel`). The statement has the exact
-result: a list that is not empty when the check finds something. So the
-certificate describes the document as it is.
+A theorem states the result of one check on the literals, and the Lean kernel evaluates the
+check (`decide +kernel`). The statement gives the exact result, a list that is non-empty when
+the check finds something, so the certificate describes the document as it is.
 
-A step that the text presents as necessary has a theorem for its verdict:
-its premises entail its conclusion, or they do not. The proof is the
-soundness theorem of the truth table, the soundness theorem of a countermodel
-that the file names, or the tactic set (the specification, section 11.5 and
-11.6). A step with no verdict has no theorem, and the response says why.
+Every step that the text presents as necessary has a theorem for its verdict: its premises
+entail its conclusion, or they do not. The proof is the soundness theorem of the truth table,
+the soundness theorem of a countermodel that the file names, or the tactic set. A step
+without a verdict has no theorem, and the response says why.
 
-The theorem of a modal step states the modal entailment for the frame
-conditions of its modalities (`Baroco.Logic.ModalEntails`; the
-specification, section 11.9), and a theorem before it states these
-conditions for the signature of the reading. The proof is a proof of the
-first-order step of the modal step, with the theorem of the library that
-such a proof is a proof of the modal step. So the statement speaks of
-Kripke models only, and the translation is not a part of what a reader of
-the certificate trusts.
+The theorem for a modal step states the modal entailment under the frame conditions of its
+modalities (`Baroco.Logic.ModalEntails`), and a theorem before it states those conditions for
+the reading's signature. The proof proves the modal step's first-order counterpart and then
+applies the library theorem that such a proof proves the modal step. So the statement speaks
+only of Kripke models, and the translation is not part of what a reader of the certificate
+has to trust.
 
-The last theorems are about the argument: the labels of the steps of the map,
-and the findings of the checks of the coherence of the text for each profile.
-They read the verdicts of the steps in the definition `proved`. This
-definition is data of the generator, and no theorem ties it to the theorems
-of the steps: its documentation comment names them.
+The last theorems concern the argument: the labels of the map's steps, and the coherence
+findings for each profile. They read the step verdicts from the definition `proved`. That
+definition is data supplied by the generator, and no theorem ties it to the step theorems;
+its docstring names them instead.
 
-The file ends with a line `#print axioms` for each theorem. Lean prints the
-axioms of each proof, and `Baroco.Cert.Run` reads them: a proof can use
-`propext`, `Classical.choice` and `Quot.sound` only.
+The file ends with a `#print axioms` line for every theorem. Lean prints the axioms of each
+proof, and `Baroco.Cert.Run` reads them: a proof may use only `propext`, `Classical.choice`
+and `Quot.sound`.
 -/
 
 namespace Baroco.Cert
@@ -82,30 +70,29 @@ structure Literal where
   name : String
   /-- The type of the definition, as Lean text. -/
   type : String
-  /-- What the literal holds: the text of its documentation comment. -/
+  /-- What the literal holds: the text of its docstring. -/
   says : String
   /-- The value, as Lean text. -/
   value : Format
 
-/-- The text of a value on one line. The width is larger than each value, so the printer
-puts a space at each place where it can break a line. -/
+/-- Prints a value on one line. The width exceeds any value, so the printer puts a space
+wherever it could break a line. -/
 def flat (value : Format) : String := (Format.group value).pretty (width := 2 ^ 62)
 
-/-- A name as a Lean identifier. An id of a reading and the name of a profile can have a
-hyphen. -/
+/-- A name as a Lean identifier, quoted with `«»` when needed. Reading ids and profile names
+can contain hyphens. -/
 def ident (name : String) : String :=
   if name.all fun c => c.isAlphanum || c == '_' then name else s!"«{name}»"
 
-/-- The text of a literal: its documentation comment, and its definition with the value on
-one line. -/
+/-- The text of a literal: its docstring, then its definition with the value on one line. -/
 def Literal.text (literal : Literal) : String :=
   s!"/-- {literal.says} -/\ndef {ident literal.name} : {literal.type} :=\n" ++
   s!"  {flat literal.value}\n"
 
-/-- The name of the literal of the profile with the name `name`. -/
+/-- The name of the literal for the profile `name`. -/
 def profileName (name : String) : String := s!"profile_{name}"
 
-/-- The literals of a certificate, in the order of the file. -/
+/-- The literals of a certificate, in file order. -/
 def literals (subject : Subject) : List Literal :=
   [{ name := "source"
      type := "List Char"
@@ -151,18 +138,19 @@ def literals (subject : Subject) : List Literal :=
       says := "The profile of an assumed reader."
       value := repr profile }
 
-/-- The Lean text of the file with the path `path` from the directory of the certificate
-file. -/
+/-- The Lean text that includes the file at `path`, relative to the certificate file's
+directory. -/
 def included (path : String) : String := s!"include_str {repr path}"
 
-/-- The Lean text of a list of files. -/
+/-- The Lean text that includes a list of files. -/
 def includedAll (paths : List String) : String :=
   s!"[{", ".intercalate (paths.map included)}]"
 
-/-- The `#guard` lines of a certificate, in the order of the literals that they tie. The
-literals `parses` and `obligations` have no file: they come from the other literals. The
-profiles are no files of the version: the MCP server writes the documents that it sent to
-the directory `cert/profiles/`. -/
+/-- The `#guard` lines of a certificate, in the order of the literals they tie. The literals
+`parses`, `paras` and `obligations` have no file, since they are derived from the other
+literals; a theorem ties each of them instead (`syntax_wf`, `doc_is`, `obligations_are`). The
+profiles are not files of the version: the MCP server writes the documents it sent into
+`cert/profiles/`. -/
 def guards (subject : Subject) : List String :=
   let words := subject.blocks.map fun block => s!"../{block.id}.words.json"
   let lexicon := subject.documents.map fun name => s!"lexicon/{name}.json"
@@ -180,11 +168,11 @@ def guards (subject : Subject) : List String :=
     s!"#guard {``isProfile} ({included s!"profiles/{profile.name}.json"}) " ++
     ident (profileName profile.name)
 
-/-- The Lean text of the blocks of text of the literal `parts`. -/
+/-- The Lean text for the text blocks of the literal `parts`. -/
 def blocksText : String := s!"({``textBlocks} parts)"
 
-/-- The definitions of a certificate file that are no literals: each one is a function of
-literals, and the theorems name it. -/
+/-- The definitions in a certificate file that are not literals: each is a function of
+literals, and the theorems refer to it. -/
 def definitions : List String :=
   ["/-- The document, as each check reads it: the paragraphs and the lexicon. The theorem " ++
    "`doc_is` says\nthat the paragraphs are those of the blocks. -/\n" ++
@@ -196,27 +184,26 @@ def definitions : List String :=
 structure Theorem where
   /-- The name of the theorem. -/
   name : String
-  /-- What the theorem is about: the text of its documentation comment. It has no text of
-  a client. -/
+  /-- What the theorem is about: the text of its docstring. It never contains client
+  text. -/
   says : String
   /-- The statement, as Lean text. -/
   statement : String
-  /-- The result that the statement has, as a sentence for a person. -/
+  /-- The result that the statement expresses, as a sentence for a person. -/
   states : String
-  /-- The proof, as Lean text. Without another proof, the kernel evaluates the check of the
-  statement. -/
+  /-- The proof, as Lean text. By default, the kernel evaluates the statement's check. -/
   proof : String := "by decide +kernel"
 
-/-- The text of a theorem: its documentation comment, its statement and its proof. -/
+/-- The text of a theorem: its docstring, statement and proof. -/
 def Theorem.text (item : Theorem) : String :=
   s!"/-- {item.says} -/\ntheorem {ident item.name} :\n    {item.statement} :=\n" ++
   s!"  {item.proof}\n"
 
-/-- The words `count things`, with the plural form of the noun for a count that is not 1. -/
+/-- Renders `count things`, using the plural noun unless the count is 1. -/
 private def counted (count : Nat) (noun : String) (plural : String := noun ++ "s") : String :=
   s!"{count} {if count == 1 then noun else plural}"
 
-/-- The theorems about the layers that the checks read: the blocks and the words, the syntax
+/-- The theorems about the layers that the checks read: the blocks and words, the syntax
 annotations, the obligations, and what the reading does with them. -/
 def layerTheorems (subject : Subject) : List Theorem :=
   let annotations := subject.annotations.length
@@ -271,10 +258,9 @@ def layerTheorems (subject : Subject) : List Theorem :=
          s!"The reading leaves {counted left.length "obligation"} open: " ++
          s!"{", ".intercalate left}." }]
 
-/-- The theorems about the style rules: the rules that do not run, the audit of the pack
-`clarity`, and the rules of each pack that fail. The rules read the document as the reader
-of the reading reads it. The pack `clarity` has a theorem only if the audit certifies it
-(the specification, section 12.2). -/
+/-- The theorems about the style rules: the rules that do not run, the audit of the `clarity`
+pack, and the failing rules of each pack. The rules read the document as the reading's reader
+reads it. The `clarity` pack gets a theorem only if the audit certifies it. -/
 def styleTheorems (subject : Subject) : List Theorem :=
   let doc := subject.styled
   let readings := [subject.reading]
@@ -329,18 +315,18 @@ def whyUnknown : Logic.Unknown → String
     "its proof file has no run. Call check with the tier T4, and call certify again"
   | .unproved .. => "the checks found no proof and no countermodel"
 
-/-- The Lean text of the statement that some premises entail a conclusion for some frame
+/-- The Lean text of the statement that some premises entail a conclusion under some frame
 conditions: the entailment of a modal step. -/
 def modalEntails (frames : List Logic.Frame) (premises : List Logic.Form)
     (conclusion : Logic.Form) : String :=
   s!"{``Logic.ModalEntails} {flat (repr frames)} {flat (repr premises)} " ++
   flat (reprArg conclusion)
 
-/-- The theorem of the frame conditions of a modal step: the condition that the signature of
-the reading gives to each of its modalities for the forms of the step. The theorem of the
-verdict has these conditions in its statement. A step that is no modal step that the checks
-read has no such theorem. `what` names the step in a sentence, and `has` is the verb of this
-sentence: `has`, or `have` for a name in the plural. -/
+/-- The theorem that states a modal step's frame conditions: the condition that the reading's
+signature assigns to each of its modalities for the step's forms. The verdict theorem
+includes these conditions in its statement. A step that is not a modal step the checks read
+gets no such theorem. `what` names the step in a sentence, and `has` is that sentence's
+verb: `has`, or `have` for a plural name. -/
 def framesTheorem (sig : Logic.Signature) (stem what : String) (premises : List Logic.Form)
     (conclusion : Logic.Form) (has : String := "has") : Option Theorem :=
   if !Logic.isModalStep premises conclusion then none else
@@ -359,19 +345,19 @@ def framesTheorem (sig : Logic.Signature) (stem what : String) (premises : List 
           s!"{what} {has} the frame condition{if named.length == 1 then "" else "s"} " ++
           s!"{joined named}." }
 
-/-- The Lean text of the statement that some premises entail a conclusion, for forms of the
-signature `sig`: the modal entailment for the frame conditions of the modalities of a modal
-step that the checks read, and the entailment of first-order logic for each other step. -/
+/-- The Lean text of the statement that some premises entail a conclusion, for forms under
+the signature `sig`: for a modal step that the checks read, the modal entailment under the
+frame conditions of its modalities; for any other step, first-order entailment. -/
 def entailment (sig : Logic.Signature) (premises : List Logic.Form) (conclusion : Logic.Form) :
     String :=
   if Logic.isModalStep premises conclusion then
     modalEntails (sig.framesFor (conclusion :: premises)) premises conclusion
   else entails premises conclusion
 
-/-- The Lean text of the proof that the premises of a step entail a form, as the checks read
-the step for the signature `sig` (`Logic.Signature.pose`): the soundness theorem of the truth
-table, or the tactic set. For a modal step, the proof of the tactic set states the
-first-order step, so the tactic set reads literal forms. -/
+/-- The Lean text of a proof that a step's premises entail a form, as the checks read the
+step under the signature `sig` (`Logic.Signature.pose`): the truth table's soundness theorem,
+or the tactic set. For a modal step, the tactic-set proof first states the first-order step,
+so the tactic set works on literal forms. -/
 def basisProof (sig : Logic.Signature) (premises : List Logic.Form) (conclusion : Logic.Form)
     (form : Logic.Form) : Logic.Proof → String
   | .table => s!"{``Logic.propValid_sound} (by decide +kernel)"
@@ -380,9 +366,9 @@ def basisProof (sig : Logic.Signature) (premises : List Logic.Form) (conclusion 
       s!"by show {entails (sig.pose premises conclusion).1 form}; baroco_fo"
     else "by baroco_fo"
 
-/-- The Lean text of the proof of the statement of a step (`entailment`), from the text of a
-proof of the step as the checks read it. The proof of a modal step goes through the theorem
-that a proof of its first-order step is a proof of the modal step. -/
+/-- The Lean text of a proof of a step's statement (`entailment`), built from a proof of the
+step as the checks read it. For a modal step, the proof goes through the theorem that a proof
+of its first-order step proves the modal step. -/
 def liftedProof (sig : Logic.Signature) (premises : List Logic.Form) (conclusion : Logic.Form)
     (proof : String) : String :=
   if Logic.isModalStep premises conclusion then
@@ -390,15 +376,15 @@ def liftedProof (sig : Logic.Signature) (premises : List Logic.Form) (conclusion
     s!"(here := {sig.consts.length}) ({proof})"
   else proof
 
-/-- The theorem of a verdict for some forms of the signature `sig`, or the reason why the
-verdict has no theorem. `stem` starts the name of the theorem, and `what` names the step in a
+/-- The theorem for a verdict on some forms under the signature `sig`, or the reason why the
+verdict has no theorem. `stem` begins the theorem's name, and `what` names the step in a
 sentence, such as `The step s1`.
 
-The theorem of a modal step that the checks read states the modal entailment for the frame
-conditions of the modalities of the step (`Logic.ModalEntails`). Its proof is the proof of
-the first-order step of the modal step (`Logic.Signature.pose`), with the theorem that such
-a proof is a proof of the modal step. A modal step that is not valid has the Kripke model
-of its countermodel in its proof. -/
+For a modal step that the checks read, the theorem states the modal entailment under the
+frame conditions of the step's modalities (`Logic.ModalEntails`). Its proof proves the modal
+step's first-order counterpart (`Logic.Signature.pose`) and applies the theorem that such a
+proof proves the modal step. For an invalid modal step, the proof contains the countermodel
+as a Kripke model. -/
 def verdictTheorem (sig : Logic.Signature) (stem what : String) (premises : List Logic.Form)
     (conclusion : Logic.Form) (result : Logic.Result) : Except String Theorem :=
   let modal := Logic.isModalStep premises conclusion
@@ -452,10 +438,9 @@ def verdictTheorem (sig : Logic.Signature) (stem what : String) (premises : List
   | .unknown why, _ => throw s!"{what} has no theorem: {whyUnknown why}."
 
 /-- The theorems about the steps that the text presents as necessary, and the reasons why a
-step or an alternative has no theorem. A step with a form of each proposition has a theorem
-for its forms and a theorem for its verdict, and so has each live alternative of these
-forms. A modal step with a theorem for its verdict has a theorem for its frame conditions
-too. -/
+step or an alternative has no theorem. A step whose propositions all have forms gets a
+theorem for its forms and one for its verdict, and so does every live alternative of those
+forms. A modal step with a verdict theorem also gets a theorem for its frame conditions. -/
 def stepTheorems (subject : Subject) : List Theorem × List String :=
   let sig := subject.reading.forms.sig
   let each : List (List Theorem × List String) := subject.steps.map fun found =>
@@ -503,8 +488,8 @@ def stepTheorems (subject : Subject) : List Theorem × List String :=
          | .error why => some why)
   (each.flatMap (·.1), each.flatMap (·.2))
 
-/-- The definition of what the logic knows of the reading, for the checks of tier T3. The
-value is data that the theorems of the steps prove. -/
+/-- The definition of what the logic knows of the reading, for the tier T3 checks. Its value
+is data that the step theorems prove. -/
 def provedText (subject : Subject) : String :=
   "/-- What the logic knows of the reading, for the checks of the coherence of the text: " ++
   "the verdicts\nof the steps, and the commitments of the author if the logic refutes " ++
@@ -513,17 +498,16 @@ def provedText (subject : Subject) : String :=
   "`commitments_clash`. -/\n" ++
   s!"def proved : {``State.Proved} :=\n  {flat (repr subject.proved)}\n"
 
-/-- The numbers of some findings for each check, in the order of the ids of the checks, as
-in `ARG-THESIS-OUT 1, READ-CLAIM-BARE 2`. -/
+/-- Counts some findings per check, ordered by check id, as in
+`ARG-THESIS-OUT 1, READ-CLAIM-BARE 2`. -/
 private def byCheck (checks : List String) : String :=
   ", ".intercalate <| (sortBy (· < ·) checks.eraseDups).map fun check =>
     s!"{check} {(checks.filter (· == check)).length}"
 
-/-- The theorems about the argument and about the coherence of the text: the commitments of
-the author if the logic refutes them, the labels of the steps of the map, and the findings
-of tier T3 for each profile. They read the definition `proved`. Commitments with a modal form
-have a theorem for their frame conditions, and their clash is a modal entailment
-(`entailment`). -/
+/-- The theorems about the argument and the coherence of the text: the author's commitments
+if the logic refutes them, the labels of the map's steps, and the tier T3 findings for each
+profile. They read the definition `proved`. Commitments with a modal form get a theorem for
+their frame conditions, and their clash is stated as a modal entailment (`entailment`). -/
 def argumentTheorems (subject : Subject) : List Theorem :=
   let proved := subject.proved
   let commitments := subject.known.commitments
@@ -579,24 +563,24 @@ def argumentTheorems (subject : Subject) : List Theorem :=
         (if found.isEmpty then "no finding."
          else s!"{counted found.length "finding"}: {byCheck (found.map (·.1))}.") }
 
-/-- The theorems of a certificate, in the order of the file. -/
+/-- The theorems of a certificate, in file order. -/
 def theorems (subject : Subject) : List Theorem :=
   layerTheorems subject ++ styleTheorems subject ++ (stepTheorems subject).1 ++
   argumentTheorems subject
 
-/-- The reasons why a step or an alternative of a step has no theorem. -/
+/-- The reasons why a step, or an alternative of a step, has no theorem. -/
 def omitted (subject : Subject) : List String := (stepTheorems subject).2
 
-/-- The last lines of a certificate file: for each theorem, the line that makes Lean print
-the axioms of its proof. The server reads what Lean prints. -/
+/-- The last lines of a certificate file: for every theorem, a line that makes Lean print the
+axioms its proof uses. The server reads what Lean prints. -/
 def axiomLines (subject : Subject) : List String :=
   (theorems subject).map fun item => s!"#print axioms {ident item.name}"
 
-/-- The name of the namespace of a certificate file. -/
+/-- The namespace of a certificate file. -/
 def space : String := "Certificate"
 
-/-- The first lines of a certificate file. The file imports the library, and the tactic set
-of the logic, which is no module of the executable. -/
+/-- The first lines of a certificate file. The file imports the library and the logic's
+tactic set, which is not a module of the executable. -/
 def header : String :=
   "import Baroco\nimport Baroco.Logic.Tactic\n\n" ++
   "/-!\n# Certificate\n\n" ++
@@ -608,7 +592,7 @@ def header : String :=
   "set_option maxRecDepth 1000000\n\n" ++
   s!"namespace {space}\n"
 
-/-- The text of the certificate file of a subject. -/
+/-- The text of a subject's certificate file. -/
 def file (subject : Subject) : String :=
   let first := layerTheorems subject ++ styleTheorems subject ++ (stepTheorems subject).1
   "\n".intercalate (header :: (literals subject).map (·.text)) ++ "\n" ++

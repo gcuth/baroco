@@ -7,22 +7,20 @@ import Baroco.Wire.Reading
 import Baroco.Wire.State
 
 /-!
-# The subcommand `reader_state`
+# The `reader_state` subcommand
 
-`reader_state` gives the state of a reader after a unit of a reading (the
-specification, section 10.1): what a reader has at this place of the text,
-if the reader takes the text as the reading says. The request names the
-reader of the reading in the field `reader` and the unit in the field `at`,
-and it has the document of a profile in the field `profile`.
+`reader_state` returns a reader's state after one unit of a reading: what the reader holds at
+that place in the text, assuming the reader takes the text as the reading says. The request
+names the reading's reader in `reader` and the unit in `at`, and carries a profile document in
+`profile`.
 
-The response has the state after the unit, what the unit added to the state,
-and what it removed from the state: the suppositions that ended before the
-unit, the questions that the unit answers, the promises that it keeps, and
-the objections that it replies to. Each commitment says whether the profile
+The response contains the state after the unit, what the unit added to it, and what the unit
+removed from it: the suppositions that ended before the unit, the questions it answers, the
+promises it keeps, and the objections it replies to. Each commitment says whether the profile
 accepts the sort of its ground as support.
 
-The units are those of the part of the reading that is current for the text.
-A reading with a fault of its form has no state.
+Only units in the part of the reading that is current for the text count. A malformed reading
+has no state.
 -/
 
 namespace Baroco.Command
@@ -33,9 +31,9 @@ open Baroco.Oblig
 open Baroco.Read
 open Baroco.State
 
-/-- The rejection of a request that names a unit that the current part of a reading does not
-have. `stale` are the paragraphs for which the reading is stale, and `last` is the last unit
-of the reading in the order of the text. -/
+/-- Rejection for a request that names a unit missing from the current part of a reading.
+`stale` lists the paragraphs for which the reading is stale, and `last` is the reading's last
+unit in text order. -/
 private def unknownUnit (reader unit : String) (stale : List ParaId) (last : Option String) :
     Wire.Rejection :=
   let names := ", ".intercalate (stale.map (·.toString))
@@ -50,7 +48,7 @@ private def unknownUnit (reader unit : String) (stale : List ParaId) (last : Opt
       s!" The last unit of the reading is \"{id}\": give it for the state at the end of the text."
     | none => " The reading has no unit: send its units with reading_put."⟩
 
-/-- The subcommand `reader_state`. -/
+/-- The `reader_state` subcommand. -/
 def readerState : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     (["lexicon", "syntax", "readings", "reader", "profile", "at"] ++ Wire.documentFields)

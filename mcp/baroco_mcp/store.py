@@ -1,7 +1,7 @@
 """The workspace on disk.
 
-The workspace holds the documents, their layers, the local lexicon, the
-registered source texts and the call log. Each file is plain text.
+The workspace holds the documents, their layers, the local lexicon, the registered source
+texts and the call log, all as plain-text files.
 
     docs/<doc-id>/meta.json
     docs/<doc-id>/v001/source.md
@@ -18,25 +18,23 @@ registered source texts and the call log. Each file is plain text.
     sources/<key>.txt
     log/calls.jsonl
 
-The executable makes each record, with its SHA-256 stamp, and the text of
-each annotation. This module only writes them, reads them and compares them.
+The executable produces every record, with its SHA-256 stamp, and the text of every
+annotation. This module only writes, reads and compares them.
 
-A document has one line of versions: `v001`, `v002`, and so on. A version is
-written once, in one step, and no later call changes its source, its blocks
-or the records of its words. A reader adds the syntax annotation of a
-paragraph, or replaces the one that the same reader gave before. A reader has
-one reading of a version, and a later record of the reading replaces the
-earlier one. A version has one intent sheet of the author, and a later sheet
-replaces the earlier one. The findings log only grows.
+A document has a single line of versions: `v001`, `v002`, and so on. A version is written
+once, in one step, and no later call changes its source, its blocks or its word records. A
+reader adds a syntax annotation of a paragraph, or replaces the one the same reader gave
+earlier. A reader has one reading per version, and a later record of it replaces the
+earlier one. A version has one intent sheet, and a later sheet replaces the earlier one.
+The findings log only grows.
 
-A registered source text is the text of a source that a document cites. Its
-file has the citation key of the source as its name. The documents of the
-workspace share the source texts, and a later text of a source replaces the
-earlier one.
+A registered source text is the text of a source that a document cites. Its file is named
+after the source's citation key. All documents in the workspace share the source texts,
+and a later text for a source replaces the earlier one.
 
-A document has the runs of Lean on the proof files of its steps. The id of a
-proof file is the SHA-256 of its text, so a run is good for each version of
-the document in which a step has the same forms.
+A document keeps the runs of Lean on the proof files of its steps. A proof file's id is the
+SHA-256 of its text, so a run stays valid for every version of the document in which a step
+has the same forms.
 """
 
 import json
@@ -50,10 +48,10 @@ from typing import Literal, TypeAlias, cast
 from baroco_mcp import JSON, SCHEMA, prover
 
 HOME_VARIABLE = "BAROCO_HOME"
-"""The environment variable that names the workspace directory."""
+"""Environment variable that names the workspace directory."""
 
 DIRECTORY = ".baroco"
-"""The name of the workspace directory when `BAROCO_HOME` is not set."""
+"""Name of the workspace directory when `BAROCO_HOME` is not set."""
 
 Outcome: TypeAlias = Literal["result", "error"]
 """How a tool call ended."""
@@ -62,8 +60,9 @@ Outcome: TypeAlias = Literal["result", "error"]
 def workspace_root(environ: Mapping[str, str], start: Path) -> Path:
     """Return the workspace directory.
 
-    The directory is `BAROCO_HOME`, or `.baroco` under `start`, the directory
-    where the server starts. A relative `BAROCO_HOME` is relative to `start`.
+    This is `BAROCO_HOME` if it is set and not empty, and otherwise `.baroco` under `start`,
+    the directory where the server starts. A relative `BAROCO_HOME` is resolved against
+    `start`.
     """
     home = environ.get(HOME_VARIABLE)
     return start / home if home else start / DIRECTORY
@@ -72,10 +71,10 @@ def workspace_root(environ: Mapping[str, str], start: Path) -> Path:
 def call_record(
     *, tool: str, at: datetime, seconds: float, outcome: Outcome, message: str | None = None
 ) -> dict[str, JSON]:
-    """Return the record of one tool call for the call log.
+    """Return the call-log record of one tool call.
 
-    `at` is the time at which the call ended; it must have a time zone.
-    `seconds` is the duration. An error has a `message`: the text of the error.
+    `at` is the time the call ended and must carry a time zone. `seconds` is the duration
+    of the call. An error also carries a `message`: the text of the error.
     """
     stamp = at.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     record: dict[str, JSON] = {
@@ -99,29 +98,29 @@ def log_call(root: Path, record: Mapping[str, JSON]) -> None:
 
 
 HANDLE = re.compile(r"(?P<doc>[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{4})@(?P<version>v[0-9]{3,})")
-"""The form of a handle: a document id, `@` and a version."""
+"""Pattern of a handle: a document id, `@` and a version."""
 
 RECORD_NAME = re.compile(r"[a-z0-9]+(?:\.[a-z0-9]+)*")
-"""The form of the name of a record: the name of its file without `.json`."""
+"""Pattern of a record name: the name of the record's file without `.json`."""
 
 VERSION_NAME = re.compile(r"v[0-9]{3,}")
-"""The form of the name of the directory of a version."""
+"""Pattern of the name of a version directory."""
 
 READER_NAME = re.compile(r"[a-z][a-z0-9-]*")
-"""The form of the name of a reader."""
+"""Pattern of a reader name."""
 
 SOURCE_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_:.-]*")
-"""The form of the citation key of a source: the name of the file of its registered text."""
+"""Pattern of a source's citation key, which also names the file of its registered text."""
 
 PARA_ID = re.compile(r"p[0-9]{2,}")
+"""Pattern of a paragraph id."""
 
 PROFILE_NAME = re.compile(r"[a-z][a-z0-9-]*")
-"""The name of a profile: safe as the name of a file."""
-"""The form of the id of a paragraph."""
+"""Pattern of a profile name, which is safe to use as a file name."""
 
 
 class StoreError(Exception):
-    """The workspace cannot give what a call needs. The message says how to correct the call."""
+    """The workspace cannot supply what a call needs. The message says how to correct the call."""
 
 
 def _handle_parts(handle: str) -> tuple[str, str]:
@@ -137,7 +136,7 @@ def version_dir(root: Path, handle: str) -> Path:
     """Return the directory of the version that `handle` names.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version.
+        StoreError: `handle` is not a valid handle, or the workspace has no such version.
 
     """
     doc, version = _handle_parts(handle)
@@ -154,16 +153,16 @@ def version_dir(root: Path, handle: str) -> Path:
 
 
 def _versions(document: Path) -> list[str]:
-    """Return the names of the versions of a document, in the order of their numbers."""
+    """Return the version names of a document, in numeric order."""
     names = [path.name for path in document.iterdir() if VERSION_NAME.fullmatch(path.name)]
     return sorted(names, key=lambda name: int(name[1:]))
 
 
 def require_last_version(root: Path, handle: str) -> None:
-    """Check that `handle` names the last version of its document.
+    """Check that `handle` names the latest version of its document.
 
     Raises:
-        StoreError: The text is not a handle, the workspace has no such version, or the
+        StoreError: `handle` is not a valid handle, the workspace has no such version, or the
             document has a later version.
 
     """
@@ -179,7 +178,7 @@ def require_last_version(root: Path, handle: str) -> None:
 
 
 def _write(path: Path, data: bytes) -> None:
-    """Write a file in one step, so that a reader never sees a part of it."""
+    """Write a file in one step, through a temporary file, so a reader never sees part of it."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
     temporary.write_bytes(data)
@@ -187,23 +186,23 @@ def _write(path: Path, data: bytes) -> None:
 
 
 def _write_record(path: Path, record: JSON) -> None:
-    """Write a record as indented JSON, with each character as it is."""
+    """Write a record as indented JSON, keeping non-ASCII characters as they are."""
     _write(path, (json.dumps(record, indent=2, ensure_ascii=False) + "\n").encode())
 
 
 def _log_lines(records: Sequence[JSON]) -> str:
-    """Return the lines of a findings log for some records: one line of JSON for each."""
+    """Return the findings-log lines for some records: one line of JSON per record."""
     return "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
 
 
 def _records(response: Mapping[str, JSON]) -> Mapping[str, JSON]:
-    """Return the layer records of a response that makes a version.
+    """Return the layer records of a response that creates a version.
 
     Raises:
-        StoreError: A record has a name that is not the name of a record.
+        StoreError: A record's name is not a valid record name.
 
     """
-    # The schema of the response gives its form.
+    # The response schema fixes the shape of `records`.
     records = cast("Mapping[str, JSON]", response["records"])
     unsafe = [name for name in records if RECORD_NAME.fullmatch(name) is None]
     if unsafe:
@@ -213,11 +212,10 @@ def _records(response: Mapping[str, JSON]) -> Mapping[str, JSON]:
 
 
 def _annotation_path(directory: Path, annotation: Mapping[str, JSON]) -> Path:
-    """Return the path of the file of an annotation in the directory of a version.
+    """Return the file path of an annotation inside a version directory.
 
     Raises:
-        StoreError: The name of the reader or the id of the paragraph is not
-            safe as the name of a file.
+        StoreError: The reader name or the paragraph id is not safe as a file name.
 
     """
     reader, para = str(annotation["reader"]), str(annotation["para"])
@@ -231,12 +229,12 @@ def _annotation_path(directory: Path, annotation: Mapping[str, JSON]) -> Path:
 
 
 def _reader_of(record: Mapping[str, JSON]) -> object:
-    """Return the name of the reader in the record of a reading, if the record has one."""
+    """Return the reader name in a reading record, or `None` if the record has none."""
     reader = record.get("reader")
     return reader.get("id") if isinstance(reader, Mapping) else None
 
 
-def _save_version(  # noqa: PLR0913 - the files of a version
+def _save_version(  # noqa: PLR0913 - one argument for each kind of file in a version
     directory: Path,
     text: str,
     records: Mapping[str, JSON],
@@ -248,13 +246,12 @@ def _save_version(  # noqa: PLR0913 - the files of a version
 ) -> None:
     """Write the directory of a new version in one step.
 
-    The files go to a directory with another name, which then gets the name of
-    the version. So a reader never sees a part of a version, and a call that
-    did not end leaves no version.
+    The files go to a temporary directory, which is then renamed to the version's name. So a
+    reader never sees part of a version, and a call that did not finish leaves no version
+    behind.
 
     Raises:
-        StoreError: An annotation or a reading has a name that is not safe as
-            the name of a file.
+        StoreError: An annotation or a reading has a name that is not safe as a file name.
 
     """
     temporary = directory.with_name(directory.name + ".tmp")
@@ -281,14 +278,14 @@ def _save_version(  # noqa: PLR0913 - the files of a version
 def save_document(root: Path, response: Mapping[str, JSON], text: str) -> None:
     """Write the first version of a document.
 
-    `response` is a response of `doc_open` and `text` is the text of its
-    request. The field `records` of the response holds the layer records; each
-    becomes one file. The field `append` holds the first records of the
-    findings log. To save the same document again changes nothing.
+    `response` is a `doc_open` response and `text` is the text of its request. The response
+    field `records` holds the layer records, each of which becomes one file; the field
+    `append` holds the first records of the findings log. Saving the same document again
+    changes nothing.
 
     Raises:
-        StoreError: Another text has the document id of the response, or a
-            record has a name that is not the name of a record.
+        StoreError: Another text already has the document id of the response, or a record's
+            name is not a valid record name.
 
     """
     doc, version = _handle_parts(str(response["doc"]))
@@ -312,19 +309,16 @@ def save_document(root: Path, response: Mapping[str, JSON], text: str) -> None:
 def save_revision(root: Path, before: str, response: Mapping[str, JSON], text: str) -> None:
     """Write the next version of a document.
 
-    `before` is the handle of the version that was revised, `response` is the
-    response of `doc_revise`, and `text` is the text of the new version. The
-    findings log of the new version is the log of the version before, and
-    then the records in the field `append` of the response. The field
-    `annotations` of the response holds the syntax annotations of the new
-    version, the field `readings` holds the records of its readings, and the
-    field `intent` holds the record of its intent sheet, if it has one.
+    `before` is the handle of the revised version, `response` is the `doc_revise` response,
+    and `text` is the text of the new version. The new version's findings log is the log of
+    `before` followed by the records in the response field `append`. The response fields
+    `annotations`, `readings` and `intent` hold the new version's syntax annotations, its
+    reading records and its intent sheet record, if it has one.
 
     Raises:
-        StoreError: The handle of the response is not a version of the document
-            of `before`, the version exists already, or a record, an
-            annotation or a reading has a name that is not safe as the name of
-            a file.
+        StoreError: The response handle is not a version of the document of `before`, the
+            version already exists, or a record, an annotation or a reading has a name that
+            is not safe as a file name.
 
     """
     handle = str(response["doc"])
@@ -353,18 +347,16 @@ def save_revision(root: Path, before: str, response: Mapping[str, JSON], text: s
 
 
 def save_annotation(root: Path, handle: str, annotation: Mapping[str, JSON]) -> None:
-    """Write the syntax annotation of a paragraph by a reader.
+    """Write a reader's syntax annotation of a paragraph.
 
-    `annotation` is the field `annotation` of a response of `syntax_put`: the
-    name of the reader, the id of the paragraph and the text. The text
-    becomes the file `syntax/<reader>/<para>.conllu` of the version. It
-    replaces an annotation of the same paragraph by the same reader. To write
-    the same annotation again changes nothing.
+    `annotation` is the `annotation` field of a `syntax_put` response: the reader name, the
+    paragraph id and the text. The text becomes the version's file
+    `syntax/<reader>/<para>.conllu`, replacing any earlier annotation of the same paragraph
+    by the same reader. Writing the same annotation again changes nothing.
 
     Raises:
-        StoreError: The text is not a handle, the workspace has no such
-            version, or the name of the reader or the id of the paragraph is
-            not safe as the name of a file.
+        StoreError: `handle` is not a valid handle, the workspace has no such version, or the
+            reader name or the paragraph id is not safe as a file name.
 
     """
     path = _annotation_path(version_dir(root, handle), annotation)
@@ -372,15 +364,15 @@ def save_annotation(root: Path, handle: str, annotation: Mapping[str, JSON]) -> 
 
 
 def load_annotations(root: Path, handle: str) -> dict[str, JSON]:
-    """Return the syntax annotations of a version, for the field `syntax` of a request.
+    """Return the syntax annotations of a version, for the `syntax` field of a request.
 
-    The result has, for each reader, the text of the annotation of each
-    paragraph. A file under `syntax` whose name is not the name of an
-    annotation is not read. Bytes that are not UTF-8 become replacement
-    characters: such a text is not a correct annotation, so it is stale.
+    The result maps every reader to the annotation text of each paragraph. A file under
+    `syntax` whose name is not a valid annotation name is ignored. Bytes that are not UTF-8
+    become replacement characters: such a text cannot be a correct annotation, so it is
+    stale.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version.
+        StoreError: `handle` is not a valid handle, or the workspace has no such version.
 
     """
     found: dict[str, dict[str, JSON]] = {}
@@ -392,15 +384,15 @@ def load_annotations(root: Path, handle: str) -> dict[str, JSON]:
 
 
 def is_reader_name(value: object) -> bool:
-    """Say whether a value is the name of a reader: safe as the name of a directory."""
+    """Return whether a value is a valid reader name, which is safe as a directory name."""
     return isinstance(value, str) and READER_NAME.fullmatch(value) is not None
 
 
 def _reading_path(directory: Path, reader: object) -> Path:
-    """Return the path of the file of the reading of a reader in the directory of a version.
+    """Return the file path of a reader's reading inside a version directory.
 
     Raises:
-        StoreError: The name of the reader is not safe as the name of a directory.
+        StoreError: The reader name is not safe as a directory name.
 
     """
     if not is_reader_name(reader):
@@ -410,29 +402,26 @@ def _reading_path(directory: Path, reader: object) -> Path:
 
 
 def save_reading(root: Path, handle: str, record: Mapping[str, JSON]) -> None:
-    """Write the record of the reading of a version by a reader.
+    """Write a reader's reading record of a version.
 
-    `record` is the field `reading` of a response of `reading_put`. It becomes
-    the file `readings/<reader>/reading.json` of the version, and it replaces
-    the earlier reading of the same reader. To write the same record again
-    changes nothing.
+    `record` is the `reading` field of a `reading_put` response. It becomes the version's
+    file `readings/<reader>/reading.json`, replacing the same reader's earlier reading.
+    Writing the same record again changes nothing.
 
     Raises:
-        StoreError: The text is not a handle, the workspace has no such
-            version, or the record does not name a reader whose name is safe
-            as the name of a directory.
+        StoreError: `handle` is not a valid handle, the workspace has no such version, or the
+            record does not name a reader whose name is safe as a directory name.
 
     """
     _write_record(_reading_path(version_dir(root, handle), _reader_of(record)), record)
 
 
 def load_reading(root: Path, handle: str, reader: str) -> dict[str, JSON] | None:
-    """Return the record of the reading of a version by a reader, or `None` if there is none.
+    """Return a reader's reading record of a version, or `None` if there is none.
 
     Raises:
-        StoreError: The text is not a handle, the workspace has no such
-            version, the name of the reader is not safe as the name of a
-            directory, or the file is not a JSON object.
+        StoreError: `handle` is not a valid handle, the workspace has no such version, the
+            reader name is not safe as a directory name, or the file is not a JSON object.
 
     """
     path = _reading_path(version_dir(root, handle), reader)
@@ -440,15 +429,14 @@ def load_reading(root: Path, handle: str, reader: str) -> dict[str, JSON] | None
 
 
 def load_readings(root: Path, handle: str) -> dict[str, JSON]:
-    """Return the records of the readings of a version, by the names of their readers.
+    """Return the reading records of a version, keyed by reader name.
 
-    The result is for the field `readings` of a request, in the order of the
-    names. A directory under `readings` whose name is not the name of a
-    reader, or that has no record, is not read.
+    The result is for the `readings` field of a request, sorted by name. A directory under
+    `readings` whose name is not a valid reader name, or that holds no record, is ignored.
 
     Raises:
-        StoreError: The text is not a handle, the workspace has no such
-            version, or a file of a reading is not a JSON object.
+        StoreError: `handle` is not a valid handle, the workspace has no such version, or a
+            reading file is not a JSON object.
 
     """
     found: dict[str, JSON] = {}
@@ -459,7 +447,7 @@ def load_readings(root: Path, handle: str) -> dict[str, JSON]:
 
 
 def _load_object(path: Path) -> dict[str, JSON]:
-    """Return the JSON object in a file of a layer.
+    """Return the JSON object in a layer file.
 
     Raises:
         StoreError: The file is not a JSON object.
@@ -476,25 +464,25 @@ def _load_object(path: Path) -> dict[str, JSON]:
 
 
 def save_intent(root: Path, handle: str, record: Mapping[str, JSON]) -> None:
-    """Write the record of the intent sheet of a version.
+    """Write the intent sheet record of a version.
 
-    `record` is the field `intent` of a response of `intent_put`. It becomes
-    the file `intent.json` of the version, and it replaces the earlier sheet.
-    To write the same record again changes nothing.
+    `record` is the `intent` field of an `intent_put` response. It becomes the version's
+    file `intent.json`, replacing the earlier sheet. Writing the same record again changes
+    nothing.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version.
+        StoreError: `handle` is not a valid handle, or the workspace has no such version.
 
     """
     _write_record(version_dir(root, handle) / "intent.json", record)
 
 
 def load_intent(root: Path, handle: str) -> dict[str, JSON] | None:
-    """Return the record of the intent sheet of a version, or `None` if there is none.
+    """Return the intent sheet record of a version, or `None` if there is none.
 
     Raises:
-        StoreError: The text is not a handle, the workspace has no such
-            version, or the file is not a JSON object.
+        StoreError: `handle` is not a valid handle, the workspace has no such version, or the
+            file is not a JSON object.
 
     """
     path = version_dir(root, handle) / "intent.json"
@@ -502,15 +490,15 @@ def load_intent(root: Path, handle: str) -> dict[str, JSON] | None:
 
 
 def load_readers(root: Path, handle: str) -> dict[str, JSON]:
-    """Return the record of each reader with a reading of a version, by the name of the reader.
+    """Return the reader record of every reader with a reading of a version, keyed by name.
 
-    The result is for the field `readers` of a request that must not hold a
-    reading: it has the field `reader` of each record, and nothing else of the
-    reading. A record with no such field gives `None`.
+    The result is for the `readers` field of a request that must not contain readings: it
+    holds the `reader` field of each reading record and nothing else from the reading. A
+    record without that field maps to `None`.
 
     Raises:
-        StoreError: The text is not a handle, the workspace has no such
-            version, or a file of a reading is not a JSON object.
+        StoreError: `handle` is not a valid handle, the workspace has no such version, or a
+            reading file is not a JSON object.
 
     """
     readings = cast("dict[str, dict[str, JSON]]", load_readings(root, handle))
@@ -521,17 +509,18 @@ def load_source(root: Path, handle: str) -> str:
     """Return the source text of a version.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version.
+        StoreError: `handle` is not a valid handle, or the workspace has no such version.
 
     """
     return (version_dir(root, handle) / "source.md").read_bytes().decode()
 
 
 def load_record(root: Path, handle: str, name: str) -> dict[str, JSON]:
-    """Return a record of a version. `name` is the name of its file without `.json`.
+    """Return the record of a version whose file is `name` plus `.json`.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version or record.
+        StoreError: `handle` is not a valid handle, or the workspace has no such version or
+            record.
 
     """
     path = version_dir(root, handle) / f"{name}.json"
@@ -542,25 +531,25 @@ def load_record(root: Path, handle: str, name: str) -> dict[str, JSON]:
 
 
 def load_version(root: Path, handle: str) -> dict[str, JSON]:
-    """Return the fields of a request that hold a version of a document.
+    """Return the request fields that hold a version of a document.
 
-    The fields are `source`, the source text, and `blocks`, the record of
-    layer L0. A subcommand that works on a version reads these two fields.
+    These are `source`, the source text, and `blocks`, the L0 record. Every subcommand that
+    works on a version reads both fields.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version.
+        StoreError: `handle` is not a valid handle, or the workspace has no such version.
 
     """
     return {"source": load_source(root, handle), "blocks": load_record(root, handle, "blocks")}
 
 
 def load_layers(root: Path, handle: str) -> dict[str, JSON]:
-    """Return the layer records of the paragraphs of a version, by the name of each record.
+    """Return the paragraph layer records of a version, keyed by record name.
 
-    These are the records of the words. The record of the blocks is not one of them.
+    These are the word records; the blocks record is not among them.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version.
+        StoreError: `handle` is not a valid handle, or the workspace has no such version.
 
     """
     paths = sorted(version_dir(root, handle).glob("p*.words.json"))
@@ -568,13 +557,11 @@ def load_layers(root: Path, handle: str) -> dict[str, JSON]:
 
 
 def load_lexicon(lexicon_dir: Path, root: Path) -> dict[str, JSON]:
-    """Return the field `lexicon` of a request: the four lexicon documents.
+    """Return the `lexicon` field of a request: the four lexicon documents.
 
-    `base` is `base.json` in `lexicon_dir`, `triggers` is `triggers.json` and
-    `house` is `house.json` in the same directory, and `local` is
-    `lexicon/local.json` in the workspace `root`. A document other than the
-    base document that does not exist is `None`. This function does not read
-    the content of a document.
+    `base`, `triggers` and `house` are `base.json`, `triggers.json` and `house.json` in
+    `lexicon_dir`; `local` is `lexicon/local.json` in the workspace `root`. A missing
+    document other than `base` is `None`. The content of the documents is not checked.
 
     Raises:
         StoreError: The base lexicon does not exist.
@@ -596,14 +583,14 @@ def load_lexicon(lexicon_dir: Path, root: Path) -> dict[str, JSON]:
 
 
 def load_profile(profiles_dir: Path, name: str) -> dict[str, JSON]:
-    """Return the document of a profile: the file `<name>.json` in `profiles_dir`.
+    """Return a profile document: the file `<name>.json` in `profiles_dir`.
 
-    The result is for the field `profile` of a request. This function does
-    not read the content of the document.
+    The result is for the `profile` field of a request. The content of the document is not
+    checked beyond being a JSON object.
 
     Raises:
-        StoreError: The directory has no profile with this name, or the file
-            is not a JSON object.
+        StoreError: No profile in the directory has this name, or the file is not a JSON
+            object.
 
     """
     path = profiles_dir / f"{name}.json"
@@ -627,13 +614,13 @@ def load_profile(profiles_dir: Path, name: str) -> dict[str, JSON]:
 
 
 def load_profiles(profiles_dir: Path) -> list[JSON]:
-    """Return the document of each profile of `profiles_dir`, in the order of the names.
+    """Return every profile document in `profiles_dir`, sorted by name.
 
-    The result is for the field `profiles` of a request. A file whose name is
-    not the name of a profile is no profile.
+    The result is for the `profiles` field of a request. A file whose name is not a valid
+    profile name is ignored.
 
     Raises:
-        StoreError: A file of a profile is not a JSON object.
+        StoreError: A profile file is not a JSON object.
 
     """
     names = sorted(
@@ -643,15 +630,15 @@ def load_profiles(profiles_dir: Path) -> list[JSON]:
 
 
 def save_local_lexicon(root: Path, document: JSON) -> None:
-    """Write the local lexicon of the workspace `root`: the file `lexicon/local.json`."""
+    """Write the local lexicon of the workspace `root` to `lexicon/local.json`."""
     _write_record(root / "lexicon" / "local.json", document)
 
 
 def save_source(root: Path, key: str, text: str) -> None:
-    """Write the registered text of a source: the file `sources/<key>.txt` of the workspace.
+    """Write the registered text of a source to the workspace file `sources/<key>.txt`.
 
     Raises:
-        StoreError: The key is not safe as the name of a file.
+        StoreError: The key is not safe as a file name.
 
     """
     if SOURCE_KEY.fullmatch(key) is None:
@@ -661,10 +648,10 @@ def save_source(root: Path, key: str, text: str) -> None:
 
 
 def load_sources(root: Path) -> dict[str, JSON]:
-    """Return the registered source texts of the workspace: for the key of each source, its text.
+    """Return the registered source texts of the workspace, keyed by citation key.
 
-    A file whose name is no citation key and `.txt` is no source text. The
-    texts are in the order of their keys.
+    A `.txt` file whose name is not a valid citation key is ignored. The texts are sorted by
+    key.
     """
     texts: dict[str, JSON] = {}
     for path in sorted((root / "sources").glob("*.txt")):
@@ -689,12 +676,12 @@ def load_common_words(lexicon_dir: Path) -> list[JSON]:
 
 
 def load_log(root: Path, handle: str) -> list[JSON]:
-    """Return the records of the findings log of a version, in the order of the file.
+    """Return the findings-log records of a version, in file order.
 
-    A version with no findings log has no record.
+    A version without a findings log has no records.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version.
+        StoreError: `handle` is not a valid handle, or the workspace has no such version.
 
     """
     path = version_dir(root, handle) / "findings.jsonl"
@@ -707,7 +694,7 @@ def append_log(root: Path, handle: str, records: Sequence[JSON]) -> None:
     """Append records to the findings log of a version. The log only grows.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version.
+        StoreError: `handle` is not a valid handle, or the workspace has no such version.
 
     """
     if records:
@@ -716,14 +703,14 @@ def append_log(root: Path, handle: str, records: Sequence[JSON]) -> None:
 
 
 PROOF_ID = re.compile(r"[0-9a-f]{64}")
-"""The form of the id of a proof file: a SHA-256 in lower-case hexadecimal."""
+"""Pattern of a proof file id: a SHA-256 in lower-case hexadecimal."""
 
 
 def proof_record(proof: str, run: prover.Run, *, budget: float, version: str) -> dict[str, JSON]:
-    """Return the record of a run of Lean on a proof file, for the workspace.
+    """Return the workspace record of a run of Lean on a proof file.
 
-    `proof` is the id of the file, `budget` is the number of seconds that the
-    run had, and `version` is the version of the server that made the run.
+    `proof` is the id of the file, `budget` is the number of seconds the run had, and
+    `version` is the version of the server that made the run.
     """
     return {
         "schema": SCHEMA,
@@ -737,15 +724,15 @@ def proof_record(proof: str, run: prover.Run, *, budget: float, version: str) ->
 
 
 def save_proof(root: Path, handle: str, record: Mapping[str, JSON], source: str) -> None:
-    """Write the record of a run of Lean on a proof file of a document, and the file.
+    """Write a proof file of a document and the record of a run of Lean on it.
 
-    The record becomes the file `proofs/<id>.json` of the document of
-    `handle`, and the text `source` of the proof file becomes
-    `proofs/<id>.lean`. A later run of the same file replaces the record.
+    The record becomes the file `proofs/<id>.json` of the document of `handle`, and the text
+    of the proof file, `source`, becomes `proofs/<id>.lean`. A later run of the same file
+    replaces the record.
 
     Raises:
-        StoreError: The text is not a handle, the workspace has no such
-            version, or the id of the record is not a SHA-256.
+        StoreError: `handle` is not a valid handle, the workspace has no such version, or the
+            record id is not a SHA-256.
 
     """
     directory = version_dir(root, handle).parent / "proofs"
@@ -758,17 +745,16 @@ def save_proof(root: Path, handle: str, record: Mapping[str, JSON], source: str)
 
 
 def load_proofs(root: Path, handle: str, *, version: str, budget: float) -> dict[str, JSON]:
-    """Return the runs of the proof files of a document, by the ids of the files.
+    """Return the runs of a document's proof files, keyed by file id.
 
-    The result is for the field `proofs` of a request: each run has the
-    fields `elaborated`, `axioms` and `stopped`. Two sorts of runs are not in
-    it, so that the server runs their proof files again: a run of another
-    version of the server than `version`, and a run that used its time with a
-    budget smaller than `budget`. A file that is no record of a run is not
-    read.
+    The result is for the `proofs` field of a request: each run has the fields
+    `elaborated`, `axioms` and `stopped`. Two kinds of run are left out, so that the server
+    runs their proof files again: a run made by a server version other than `version`, and
+    a run that hit its time limit with a budget smaller than `budget`. A file that is not a
+    run record is ignored.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version.
+        StoreError: `handle` is not a valid handle, or the workspace has no such version.
 
     """
     found: dict[str, JSON] = {}
@@ -791,20 +777,20 @@ def load_proofs(root: Path, handle: str, *, version: str, budget: float) -> dict
 
 
 CERTIFICATE = "Cert.lean"
-"""The name of the certificate file of a version, in the directory `cert/` of the version."""
+"""Name of a version's certificate file, in the version's `cert/` directory."""
 
 JOB_RECORD = "job.json"
-"""The name of the file with the record of the job that runs Lean on the certificate file."""
+"""Name of the file that holds the record of the job that runs Lean on the certificate file."""
 
 JOB_RUN = "run.json"
-"""The name of the file with the end of the run of Lean on the certificate file."""
+"""Name of the file that holds the outcome of Lean's run on the certificate file."""
 
 JOB_CERTIFICATE = "certificate.json"
-"""The name of the file with the certificate of the document."""
+"""Name of the file that holds the document's certificate."""
 
 JOB = re.compile(rf"(?P<handle>{HANDLE.pattern})#[0-9a-f]{{8}}")
-"""A job handle: the handle of a version, `#` and the first 8 digits of the SHA-256 of the
-certificate file."""
+"""Pattern of a job handle: a version handle, `#` and the first 8 hex digits of the SHA-256
+of the certificate file."""
 
 
 def save_certificate(  # noqa: PLR0913 - the files of a certificate
@@ -816,23 +802,21 @@ def save_certificate(  # noqa: PLR0913 - the files of a certificate
     *,
     record: JSON = None,
 ) -> Path:
-    """Write the certificate file of a version, and return its path.
+    """Write a version's certificate file and return its path.
 
-    The text `source` becomes the file `cert/Cert.lean` of the version of
-    `handle`. The file reads the files of the version, the documents of the
-    lexicon and the documents of the profiles: each document of `lexicon`
-    that is not `None` becomes the file `cert/lexicon/<name>.json`, and each
-    document of `profiles` becomes the file `cert/profiles/<name>.json`, with
-    the name of the profile. So the directory holds the lexicon and the
-    profiles that the certificate is for. `record` is the record of the job
-    that runs Lean on the file: it becomes the file `cert/job.json`. A
-    certificate that the version had before is removed with each of its
-    files: the end of the run of its job, and the certificate of the document.
+    The text `source` becomes the file `cert/Cert.lean` of the version of `handle`. The
+    certificate file reads the version's files, the lexicon documents and the profile
+    documents, so the directory also keeps a copy of the lexicon and the profiles that the
+    certificate is for: every document of `lexicon` that is not `None` becomes
+    `cert/lexicon/<name>.json`, and every document of `profiles` becomes
+    `cert/profiles/<name>.json`, named after the profile. `record` is the record of the job
+    that runs Lean on the file, and becomes `cert/job.json`. Any earlier certificate of the
+    version is removed with all its files, including the outcome of its job's run and the
+    document's certificate.
 
     Raises:
-        StoreError: The text is not a handle, the workspace has no such
-            version, or a profile has a name that is not safe as the name of
-            a file.
+        StoreError: `handle` is not a valid handle, the workspace has no such version, or a
+            profile name is not safe as a file name.
 
     """
     directory = version_dir(root, handle) / "cert"
@@ -858,20 +842,19 @@ def save_certificate(  # noqa: PLR0913 - the files of a certificate
 
 
 def _optional_object(path: Path) -> dict[str, JSON] | None:
-    """Return the JSON object of a file, or `None` if the file does not exist."""
+    """Return the JSON object in a file, or `None` if the file does not exist."""
     return _load_object(path) if path.is_file() else None
 
 
 def load_job(
     root: Path, job: str
 ) -> tuple[str | None, dict[str, JSON] | None, dict[str, JSON] | None]:
-    """Return what the workspace has for a job handle.
+    """Return what the workspace holds for a job handle.
 
-    The result is the handle of the version of the job, the record of the
-    last job of this version (`cert/job.json`), and the end of the run of
-    Lean for this record (`cert/run.json`). A text that is no job handle has
-    none of them, and a version with no certificate file has no record. The
-    executable says what is wrong with such a call.
+    The result is the handle of the job's version, the record of the version's latest job
+    (`cert/job.json`), and the outcome of Lean's run for that record (`cert/run.json`). A
+    text that is not a job handle yields none of them, and a version without a certificate
+    file has no record. The executable reports what is wrong with such a call.
 
     Raises:
         StoreError: The workspace has no such version.
@@ -889,20 +872,20 @@ def load_job(
 
 
 def save_run(root: Path, handle: str, run: JSON) -> None:
-    """Write the end of the run of Lean on the certificate file of a version.
+    """Write the outcome of Lean's run on a version's certificate file.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version.
+        StoreError: `handle` is not a valid handle, or the workspace has no such version.
 
     """
     _write_record(version_dir(root, handle) / "cert" / JOB_RUN, run)
 
 
 def save_certificate_record(root: Path, handle: str, certificate: JSON) -> None:
-    """Write the certificate of a version: the file `cert/certificate.json`.
+    """Write a version's certificate to `cert/certificate.json`.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version.
+        StoreError: `handle` is not a valid handle, or the workspace has no such version.
 
     """
     _write_record(version_dir(root, handle) / "cert" / JOB_CERTIFICATE, certificate)

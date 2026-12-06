@@ -4,9 +4,9 @@ import Baroco.Logic.Search
 /-!
 # Random tests of the logic
 
-The specification, section 17.1: `propValid` and the search for countermodels
-are compared with brute-force enumeration, on random forms over at most three
-letters and domains of at most two things.
+`propValid` and the search for countermodels are compared with brute-force
+enumeration, on random forms over at most three letters and domains of at most
+two things.
 
 The forms come from a fixed rule (a linear congruential generator), so each
 run of the tests reads the same forms. The enumeration is that of the finite

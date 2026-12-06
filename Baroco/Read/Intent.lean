@@ -3,28 +3,27 @@ import Baroco.Read.Place
 import Baroco.Sort
 
 /-!
-# The intent sheet
+# Intent sheets
 
-The intent sheet is the statement of the author of what a text is to say (the
-specification, section 9.3): the thesis, the claims and what supports each
-of them, what some words refer to, the opponents whose views the text gives,
-and the senses of terms. The side of the author gives the sheet at any level
-of detail, so each part is optional. A blind reader never sees the sheet. The
-comparison of the sheet with a reading shows where the text does not say to
-a reader what the author wants it to say.
+The intent sheet is the author's own statement of what a text should say: the
+thesis, the claims and what supports each, what certain words refer to, the
+opponents whose views the text presents, and the senses of terms. The author's
+side may fill in the sheet at any level of detail, so every part is optional.
+A blind reader never sees the sheet. Comparing the sheet with a reading shows
+where the text fails to tell a reader what the author meant.
 
-A sheet names claims by id, and it names words by place. The checks
-`READ-INTENT-*` make sure that each name names something:
+A sheet names claims by id and words by place. The `READ-INTENT-*` checks make
+sure every name refers to something:
 
-* `READ-INTENT-ID`: an id names one claim, or one opponent;
-* `READ-INTENT-RESOLVE`: a claim is supported by other claims of the sheet, an
-  opponent has paragraphs of the document, and a referent is for an
-  obligation of the kind `REF` of the document;
-* `READ-INTENT-SPAN`: the words of the thesis, of a claim and of a referent are
-  words of a paragraph of the document.
+* `READ-INTENT-ID`: each id names exactly one claim or one opponent;
+* `READ-INTENT-RESOLVE`: a claim is supported only by other claims in the
+  sheet, an opponent's paragraphs exist in the document, and every referent
+  belongs to a `REF` obligation of the document;
+* `READ-INTENT-SPAN`: the words of the thesis, of each claim and of each
+  referent lie in a paragraph of the document.
 
-Each finding is an error. It rests on the layer of no reader: the sheet is
-the word of the author.
+Every finding is an error. None rests on a reader's layer, because the sheet
+is the author's word.
 -/
 
 namespace Baroco.Read
@@ -35,31 +34,31 @@ open Baroco.Oblig
 
 /-- The thesis of a text, as its author states it. -/
 structure Thesis where
-  /-- The thesis in the words of the author. -/
+  /-- The thesis in the author's words. -/
   gloss : String
-  /-- The words of the text that state the thesis, if the author names them. The name on the
-  wire is `at`. -/
+  /-- The words of the text that state the thesis, if the author names them. Wire name:
+  `at`. -/
   place : Option Place := none
   deriving DecidableEq, Repr
 
 /-- A claim of a text, as its author states it. -/
 structure Claim where
-  /-- The id of the claim, if another claim names it as its support. -/
+  /-- Id of the claim, needed only if another claim cites it as support. -/
   id : Option String := none
-  /-- The claim in the words of the author. -/
+  /-- The claim in the author's words. -/
   gloss : String
-  /-- The words of the text that make the claim, if the author names them. The name on the
-  wire is `at`. -/
+  /-- The words of the text that make the claim, if the author names them. Wire name:
+  `at`. -/
   place : Option Place := none
-  /-- The ids of the claims that support this claim. -/
+  /-- Ids of the claims that support this one. -/
   supportedBy : List String := []
   deriving DecidableEq, Repr
 
-/-- An opponent: somebody whose view the text gives and does not hold. -/
+/-- An opponent: someone whose view the text presents without holding it. -/
 structure Opponent where
-  /-- The id of the opponent, such as `humean`. -/
+  /-- Id of the opponent, such as `humean`. -/
   id : String
-  /-- The paragraphs that give the view of the opponent. -/
+  /-- The paragraphs that present the opponent's view. -/
   paras : List ParaId
   deriving DecidableEq, Repr
 
@@ -69,27 +68,27 @@ structure Intent where
   thesis : Option Thesis := none
   /-- The claims. -/
   claims : List Claim := []
-  /-- What some words refer to: for the key of an obligation of the kind `REF`, the words of
-  the antecedent. -/
+  /-- What certain words refer to: the key of a `REF` obligation, with the words of its
+  antecedent. -/
   referents : List (Key × Place) := []
   /-- The opponents. -/
   opponents : List Opponent := []
-  /-- The senses of terms: for a term, a note of the author. -/
+  /-- The senses of terms: each term with the author's note on it. -/
   terms : List (String × String) := []
   deriving DecidableEq, Repr
 
 namespace Intent
 
-/-- The numbers of the parts of a sheet, as text: `a thesis, 2 claims, 1 referent, 1 opponent,
+/-- Counts of the parts of a sheet, as text: `a thesis, 2 claims, 1 referent, 1 opponent,
 0 terms`. -/
 def sizeText (intent : Intent) : String :=
   s!"{if intent.thesis.isSome then "a" else "no"} thesis, " ++
   s!"{counted intent.claims.length "claim"}, {counted intent.referents.length "referent"}, " ++
   s!"{counted intent.opponents.length "opponent"}, {counted intent.terms.length "term"}"
 
-/-- The paragraphs whose words a sheet names: those of the places of the thesis, of the
-claims and of the referents, and those of the obligations of the referents, in the order of
-their numbers. The sheet depends on the text of each of them. -/
+/-- Paragraphs whose words a sheet names, in numeric order: those of the places of the thesis,
+the claims and the referents, and those of the referents' obligations. The sheet depends on
+the text of each of them. -/
 def namedParas (intent : Intent) : List ParaId :=
   let found :=
     (intent.thesis.bind (·.place)).toList.map (·.para) ++
@@ -97,19 +96,19 @@ def namedParas (intent : Intent) : List ParaId :=
     intent.referents.flatMap fun (key, place) => [key.para, place.para]
   sortBy (fun first second => first.number < second.number) found.eraseDups
 
-/-- A finding of a check of the form of a sheet. -/
+/-- A finding of one of the form checks of a sheet. -/
 private def fault (check : String) (place : Option Place) (message : String)
     (evidence : List (String × Datum)) (repair : String) : Finding :=
   { check, severity := .error, place, message, evidence, repairs := [repair] }
 
-/-- The name of a claim in a message, and the evidence that names it: the id of the claim, or
-its number in the sheet from 1 if it has no id. -/
+/-- How a message names a claim, and the evidence entry that identifies it: the claim's id,
+or, if it has none, its position in the sheet counting from 1. -/
 private def claimName (claim : Claim) (index : Nat) : String × (String × Datum) :=
   match claim.id with
   | some id => (s!"The claim \"{id}\"", ("claim", .text id))
   | none => (s!"The claim {index + 1}", ("claim", .count (index + 1)))
 
-/-- The findings of `READ-INTENT-ID`: an id that names more than one claim, or more than one
+/-- Reports `READ-INTENT-ID` for every id shared by more than one claim or more than one
 opponent. -/
 private def idFindings (intent : Intent) : List Finding :=
   let repeated (what : String) (ids : List String) : List Finding :=
@@ -122,10 +121,10 @@ private def idFindings (intent : Intent) : List Finding :=
   repeated "claim" (intent.claims.filterMap (·.id)) ++
   repeated "opponent" (intent.opponents.map (·.id))
 
-/-- The findings of `READ-INTENT-RESOLVE`: a support that is no claim of the sheet or that is
-the claim itself, a paragraph of an opponent that the document does not have, and a referent
-for an obligation that the document does not have. `refs` are the keys of the obligations of
-the kind `REF` of the document. -/
+/-- Reports `READ-INTENT-RESOLVE` for a support that is not a claim of the sheet or is the
+claim itself, an opponent's paragraph that the document lacks, and a referent for an
+obligation that the document lacks. `refs` are the keys of the document's `REF`
+obligations. -/
 private def resolveFindings (sizes : List (ParaId × Nat)) (refs : List Key) (intent : Intent) :
     List Finding :=
   let ids := intent.claims.filterMap (·.id)
@@ -160,16 +159,16 @@ private def resolveFindings (sizes : List (ParaId × Nat)) (refs : List Key) (in
         "Call obligations with the kind REF for the ids of the obligations, and correct the id."
   ofClaims ++ ofOpponents ++ ofReferents
 
-/-- The finding of `READ-INTENT-SPAN` for a place of the thing `subject`, if the place is no
-place of the document. `named` is the evidence that names the thing. -/
+/-- Reports `READ-INTENT-SPAN` if the place of `subject` lies outside the document. `named` is
+the evidence that identifies the subject. -/
 private def spanFinding (sizes : List (ParaId × Nat)) (subject : String)
     (named : List (String × Datum)) (place : Place) : Option Finding :=
   (placeProblem sizes place).map fun text =>
     fault "READ-INTENT-SPAN" none s!"{subject} has {text}" (named ++ placeEvidence place)
       placeRepair
 
-/-- The findings of `READ-INTENT-SPAN`: the words of the thesis, of a claim or of a referent
-that are no words of a paragraph of the document. -/
+/-- Reports `READ-INTENT-SPAN` for the thesis, a claim or a referent whose words do not lie in
+a paragraph of the document. -/
 private def spanFindings (sizes : List (ParaId × Nat)) (intent : Intent) : List Finding :=
   ((intent.thesis.bind (·.place)).bind (spanFinding sizes "The thesis" [])).toList ++
   (intent.claims.zipIdx.filterMap fun (claim, index) =>
@@ -179,32 +178,31 @@ private def spanFindings (sizes : List (ParaId × Nat)) (intent : Intent) : List
     spanFinding sizes s!"The referent for {key.toString}" [("obligation", .text key.toString)]
       place)
 
-/-- The findings of the checks `READ-INTENT-*` for a sheet about a document with the blocks
-`blocks`. `refs` are the keys of the obligations of the kind `REF` of the document. A sheet
-with no finding is well-formed. -/
+/-- Runs the `READ-INTENT-*` checks on a sheet about the document made of `blocks`. `refs` are
+the keys of the document's `REF` obligations. A sheet with no finding is well-formed. -/
 def validate (intent : Intent) (blocks : List Block) (refs : List Key) : List Finding :=
   let sizes := sizesOf blocks
   idFindings intent ++ resolveFindings sizes refs intent ++ spanFindings sizes intent
 
 end Intent
 
-/-- A stored intent sheet: a sheet, and the stamp of each paragraph whose words it names. -/
+/-- An intent sheet as stored, with the stamp of every paragraph whose words it names. -/
 structure StoredIntent where
   /-- The sheet. -/
   intent : Intent
-  /-- For a paragraph, the SHA-256 of its text when the server stored the sheet. -/
+  /-- For each named paragraph, the SHA-256 of its text when the server stored the sheet. -/
   stamps : List (ParaId × String)
   deriving DecidableEq, Repr
 
-/-- A sheet with the stamp of each paragraph whose words it names. `stampOf` gives the stamp
-of a paragraph of the document. -/
+/-- Stamps every paragraph whose words a sheet names. `stampOf` returns the stamp of a
+paragraph of the document. -/
 def Intent.stamped (intent : Intent) (stampOf : ParaId → Option String) : StoredIntent :=
   { intent, stamps := intent.namedParas.filterMap fun para => (stampOf para).map (para, ·) }
 
-/-- The sheet without the places in the paragraphs `stale`, and without the paragraphs `gone`
-of the opponents. A thesis or a claim keeps its gloss and loses its place: the author still
-means it. A referent goes if its word or its antecedent is in a stale paragraph. An opponent
-with no paragraph goes. -/
+/-- Removes from a sheet the places in the `stale` paragraphs, and the `gone` paragraphs from
+the opponents. A thesis or claim keeps its gloss but loses its place, since the author still
+means it. A referent goes if its word or its antecedent lies in a stale paragraph. An
+opponent left with no paragraph goes. -/
 def Intent.without (intent : Intent) (stale gone : List ParaId) : Intent :=
   let kept (place : Option Place) : Option Place :=
     place.filter fun found => !stale.contains found.para
@@ -217,10 +215,10 @@ def Intent.without (intent : Intent) (stale gone : List ParaId) : Intent :=
       let paras := opponent.paras.filter (!gone.contains ·)
       if paras.isEmpty then none else some { opponent with paras } }
 
-/-- The part of a stored sheet that is current for a document, and the paragraphs that are
-stale for the sheet, in the order of their numbers. A paragraph whose words the sheet names
-is stale if the document has no such paragraph, or if its stamp is not the stamp of the
-record. A paragraph of an opponent is stale if the document has no such paragraph. -/
+/-- Splits a stored sheet into the part that is current for a document and the paragraphs
+that are stale for it, in numeric order. A paragraph whose words the sheet names is stale if
+the document lacks it or its stamp differs from the stored one. An opponent's paragraph is
+stale if the document lacks it. -/
 def StoredIntent.current (stored : StoredIntent) (stampOf : ParaId → Option String) :
     Intent × List ParaId :=
   let stale := stored.intent.namedParas.filter fun para =>
@@ -232,8 +230,8 @@ def StoredIntent.current (stored : StoredIntent) (stampOf : ParaId → Option St
   (stored.intent.without stale gone,
    sortBy (fun first second => first.number < second.number) (stale ++ gone).eraseDups)
 
-/-- The line of text about the intent sheet of a version: no sheet, or the numbers of the
-parts of the current part of the stored sheet, with the paragraphs that are stale for it. -/
+/-- The status line for the intent sheet of a version: either no sheet, or the part counts of
+the current sheet followed by the paragraphs that are stale for it. -/
 def sheetLine : Option (Intent × List ParaId) → String
   | none => "Intent sheet: none."
   | some (intent, stale) =>

@@ -10,47 +10,43 @@ import Baroco.Wire.Proofs
 import Baroco.Wire.Reading
 
 /-!
-# The subcommand `doc_status`
+# The `doc_status` subcommand
 
-`doc_status` says where the work on a version of a document is: the layers
-that each paragraph has, the layers that are stale, the number of findings
-of each tier with the number of open findings, and the call to make next.
+`doc_status` reports how far work on a version of a document has got: the layers that each
+paragraph has, the layers that are stale, the number of findings in each tier with the number
+still open, and the call to make next.
 
-A layer record has a stamp: the SHA-256 of the text that it depends on. The
-record of the words of a paragraph has the stamp of the text of the
-paragraph. A record with another stamp is stale: it is the record of another
-text, and it takes no part in a check.
+A layer record carries a stamp: the SHA-256 of the text it depends on. The record of a
+paragraph's words carries the stamp of the paragraph's text. A record with a different stamp is
+stale: it describes another text, and it takes no part in a check.
 
-A syntax annotation of a paragraph is the work of a reader, and it has no
-stamp. It is current if it is a correct annotation of the words of the
-paragraph, and stale if it is not. A reader who gave an annotation of some
-paragraph has the state `absent` for each other paragraph with a word.
+A syntax annotation is a reader's work and carries no stamp. It is current if it is a correct
+annotation of the paragraph's words, and stale otherwise. A reader who annotated any paragraph
+is `absent` for every other paragraph that has words.
 
-A reading of a reader reads the paragraphs in which it has a unit or an
-answer. It is current for such a paragraph if it answers each obligation of
-the paragraph, and open if an obligation has no answer. A paragraph whose
-text is another text than the stored reading read is stale for the reading.
-A reading has the state `absent` for each other paragraph with a word, which
-is no gap: a reader can read a part of a document.
+A reading covers the paragraphs in which it has a unit or an answer. It is current for such a
+paragraph if it answers every obligation of the paragraph, and open if an obligation has no
+answer. A paragraph whose text differs from the text that the stored reading read is stale for
+that reading. A reading is `absent` for every other paragraph that has words; this is not a
+gap, since a reader may read only part of a document.
 
-A gap in a layer comes before the findings: the next call is `doc_revise` for
-a record of the words that is not current, then `syntax_put` for an annotation
-of a reader that is not current, then `reading_put` for a paragraph that is
-stale or open for a reading, then `report` for an open finding.
+Gaps in the layers come before findings. The next call is `doc_revise` if a words record is not
+current, then `syntax_put` if a reader's annotation is not current, then `reading_put` if a
+paragraph is stale or open for a reading, then `check` (tier T4) if a reading has a proof file
+with no run, then `report` if a finding is open.
 
-The findings are counted by tier. Tier T0 has the findings that need no
-annotation. Tier T1 has the findings of the validation of the annotations,
-and those of the rules that need the syntax layer; the response has this tier
-if the version has a current annotation. Tier T2 has the findings of the
-readings, and those of the style rules that need a reading; the response has
-this tier if the version has a reading. A finding of a style rule that a
-reading refines is in the tier of its rule. Tier T3
-has the findings of the checks of the coherence of the text for a profile;
-the response has this tier if the request has a profile and the version has
-a reading.
+Findings are counted by tier. Tier T0 holds the findings that need no annotation. Tier T1 holds
+the findings from validating the annotations and those of the rules that need the syntax layer;
+the response includes this tier if the version has a current annotation. Tier T2 holds the
+findings of the readings and those of the style rules that need a reading; the response includes
+this tier if the version has a reading. A finding of a style rule that a reading refines belongs
+to its rule's tier. Tier T3 holds the coherence findings for a profile; the response includes
+this tier if the request carries a profile and the version has a reading. Tier T4 holds the
+validity findings, computed with the proof-file runs in `proofs`; the response includes this
+tier if a well-formed reading has forms.
 
-The request can hold the registered source texts in the field `sources`, for
-the rule `STY-Q02` (see `style_check`).
+The request may carry the registered source texts in `sources`, for the rule `STY-Q02` (see
+`style_check`).
 -/
 
 namespace Baroco.Command
@@ -58,32 +54,32 @@ namespace Baroco.Command
 open Lean (Json)
 open Baroco.Source
 
-/-- The state of a layer record of a paragraph. -/
+/-- State of a paragraph's layer record. -/
 inductive LayerState where
-  /-- The record has the stamp of the text of the paragraph. -/
+  /-- The record carries the stamp of the paragraph's text. -/
   | current
-  /-- The record has another stamp: it is the record of another text. -/
+  /-- The record carries a different stamp: it describes another text. -/
   | stale
-  /-- The reading of a reader has an obligation with no answer in the paragraph. The name on
+  /-- The reader's reading leaves an obligation in the paragraph without an answer. The name on
   the wire is `open`. -/
   | incomplete
   /-- The version has no such record. -/
   | absent
   deriving DecidableEq, Repr
 
-/-- The name of a state on the wire and in a text. -/
+/-- Name of a state on the wire and in response text. -/
 def LayerState.name : LayerState → String
   | .current => "current"
   | .stale => "stale"
   | .incomplete => "open"
   | .absent => "absent"
 
-/-- The ending of the name of the record of the words of a paragraph. -/
+/-- Suffix of the name of a paragraph's words record. -/
 private def wordsEnding : String := ".words"
 
-/-- The stamps of the records of the words in the field `records` of a request: the
-paragraph and the stamp of each record. A request with no such field has no record. A
-record must be the record of the words of a paragraph of the document. -/
+/-- Parses the words records in the `records` field of a request and returns each record's
+paragraph and stamp. A request without the field has no records. Every record must be the words
+record of a paragraph of the document. -/
 private def wordStamps (fields : Wire.Fields) (document : Wire.Document) :
     Wire.Decoded (List (ParaId × String)) :=
   match fields.optional "records" with
@@ -103,15 +99,15 @@ private def wordStamps (fields : Wire.Fields) (document : Wire.Document) :
           s!"{", ".intercalate (document.blocks.map (·.id.toString))}."⟩
       pure (id, ← (← (← record.anyObject).required "sha").string)
 
-/-- The state of the record of the words of a block, where `stamps` holds the stamp of each
-record of the version. -/
+/-- State of a block's words record, where `stamps` holds the stamp of every words record of
+the version. -/
 private def wordsState (stamps : List (ParaId × String)) (block : Block) : LayerState :=
   match stamps.lookup block.id with
   | none => .absent
   | some stamp => if stamp == Wire.sha256Chars block.text then .current else .stale
 
-/-- The line of text about a layer with the name `label`: the paragraphs of each state that
-is not `current`, or the statement that each paragraph has a current record. -/
+/-- The line about the layer named `label`: the paragraphs in each state other than `current`,
+or a statement that every paragraph has a current record. -/
 private def layerLine (label : String) (states : List (ParaId × LayerState)) : String :=
   let named (state : LayerState) : List String :=
     match (states.filter (·.2 == state)).map (·.1.toString) with
@@ -121,9 +117,9 @@ private def layerLine (label : String) (states : List (ParaId × LayerState)) : 
   | [] => s!"{label}: current for each paragraph."
   | faults => s!"{label}: {"; ".intercalate faults}."
 
-/-- The state of the layer of syntax: for each reader with an annotation, in the order of
-the names, the state of the annotation of each block that has a word. `stored` holds the
-annotations of the version, and `layer` holds those of them that are current. -/
+/-- State of the syntax layer: for every reader with an annotation, in name order, the state of
+that reader's annotation of each block that has words. `stored` holds the version's annotations,
+and `layer` holds the current ones among them. -/
 private def syntaxStates (stored : List Wire.Annotation) (layer : List Wire.Current)
     (blocks : List Block) : List (String × List (ParaId × LayerState)) :=
   let has {α : Type} (found : List α) (key : α → String × ParaId) (reader : String)
@@ -137,12 +133,11 @@ private def syntaxStates (stored : List Wire.Annotation) (layer : List Wire.Curr
        then .stale
        else .absent))
 
-/-- The tier of a finding. Tier T4 has the findings of the checks of the validity of the
-steps. Tier T3 has the findings of the checks of the coherence of a text. Tier T2 has the other findings of the readings, those of their comparisons, and those
-of the style rules that need a reading. Tier T1 has the findings of the validation of an
-annotation, the words to which two annotations give two heads (`DIFF-ATTACH`), and the
-findings of the other rules that need the syntax layer. Each other finding of this build is
-of tier T0. -/
+/-- Tier of a finding. T4 holds the validity findings for steps, and T3 the coherence findings.
+T2 holds the other findings of the readings, those of their comparisons, and those of the style
+rules that need a reading. T1 holds the findings from validating an annotation, the words to
+which two annotations give different heads (`DIFF-ATTACH`), and the findings of the other rules
+that need the syntax layer. Every other finding is in T0. -/
 private def tierOf (finding : Report.Finding) : String :=
   let needs (layer : Style.Needs) : Bool :=
     (Style.rules.find? (·.id == finding.check)).any (·.needs.contains layer)
@@ -153,9 +148,8 @@ private def tierOf (finding : Report.Finding) : String :=
   else if finding.check.startsWith "SYN-" || needs .syntax then "T1"
   else "T0"
 
-/-- The state of the layer of the readings: for each reading, in the order of the names of
-the readers, the state of each block that has a word. `found` has the obligations of the
-document. -/
+/-- State of the reading layer: for every reading, in order of reader name, its state for each
+block that has words. `found` holds the document's obligations. -/
 private def readingStates (readings : List (Read.Reading × List ParaId)) (found : Oblig.Asked)
     (blocks : List Block) : List (String × List (ParaId × LayerState)) :=
   readings.map fun (reading, stale) =>
@@ -169,34 +163,34 @@ private def readingStates (readings : List (Read.Reading × List ParaId)) (found
        else if unanswered.contains block.id then .incomplete
        else .current))
 
-/-- The lines of text about the layer of the readings: one line for each reader, or one line
-that says that the version has no reading. -/
+/-- Lines about the reading layer: one per reader, or a single line saying that the version has
+no reading. -/
 private def readingLines (readers : List (String × List (ParaId × LayerState))) : List String :=
   if readers.isEmpty then ["Layer reading: no reading."]
   else readers.map fun (reader, states) => layerLine s!"Layer reading of the reader {reader}" states
 
-/-- The first paragraph that is stale or open for a reading, in the order of the readers and
-then of the paragraphs: the reader, the paragraph and the state. -/
+/-- The first paragraph that is stale or open for a reading, taking readers in order and then
+paragraphs. Returns the reader, the paragraph and the state. -/
 private def readingGap (readers : List (String × List (ParaId × LayerState))) :
     Option (String × ParaId × LayerState) :=
   readers.findSome? fun (reader, states) =>
     (states.find? fun (_, state) => state == .stale || state == .incomplete).map
       fun (para, state) => (reader, para, state)
 
-/-- The lines of text about the layer of syntax: one line for each reader, or one line that
-says that the version has no annotation. -/
+/-- Lines about the syntax layer: one per reader, or a single line saying that the version has
+no annotation. -/
 private def syntaxLines (readers : List (String × List (ParaId × LayerState))) : List String :=
   if readers.isEmpty then ["Layer syntax: no annotation."]
   else readers.map fun (reader, states) => layerLine s!"Layer syntax of the reader {reader}" states
 
-/-- The first annotation that is not current, in the order of the readers and then of the
-paragraphs: the reader, the paragraph and the state. -/
+/-- The first annotation that is not current, taking readers in order and then paragraphs.
+Returns the reader, the paragraph and the state. -/
 private def syntaxGap (readers : List (String × List (ParaId × LayerState))) :
     Option (String × ParaId × LayerState) :=
   readers.findSome? fun (reader, states) =>
     (states.find? (·.2 != .current)).map fun (para, state) => (reader, para, state)
 
-/-- The subcommand `doc_status`. -/
+/-- The `doc_status` subcommand. -/
 def docStatus : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     ("doc" :: "lexicon" :: "log" :: "records" :: "syntax" :: "readings" :: "intent" ::
@@ -221,8 +215,8 @@ def docStatus : Wire.Handler := fun request => do
   let read := readingStates readings found document.blocks
   let sheet := Wire.currentIntent document.blocks (← fields.storedIntent)
   let profile ← fields.profile?
-  -- What tier T4 knows of each reading, with the runs of proof files of the request. The
-  -- labelling of tier T3 reads the verdicts.
+  -- Tier T4 results for every reading, using the proof-file runs in the request. The T3
+  -- labelling reads the verdicts.
   let known := Validity.validity doc found (Wire.runsOf proofs) (readings.map (·.1))
   let formal := known.filter (·.formal)
   let coherent := (profile.map fun own =>

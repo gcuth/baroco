@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:profile",
   "title": "A profile",
-  "description": "A profile: a reader that a check assumes (the specification, section 10.1). It has the background terms that the reader knows, and the sorts of ground that count as support for the reader. The repository has three profiles in the directory `profiles/`: `specialist`, `layperson` and `sceptic`.",
+  "description": "A profile: the reader that a check assumes, described by the background terms the reader knows and the kinds of ground the reader accepts as support. The repository has three profiles in `profiles/`: `specialist`, `layperson` and `sceptic`.",
   "type": "object",
   "required": [
     "schema",
@@ -16,12 +16,12 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "name": {
-      "description": "The name of the profile: lower-case letters, digits and hyphens, with a letter first.",
+      "description": "Name of the profile: lower-case letters, digits and hyphens, starting with a letter.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$"
     },
     "background": {
-      "description": "The background terms: the technical terms that the reader knows, so that a text can use them with no definition. A term is the key of a form, as a word of a lexicon document is.",
+      "description": "Background terms: technical terms the reader already knows, so the text can use them without a definition. Each term is a form key, written like a word in a lexicon document.",
       "type": "array",
       "items": {
         "type": "string",
@@ -29,7 +29,7 @@
       }
     },
     "accepts": {
-      "description": "The sorts of ground that count as support for the reader. `background`: the reader knows it. `defined`: the text defines it. `argued`: a step of the map with a premise concludes it. `sourced`: the text gives a source for it. `exemplified`: the text gives an example for it. `bare`: the author asserts it, and the text gives nothing more. `supposed`: the text supposes it for the sake of an argument. A bare claim of the author is acceptable for the reader if the list has the sort `bare`.",
+      "description": "The kinds of ground the reader accepts as support. `background`: the reader knows it. `defined`: the text defines it. `argued`: a step of the map with at least one premise concludes it. `sourced`: the text cites a source for it. `exemplified`: the text gives an example of it. `bare`: the author asserts it and the text offers nothing more. `supposed`: the text supposes it for the sake of argument. A bare claim by the author is acceptable to the reader if the list contains `bare`.",
       "type": "array",
       "items": {
         "enum": [

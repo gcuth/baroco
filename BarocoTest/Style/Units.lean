@@ -283,7 +283,7 @@ def shown (finding : Finding) : String × Nat × Report.Severity × List String 
   ["Signposting at every level (a unit about the text). This is hit 2 of 2; the budget is 1 " ++
    "for each 250 words."]
 #guard findings [Pack.styC03, Pack.styC04, Pack.styC05, Pack.styC06] body = []
--- A reading refines the two rules of the estimative words, and this build reads it. A finding
+-- A reading refines the two rules of the estimative words, and both rules read it. A finding
 -- of such a rule is a finding of the words: it names no reader.
 #guard [Pack.styE01, Pack.styE04].all fun rule =>
   rule.needs == [.words] && rule.refines == [.reading] && rule.readsReading

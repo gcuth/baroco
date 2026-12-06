@@ -3,39 +3,38 @@ import Baroco.State.Step
 import Baroco.Validity.Steps
 
 /-!
-# The forms of a reading in words
+# Forms in words
 
-A form can say more than its sentence says, or less. A reader who did not
-write the form can see this, if the reader has the words of the text and the
-form in words (the specification, section 11.8, the round-trip review).
-`renderingsOf` gives each form of a reading in controlled English
-(`Baroco.Logic.say`), with the units that express its proposition. The words
-come from the form and from the templates of the signature only: the gloss
-of the proposition takes no part, so a gloss cannot hide what the form says.
+A form can say more or less than its sentence. A reader who did not write the form can spot
+this when shown the words of the text beside the form rendered in words: this is the round-trip
+review. `renderingsOf` renders every form of a reading in controlled English
+(`Baroco.Logic.say`), together with the units that express its proposition. The wording comes
+only from the form and the signature's templates. The proposition's gloss takes no part, so a
+gloss cannot hide what the form says.
 
-Another reader gives the answers of the review in the section `reviews` of
-its reading (`Baroco.Read.Review`). `reviewsOf` finds the reviews of the
-forms of a reading. A review has the words that its reader read: it is
-current if these are the words of the form that the proposition has now.
+Another reader records its review answers in the `reviews` section of its own reading
+(`Baroco.Read.Review`). `reviewsOf` collects the reviews of a reading's forms. A review keeps
+the words that its reviewer read, and it is current if those words match the proposition's
+present form.
 -/
 
 namespace Baroco.Validity
 
 open Baroco.Read
 
-/-- The form of a proposition in words, with the units that express the proposition. -/
+/-- A proposition's form in words, with the units that express the proposition. -/
 structure Rendering where
   /-- The proposition. -/
   prop : String
   /-- The form in controlled English. -/
   say : String
-  /-- The units that express the proposition, in the order of the text. -/
+  /-- The units that express the proposition, in text order. -/
   units : List TextUnit
   deriving DecidableEq, Repr
 
-/-- The rendering of each proposition of a reading that has a form. The propositions are in
-the order of the text of their first units, and a proposition that no unit expresses is
-after the other ones, in the order of the forms. -/
+/-- Renders every proposition of a reading that has a form. Propositions come in the text
+order of their first units; a proposition that no unit expresses comes after the others, in
+the order of the forms. -/
 def renderingsOf (doc : Doc) (reading : Reading) : List Rendering :=
   let frame : State.Frame := { reading, obligations := [], order := doc.blocks.map (·.id) }
   let units := frame.units
@@ -46,19 +45,19 @@ def renderingsOf (doc : Doc) (reading : Reading) : List Rendering :=
       { prop, say := Logic.say reading.forms.sig form
         units := units.filter (·.props.contains prop) }
 
-/-- A review of a form of a reading, by another reader. -/
+/-- Another reader's review of a form in a reading. -/
 structure Reviewed where
-  /-- The reader who gave the review. -/
+  /-- The reader who wrote the review. -/
   reviewer : String
   /-- The review. -/
   review : Review
-  /-- Is the review for the form that the proposition has: are the words that the reviewer
-  read the words of this form? -/
+  /-- Whether the review is of the proposition's present form, that is, whether the words that
+  the reviewer read are the words of that form. -/
   current : Bool
   deriving DecidableEq, Repr
 
-/-- The reviews of the forms of a reading in the readings `others` of the other readers, in
-the order of these readers. `renderings` has the forms of the reading in words. -/
+/-- Collects the reviews of a reading's forms from the other readers' readings `others`, in
+the order of those readers. `renderings` holds the reading's forms in words. -/
 def reviewsOf (reading : Reading) (renderings : List Rendering) (others : List Reading) :
     List Reviewed :=
   others.flatMap fun other =>

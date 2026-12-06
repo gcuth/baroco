@@ -3,45 +3,40 @@ import Baroco.State.Claims
 import Baroco.State.Labels
 
 /-!
-# The check of the thesis: `ARG-THESIS-OUT`
+# Thesis check: `ARG-THESIS-OUT`
 
-A text establishes its thesis for a reader, or it does not (the
-specification, section 11.2). The check reads the status of the propositions
-of the map (`Baroco/Arg/Status.lean`) two times: under the attacks of the
-map, and with the critical questions that the reader raises.
+A text either establishes its thesis for a reader or it does not. The check computes the
+status of the propositions of the map (`Baroco/Arg/Status.lean`) twice: under the attacks of
+the map, and again with the critical questions that the reader raises.
 
-* A proposition with no argument is established if the profile accepts one
-  of its grounds: a ground of a commitment of the author, or of people in
-  general, to the proposition. A proposition that nobody of these two
-  asserts has no ground.
-* A proposition with no argument that the text has inside a supposition
-  holds for the steps that use it. A step under the supposition draws from
-  it, and a step outside the supposition that has a premise from inside it
-  draws the conclusion of the supposition: the conditional, or the denial of
-  what the text supposes.
-* A proposition with an argument is established if a step that argues for
-  it is `in`, with each premise established.
-* The thesis itself needs more: a supposition is no ground for it, and a
-  step that argues for it counts only in the root context. A text does not
-  establish its thesis under a supposition.
+* A proposition with no argument is established if the profile accepts one of its grounds:
+  the ground of a commitment to it by the author or by people in general. A proposition that
+  neither of them asserts has no ground.
+* A proposition with no argument that the text has inside a supposition holds for the steps
+  that use it. A step under the supposition draws on it, and a step outside the supposition
+  with a premise from inside it draws the supposition's conclusion: the conditional, or the
+  denial of what the text supposes.
+* A proposition with an argument is established if some step that argues for it is `in` and
+  every premise of that step is established.
+* The thesis itself needs more: a supposition is not a ground for it, and a step that argues
+  for it counts only in the root context. A text does not establish its thesis under a
+  supposition.
 
-The check has three results for a thesis that is not established:
+A thesis that is not established gets one of three results:
 
-* `out`, an error: the thesis is not established, and it is not established
-  if each undecided step is taken as `in`. An attack with no reply, a
-  premise with no ground that the profile accepts, and a circle give this
-  result.
-* `undecided`, a warning: the thesis is established if each undecided step
-  is taken as `in`. The attacks of the map do not decide: two steps attack
-  each other, for example.
-* `questioned`, a warning: the thesis is established under the attacks of
-  the map, and not with the critical questions of the reader.
+* `out`, an error: the thesis is not established, even when every undecided step is taken as
+  `in`. An unanswered attack, a premise with no ground that the profile accepts, or a cycle
+  leads to this result.
+* `undecided`, a warning: the thesis would be established if every undecided step were taken
+  as `in`. The attacks of the map do not settle the matter, for example because two steps
+  attack each other.
+* `questioned`, a warning: the thesis is established under the attacks of the map, but not
+  once the reader's critical questions are added.
 
-The message of the finding gives one reason. For the result `out`, it is a
-reason that no undecided step can change: the propositions that the thesis rests on,
-down to the first one with a fault of its own, and that fault. There is one
-finding for each proposition of the thesis (`Baroco.State.Walk.thesisProps`),
-at the first unit of the author that expresses it.
+The message gives one reason. For `out`, it is a reason that no undecided step can change: the
+propositions the thesis rests on, down to the first one with a fault of its own, and that
+fault. There is at most one finding per proposition of the thesis
+(`Baroco.State.Walk.thesisProps`), placed at the first unit of the author that expresses it.
 -/
 
 namespace Baroco.State
@@ -52,31 +47,31 @@ open Baroco.Report
 
 namespace Walk
 
-/-- Does the text have a proposition inside a supposition: does a unit that supposes, or a
-unit in the context of a supposition, express it? -/
+/-- Whether the text has a proposition inside a supposition: a unit that supposes, or a unit
+in the context of a supposition, expresses it. -/
 def isGranted (walk : Walk) (prop : String) : Bool :=
   (walk.stating prop).any fun unit => unit.force == .suppose || unit.ctx != .root
 
-/-- The grounds that the text gives for a proposition: the grounds of the commitments to it
-of the author and of people in general, each one time. -/
+/-- Grounds that the text gives for a proposition: the grounds of the commitments to it by the
+author or by people in general, without duplicates. -/
 def groundsOf (walk : Walk) (prop : String) : List Ground :=
   ((walk.last.commits.filter fun commit =>
     commit.prop == prop && commit.polarity &&
       (commit.holder == .author || commit.holder == .common)).map (·.ground)).eraseDups
 
-/-- Does the profile accept a ground that the text gives for a proposition? -/
+/-- Whether the profile accepts some ground that the text gives for a proposition. -/
 def isAccepted (walk : Walk) (prop : String) : Bool :=
   (walk.groundsOf prop).any walk.profile.accepts
 
-/-- The propositions of the steps that are established under some labels of the steps. A
-premise with no argument holds if the text has it inside a supposition, or if the profile
-accepts one of its grounds. -/
+/-- Propositions of the steps that are established under the given step labels. A premise
+with no argument holds if the text has it inside a supposition, or if the profile accepts one
+of its grounds. -/
 def establishedUnder (walk : Walk) (labels : List (String × Arg.Label)) : List String :=
   walk.frame.reading.map.established labels fun prop =>
     walk.isGranted prop || walk.isAccepted prop
 
-/-- Is a proposition established as the thesis of the text, under some labels and with the
-established propositions `known`? -/
+/-- Whether a proposition is established as the thesis of the text, under the given labels
+and with `known` as the established propositions. -/
 def establishes (walk : Walk) (labels : List (String × Arg.Label)) (known : List String)
     (prop : String) : Bool :=
   match walk.frame.reading.map.arguing prop with
@@ -85,7 +80,7 @@ def establishes (walk : Walk) (labels : List (String × Arg.Label)) (known : Lis
 
 end Walk
 
-/-- The sort of a ground in a message. -/
+/-- Describes the sort of a ground for a message. -/
 private def groundText : Ground → String
   | .background => "what people in general hold"
   | .defined => "a definition"
@@ -95,19 +90,19 @@ private def groundText : Ground → String
   | .bare => "the word of the author"
   | .supposed => "a supposition"
 
-/-- Why a proposition with no argument is not established. `named` names the proposition in
-the sentence, and `ground` names its ground. -/
+/-- Explains why a proposition with no argument is not established. `named` and `ground` are
+the phrases that refer to the proposition and to its ground in the sentence. -/
 private def leafReason (walk : Walk) (prop named ground : String) : String :=
   match (walk.groundsOf prop).map groundText with
   | [] => s!"the author does not assert {named}"
   | grounds =>
     s!"the profile {walk.profile.name} does not accept {ground}: {joined grounds}"
 
-/-- The next proposition on the way to the fault, for a proposition that the steps `steps`
-do not establish. If one of the steps is `in`, it is a premise of such a step that is not
-established. If none is `in`, it is a premise with arguments of which none is `in`: the
-steps then fall with it, and not by an attack of their own. The search does not go to a
-proposition of `seen`. -/
+/-- The next proposition on the path to the fault, for a proposition that `steps` do not
+establish. If some of the steps are `in`, it is an unestablished premise of one of them. If
+none is `in`, it is a premise that has arguments, none of which is `in`, so that the steps
+fall with it rather than through an attack of their own. The search skips the propositions
+in `seen`. -/
 private def nextOf (walk : Walk) (labels : List (String × Arg.Label)) (known seen : List String)
     (steps : List Arg.Step) : Option String :=
   let isIn (step : Arg.Step) : Bool := labels.lookup step.id == some .accepted
@@ -120,9 +115,10 @@ private def nextOf (walk : Walk) (labels : List (String × Arg.Label)) (known se
         | arguers => !arguers.any isIn
   | live => (live.flatMap (·.prems)).find? fun next => !known.contains next && !seen.contains next
 
-/-- Why the steps `steps` do not establish their conclusion, if the fault is not below one
-of their premises: no step is `in`, or the argument is a circle. `named` names the
-conclusion in the sentence. The reason says which steps the logic refutes. -/
+/-- Explains why `steps` do not establish their conclusion when the fault does not lie below
+one of their premises: either no step is `in`, or the argument is circular. `named` is the
+phrase for the conclusion in the sentence. The reason names the steps that the logic
+refutes. -/
 private def stepsReason (walk : Walk) (labels : List (String × Arg.Label))
     (steps : List Arg.Step) (named : String) : String :=
   let labelOf (step : Arg.Step) : String := ((labels.lookup step.id).getD .undecided).name
@@ -138,10 +134,10 @@ private def stepsReason (walk : Walk) (labels : List (String × Arg.Label))
         ", ".intercalate (steps.map fun step =>
           s!"{step.id} is {labelOf step}{if isRefuted step then " (not valid)" else ""}")
 
-/-- Why a premise is not established: the propositions that it rests on, down to the first
-one with a fault of its own, and that fault. The search does not go two times to one
-proposition, so it ends before `fuel` does if `fuel` is not smaller than the number of the
-propositions of the steps. -/
+/-- Explains why a premise is not established: the propositions it rests on, down to the first
+one with a fault of its own, and that fault. The search never visits a proposition twice, so
+it finishes before the fuel runs out when `fuel` is at least the number of propositions in
+the steps. -/
 private def descent (walk : Walk) (labels : List (String × Arg.Label)) (known : List String) :
     Nat → List String → String → List String × String
   | 0, _, prop => ([], s!"the argument for {prop} is a circle")
@@ -155,7 +151,8 @@ private def descent (walk : Walk) (labels : List (String × Arg.Label)) (known :
         (next :: chain, reason)
       | none => ([], stepsReason walk labels steps prop)
 
-/-- Why the thesis `prop` is not established under some labels, as the end of a sentence. -/
+/-- Explains, as the end of a sentence, why the thesis `prop` is not established under the
+given labels. -/
 private def thesisReason (walk : Walk) (labels : List (String × Arg.Label))
     (known : List String) (prop : String) : String :=
   let map := walk.frame.reading.map
@@ -174,8 +171,9 @@ private def thesisReason (walk : Walk) (labels : List (String × Arg.Label))
           ", which rests on ".intercalate ((next :: chain).map (propText walk.frame)) ++
           s!", and {reason}"
 
-/-- The findings of `ARG-THESIS-OUT`: a proposition of the thesis that the text does not
-establish, under the attacks of the map or with the critical questions of the reader. -/
+/-- Findings of `ARG-THESIS-OUT`: a proposition of the thesis that the text does not
+establish, either under the attacks of the map or once the reader's critical questions are
+added. -/
 def thesisOutFindings (walk : Walk) : List Finding :=
   let map := walk.frame.reading.map
   let first := map.labels walk.verdicts

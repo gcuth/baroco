@@ -26,9 +26,6 @@ def text_of(result: CallToolResult) -> str:
     return block.text
 
 
-PENDING_TOOLS: frozenset[str] = frozenset()
-"""The subcommands of the executable that the server does not yet offer as tools."""
-
 WORDS = 5000
 """The size of the draft of the performance conditions, in words."""
 
@@ -160,14 +157,13 @@ def settings(  # noqa: PLR0913 - the fields of the settings
 
 
 def long_draft() -> str:
-    """Return a draft of more than 5,000 words: paragraphs of sentences of common words.
+    """Return a draft of more than 5,000 words: paragraphs of sentences of plain words.
 
-    The words are those of the README of the repository. A fixed rule chooses
-    the next word, so the draft is the same in each run, and no two paragraphs
-    are equal.
+    The words come from a fixed list, `fixtures/draft/words.txt`. A fixed rule
+    chooses the next word, so the draft is the same in each run, and no two
+    paragraphs are equal.
     """
-    readme = (REPO / "README.md").read_text(encoding="utf-8")
-    pool = sorted(set(re.findall(r"[a-z]{3,}", readme)))
+    pool = (REPO / "fixtures" / "draft" / "words.txt").read_text(encoding="utf-8").split()
     paragraphs: list[str] = []
     place, count = 0, 0
     while count < WORDS:

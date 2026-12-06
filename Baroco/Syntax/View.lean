@@ -2,41 +2,40 @@ import Baroco.Source.Block
 import Baroco.Syntax.Row
 
 /-!
-# Views of a syntax annotation
+# Annotation queries
 
-A rule does not read the rows of an annotation one by one. It asks for the
-dependents of a word, for the words below a word, for the heads of the
-clauses, for the subject of a clause, for the words of a noun phrase, or if a
-clause is passive. The functions of this module answer these questions.
+Rules do not read an annotation row by row. They ask for the dependents of a
+word, the words below a word, the clause heads, the subject of a clause, the
+words of a noun phrase, or whether a clause is passive. This module answers
+these questions.
 
-The typed rows of a paragraph are a list in the order of the words: the row
-of the word with the number `n` is the item `n`. The validation of an
-annotation gives rows of this form (`Baroco/Syntax/Wf.lean`). The head of a
-row is the number of a word of the same sentence, and the root of a sentence
-has no head.
+The typed rows of a paragraph form a list in word order: the row of word `n`
+is item `n`. Annotation validation (`Baroco/Syntax/Wf.lean`) produces rows in
+this form. The head of a row is the number of a word in the same sentence, and
+the root of a sentence has no head.
 
-Each function is total and recursive on a number that is not smaller than
-the length of the rows, so the kernel evaluates it.
+Every recursive function here is total: it recurses on fuel that is at least
+the number of rows, so the kernel can evaluate it.
 -/
 
 namespace Baroco.Syntax
 
 open Baroco.Source
 
-/-- The row of the word with the number `word`. -/
+/-- The row of word number `word`. -/
 def rowAt (rows : List Row) (word : Nat) : Option Row := rows[word]?
 
 /-- The row of the head of a row. The root of a sentence has none. -/
 def headOf (rows : List Row) (row : Row) : Option Row := row.head.bind (rowAt rows)
 
-/-- The dependents of the word with the number `word`, in the order of the words. -/
+/-- The dependents of word number `word`, in word order. -/
 def children (rows : List Row) (word : Nat) : List Row := rows.filter (·.head == some word)
 
-/-- Is the word `above` on the way from the word `word` to the root of its sentence? A word
-is not below itself. -/
+/-- Whether word `above` lies on the path from word `word` to the root of its sentence. A
+word is not below itself. -/
 def isBelow (rows : List Row) (above word : Nat) : Bool := go rows.length word
 where
-  /-- The same question, with at most `fuel` steps to the root. -/
+  /-- The same test, taking at most `fuel` steps towards the root. -/
   go : Nat → Nat → Bool
     | 0, _ => false
     | fuel + 1, current =>
@@ -44,19 +43,19 @@ where
       | some head => head == above || go fuel head
       | none => false
 
-/-- The subtree of the word with the number `word`: its row and the row of each word below
-it, in the order of the words. The forms of these rows are the yield of the word. -/
+/-- The subtree of word number `word`: its row and the rows of all words below it, in word
+order. The forms of these rows are the yield of the word. -/
 def subtree (rows : List Row) (word : Nat) : List Row :=
   rows.filter fun row => row.word == word || isBelow rows word row.word
 
 /-- The span from the first to the last of some rows of one paragraph. If the words of the
-rows are not next to each other, the span has the words between them too. -/
+rows are not contiguous, the span also covers the words between them. -/
 def spanOf (rows : List Row) : Option Span :=
   match rows.map (·.word) with
   | [] => none
   | first :: rest => some ⟨rest.foldl min first, rest.foldl max first + 1⟩
 
-/-- The words of each sentence of a paragraph, in order: the spans of the rows with one
+/-- The span of every sentence of a paragraph, in order, built from the rows that share a
 sentence number. -/
 def sentenceSpans (rows : List Row) : List Span :=
   ((rows.map (·.sentence)).eraseDups).filterMap fun sentence =>
@@ -66,34 +65,34 @@ def sentenceSpans (rows : List Row) : List Span :=
 def sentenceRows (rows : List Row) : List (List Row) :=
   ((rows.map (·.sentence)).eraseDups).map fun sentence => rows.filter (·.sentence == sentence)
 
-/-- Is the word a finite verb: has it the feature `VerbForm=Fin`? -/
+/-- Whether the word is a finite verb, that is, has the feature `VerbForm=Fin`. -/
 def Row.isFinite (row : Row) : Bool := row.features.get "VerbForm" == some "Fin"
 
 /-! ## Clauses -/
 
-/-- Is the word a verb: has it the tag `VERB` or `AUX`? -/
+/-- Whether the word is a verb, that is, has the tag `VERB` or `AUX`. -/
 def Row.isVerb (row : Row) : Bool := row.upos == .verb || row.upos == .aux
 
-/-- Is the word a predicate: a verb, or a word with a copula? -/
+/-- Whether the word is a predicate: a verb, or a word with a copula. -/
 def isPredicate (rows : List Row) (row : Row) : Bool :=
   row.isVerb || (children rows row.word).any (·.relation == .cop)
 
-/-- The relations that make a predicate the head of a clause, whatever its head is. A
-subtype of one of them does the same. -/
+/-- The relations that make a predicate the head of a clause, whatever its own head is.
+Their subtypes do the same. -/
 def clausalRelations : List Relation := [.ccomp, .xcomp, .advcl, .acl, .csubj, .parataxis]
 
 /--
-Is the word the head of a clause?
+Whether the word is the head of a clause.
 
-The head of a clause is a predicate: a verb, or a word with a copula. It is
-the root of its sentence, or it has one of the relations `ccomp`, `xcomp`,
-`advcl`, `acl`, `csubj` and `parataxis`, or it is a conjunct of the head of a
-clause. So a conjunct of a noun is no head of a clause, and a complement that
-is an adjective with no copula is none.
+A clause head is a predicate (a verb, or a word with a copula) that is the root
+of its sentence, has one of the relations `ccomp`, `xcomp`, `advcl`, `acl`,
+`csubj` and `parataxis`, or is a conjunct of a clause head. So a conjunct of a
+noun is not a clause head, and neither is an adjective complement without a
+copula.
 -/
 def isClauseHead (rows : List Row) (row : Row) : Bool := go rows.length row
 where
-  /-- The same question, with at most `fuel` conjuncts in a row. -/
+  /-- The same test, following a chain of at most `fuel` conjuncts. -/
   go : Nat → Row → Bool
     | 0, _ => false
     | fuel + 1, current =>
@@ -101,12 +100,12 @@ where
       (current.head.isNone || clausalRelations.contains current.relation.base ||
        (current.relation == .conj && (headOf rows current).any (go fuel)))
 
-/-- The heads of the clauses of a paragraph, in the order of the words. -/
+/-- The clause heads of a paragraph, in word order. -/
 def clauseHeads (rows : List Row) : List Row := rows.filter (isClauseHead rows)
 
 /-- The subject of a clause among the dependents of its head: a word with the relation
-`nsubj` or `csubj`, or with a subtype of these. A subject of an outer clause (`nsubj:outer`,
-`csubj:outer`) comes after each other subject. -/
+`nsubj` or `csubj`, or a subtype of these. A subject of an outer clause (`nsubj:outer`,
+`csubj:outer`) is taken only when there is no other subject. -/
 def ownSubject (rows : List Row) (clause : Row) : Option Row :=
   let subjects := (children rows clause.word).filter fun row =>
     row.relation.base == .nsubj || row.relation.base == .csubj
@@ -114,16 +113,17 @@ def ownSubject (rows : List Row) (clause : Row) : Option Row :=
     subjects.head?
 
 /--
-The subject of a clause, which can be the subject of another clause.
+The subject of a clause, which can belong to another clause.
 
-A clause with no subject among its dependents can share one. A conjunct has
-the subject of the clause before it. An open complement (`xcomp`) has the
-object of the clause that governs it, or the subject of that clause if it has
-no object. Each other clause with no subject among its dependents has none.
+A clause without a subject among its dependents can share one. A conjunct
+takes the subject of the clause before it. An open complement (`xcomp`) takes
+the object of the clause that governs it, or the subject of that clause if it
+has no object. Any other clause without a subject among its dependents has
+none.
 -/
 def subjectOf (rows : List Row) (clause : Row) : Option Row := go rows.length clause
 where
-  /-- The same question, with at most `fuel` steps to other clauses. -/
+  /-- The same search, taking at most `fuel` steps to other clauses. -/
   go : Nat → Row → Option Row
     | 0, _ => none
     | fuel + 1, current =>
@@ -137,8 +137,8 @@ where
             row.relation == .obj || row.relation == .iobj) <|> go fuel governor
         else none
 
-/-- Is the clause passive: has its head a dependent with the relation `nsubj:pass`,
-`csubj:pass` or `aux:pass`? -/
+/-- Whether the clause is passive, that is, its head has a dependent with the relation
+`nsubj:pass`, `csubj:pass` or `aux:pass`. -/
 def isPassive (rows : List Row) (clause : Row) : Bool :=
   (children rows clause.word).any fun row =>
     row.relation == .nsubjPass || row.relation == .csubjPass || row.relation == .auxPass
@@ -148,37 +148,37 @@ def isPassive (rows : List Row) (clause : Row) : Bool :=
 def agentOf (rows : List Row) (clause : Row) : Option Row :=
   (children rows clause.word).find? (·.relation == .oblAgent)
 
-/-- Is the clause in the present tense: has its head, or a copula or an auxiliary of its
-head, the feature `Tense=Pres`? -/
+/-- Whether the clause is in the present tense, that is, its head, or a copula or auxiliary
+of its head, has the feature `Tense=Pres`. -/
 def isPresent (rows : List Row) (clause : Row) : Bool :=
   let isTensed (row : Row) : Bool := row.features.get "Tense" == some "Pres"
   isTensed clause || (children rows clause.word).any fun row =>
     (row.relation.base == .cop || row.relation.base == .aux) && isTensed row
 
-/-- Is the word a bare plural: a common noun with the feature `Number=Plur`, and with no
-determiner, no numeral and no possessor among its dependents? An adjective does not make a
-plural less bare. -/
+/-- Whether the word is a bare plural: a common noun with the feature `Number=Plur` and no
+determiner, numeral or possessor among its dependents. An adjective does not make a plural
+less bare. -/
 def isBarePlural (rows : List Row) (row : Row) : Bool :=
   row.upos == .noun && row.features.get "Number" == some "Plur" &&
   !(children rows row.word).any fun child =>
     child.relation.base == .det || child.relation.base == .nummod || child.relation == .nmodPoss
 
-/-- The bare plural subjects of the present-tense clauses of a paragraph, in the order of
-the words: `dogs` in `dogs bark`. Such a subject does not say how many things of its kind
-the clause is about. -/
+/-- The bare plural subjects of the present-tense clauses of a paragraph, in word order:
+`dogs` in `dogs bark`. Such a subject leaves open how many things of its kind the clause is
+about. -/
 def barePluralSubjects (rows : List Row) : List Row :=
   rows.filter fun row =>
     row.relation.base == .nsubj && isBarePlural rows row &&
     (headOf rows row).any (isPresent rows)
 
-/-- The comparatives of a paragraph, in the order of the words: each word with the feature
+/-- The comparatives of a paragraph, in word order: every word with the feature
 `Degree=Cmp`, such as `larger` and `more`. -/
 def comparatives (rows : List Row) : List Row :=
   rows.filter fun row => row.features.get "Degree" == some "Cmp"
 
-/-- The singular noun phrases with the determiner `the` of a paragraph, in the order of
-their nouns: each common noun that is not plural, with a dependent before it that has the
-relation `det` and the lemma `the`. Each phrase is its determiner and its noun. -/
+/-- The singular noun phrases with the determiner `the` in a paragraph, in the order of their
+nouns: every common noun that is not plural and has an earlier dependent with the relation
+`det` and the lemma `the`. Each phrase is returned as its determiner and its noun. -/
 def definites (rows : List Row) : List (Row × Row) :=
   rows.filterMap fun noun =>
     if noun.upos == .noun && noun.features.get "Number" != some "Plur" then
@@ -189,24 +189,23 @@ def definites (rows : List Row) : List (Row × Row) :=
 
 /-! ## Noun phrases -/
 
-/-- Is the word a nominal: a noun, a proper noun or a pronoun? -/
+/-- Whether the word is a nominal: a noun, a proper noun or a pronoun. -/
 def Row.isNominal (row : Row) : Bool :=
   row.upos == .noun || row.upos == .propn || row.upos == .pron
 
-/-- The relations of the dependents of a noun that are in its noun phrase: a determiner, an
-adjective, a numeral, a classifier, a part of a compound or of a name, and a nominal
-modifier. A subtype of one of them, such as `nmod:poss`, is in the phrase too. -/
+/-- The relations that put a dependent of a noun inside its noun phrase: determiner,
+adjective, numeral, classifier, part of a compound or a name, and nominal modifier. Their
+subtypes, such as `nmod:poss`, count too. -/
 def phraseRelations : List Relation := [.det, .amod, .nummod, .clf, .compound, .flat, .nmod]
 
 /--
-The rows of the noun phrase with the head `head`, in the order of the words:
-the head, and the subtree of each of its dependents with one of the relations
-`phraseRelations`.
+The rows of the noun phrase headed by `head`, in word order: the head, and the
+subtree of every dependent whose relation is in `phraseRelations`.
 
-A clause on the noun, a conjunct, an apposition, the case marker of the noun
-and a punctuation mark are outside the phrase. The case marker of a nominal
-modifier is inside: the phrase of `cause` in `the cause of the event` is the
-four words.
+Clauses on the noun, conjuncts, appositions, the case marker of the noun and
+punctuation fall outside the phrase. The case marker of a nominal modifier
+falls inside: the phrase of `cause` in `the cause of the event` is all five
+words.
 -/
 def nounPhrase (rows : List Row) (head : Row) : List Row :=
   let inside := (children rows head.word).filter fun row =>

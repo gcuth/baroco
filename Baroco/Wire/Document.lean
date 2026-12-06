@@ -1,11 +1,11 @@
 import Baroco.Wire.Blocks
 
 /-!
-# A version of a document in a request
+# Document version in a request
 
-A subcommand that works on a version of a document gets the source text in
-the field `source` and the record of layer L0 in the field `blocks`. The MCP
-server reads both from the workspace.
+A subcommand that works on a version of a document receives the source text in the field
+`source` and the L0 record in the field `blocks`. The MCP server reads both from the
+workspace.
 -/
 
 namespace Baroco.Wire
@@ -16,25 +16,24 @@ open Baroco.Source
 structure Document where
   /-- The characters of the source. -/
   source : List Char
-  /-- The blocks, with the paragraph ids of the record of layer L0. -/
+  /-- The blocks, with the paragraph ids from the L0 record. -/
   parts : List Part
-  /-- The highest paragraph id that this version, or a version before it, uses. -/
+  /-- The highest paragraph id used by this version or any earlier one. -/
   lastId : ParaId
 
-/-- The blocks of text of a document. -/
+/-- The text blocks of the document. -/
 def Document.blocks (document : Document) : List Block := textBlocks document.parts
 
-/-- The fields of a request that hold a version of a document. -/
+/-- The request fields that hold a document version. -/
 def documentFields : List String := ["source", "blocks"]
 
-/-- The version of a document in the fields `source` and `blocks` of a request. -/
+/-- Decodes the document version in the request fields `source` and `blocks`. -/
 def Fields.document (fields : Fields) : Decoded Document := do
   let source := (← (← fields.required "source").string).toList
   let (parts, lastId) ← decodeBlocks source (← fields.required "blocks")
   pure { source, parts, lastId }
 
-/-- The block of the paragraph with the id `id`, which must be a paragraph of the
-document. -/
+/-- The block of paragraph `id`, which must be a paragraph of the document. -/
 def Document.block (document : Document) (id : ParaId) : Decoded Block :=
   match document.blocks.find? (·.id == id) with
   | some block => pure block
@@ -42,14 +41,13 @@ def Document.block (document : Document) (id : ParaId) : Decoded Block :=
       s!"There is no paragraph \"{id}\". The paragraphs are: " ++
       s!"{", ".intercalate (document.blocks.map (·.id.toString))}."⟩
 
-/-- The block of the paragraph that the id at a cursor names. -/
+/-- The block of the paragraph named by the id at a cursor. -/
 def Cursor.paragraph (cursor : Cursor) (document : Document) : Decoded Block := do
   document.block (← cursor.paraId)
 
 /--
-The blocks of the paragraphs that the list at a cursor names, in the order of
-the list: one paragraph at least, each only once, and each a paragraph of the
-document.
+The blocks of the paragraphs named by the list at a cursor, in list order. The list must name
+at least one paragraph and none twice, and every one must be a paragraph of the document.
 -/
 def Cursor.paragraphs (cursor : Cursor) (document : Document) : Decoded (List Block) := do
   let cursors ← cursor.array

@@ -4,39 +4,36 @@ import Baroco.Read.Comparison
 import Baroco.State.Walk
 
 /-!
-# The checks of the technical terms
+# Technical-term checks
 
-A technical term is a word with the register `technical` in the lexicon. An
-obligation of the kind `TERM` is at the first use of a term, and at each use
-of a term with senses. A reading answers it with the unit that defines the
-term, with a sense, or with the fact that the text takes the term as known.
+A technical term is a word with the register `technical` in the lexicon. A `TERM` obligation
+sits at the first use of each term, and at every use of a term with senses. A reading answers
+it with the unit that defines the term, with a sense, or by saying that the text takes the
+term as known.
 
-The checks (the specification, section 10.2):
+The checks:
 
-* `READ-TERM-UNDEF`, an error: the text uses a term that the reader of the
-  profile does not know, and no unit defines it.
-* `READ-TERM-LATE`, a warning: the text uses such a term, and a unit defines
-  it after this use.
-* `READ-TERM-CIRC`, an error: definitions form a circle. A definition uses a
-  term if the words of its unit have the term.
-* `READ-TERM-REDEF`, a warning: two units define one term, and their
-  definitions are not the same.
+* `READ-TERM-UNDEF`, an error: the text uses a term that the profile's reader does not know,
+  and no unit defines it.
+* `READ-TERM-LATE`, a warning: the text uses such a term, and a unit defines it only after
+  this use.
+* `READ-TERM-CIRC`, an error: definitions form a cycle. A definition uses a term if the words
+  of its unit contain the term.
+* `READ-TERM-REDEF`, a warning: two units define the same term differently.
 
-The first two checks read one use of each term: the first use with an answer
-that is a definition, a sense or the fact that the term is known. A term is
-defined at a use if the state of the reader at the words of the use has the
-term. A unit that defines a term in the sentence of its first use is in time.
-A reader who knows a term needs no definition: these two checks give nothing
-for a background term of the profile.
+The first two checks look at one use of each term: the first use whose answer is a
+definition, a sense, or that the term is known. A term is defined at a use if the reader's
+state at the words of the use contains it. A defining unit is in time if it starts at or before
+the first word of the use; a unit that starts later is late, even in the same sentence. A
+reader who knows a term needs no definition, so these two checks report nothing for a
+background term of the profile.
 
-A finding rests on the reading. It rests on a syntax annotation too if the
-check read what only the annotation gives: the obligation of a use or of a
-definition that the document with no annotation does not raise, or, for a
-circle, the lemmas of the words of a definition.
+A finding rests on the reading. It also rests on a syntax annotation if the check used
+something that only the annotation provides: the obligation of a use or a definition that the
+unannotated document does not raise or, for a cycle, the lemmas of a definition's words.
 
-The forms of logic come with a later milestone. Until then, the definition
-of a unit is its gloss: the glosses of the propositions that the unit
-expresses, or the words of the unit if it expresses none.
+A definition is compared by its gloss: the glosses of the propositions that its unit
+expresses, or the keys of the unit's words if it expresses none.
 -/
 
 namespace Baroco.State
@@ -48,35 +45,35 @@ open Baroco.Report
 
 namespace Walk
 
-/-- The obligations of the kind `TERM` of the document, each with the key of its term. -/
+/-- `TERM` obligations of the document, each with the key of its term. -/
 private def termObligations (walk : Walk) : List (String × Obligation) :=
   walk.frame.obligations.filterMap fun obligation =>
     obligation.origin.termKey.map (·, obligation)
 
-/-- The obligations of a term that the reading answers with a definition, each with the id
-of the unit of the answer. -/
+/-- Obligations of a term that the reading answers with a definition, each with the id of the
+defining unit. -/
 private def defining (walk : Walk) (term : String) : List (Obligation × String) :=
   (termObligations walk).filterMap fun (key, obligation) =>
     match walk.frame.answer obligation with
     | some (.defined id) => if key == term then some (obligation, id) else none
     | _ => none
 
-/-- The units that define a term, in the order of the text: each unit that the reading
-names as the definition of the term, in the answer to one of its obligations. -/
+/-- Units that define a term, in text order: every unit that the reading names as the term's
+definition in answer to one of its obligations. -/
 def definitions (walk : Walk) (term : String) : List TextUnit :=
   let named := (defining walk term).map (·.2)
   (walk.steps.map (·.1)).filter fun unit => named.contains unit.id
 
-/-- The readers of the syntax annotations that the definitions of some terms rest on: the
-obligations whose answers name the units `units` rest on them. -/
+/-- Readers of the syntax annotations that some definitions rest on: the annotations behind
+the obligations of `terms` whose answers name one of `units`. -/
 private def definers (walk : Walk) (terms : List String) (units : List TextUnit) :
     List String :=
   walk.annotators <| (terms.flatMap (defining walk)).filterMap fun (obligation, id) =>
     if units.any (·.id == id) then some obligation else none
 
-/-- The use of each term that the first two checks read: the first obligation of the term
-that the reading answers with a definition, with a sense, or with the fact that the term is
-known. The terms are in the order of these uses. -/
+/-- The use of each term that the first two checks look at: the first obligation of the term
+that the reading answers with a definition, a sense, or that the term is known. Terms are in
+the order of these uses. -/
 def uses (walk : Walk) : List (String × Obligation) :=
   let answered := (termObligations walk).filter fun (_, obligation) =>
     match walk.frame.answer obligation with
@@ -87,8 +84,8 @@ def uses (walk : Walk) : List (String × Obligation) :=
 
 end Walk
 
-/-- The findings of `READ-TERM-UNDEF` and `READ-TERM-LATE`: a term that the reader of the
-profile does not know, and that the text has not defined at its first use. -/
+/-- Findings of `READ-TERM-UNDEF` and `READ-TERM-LATE`: a term that the profile's reader does
+not know and that the text has not defined by its first use. -/
 def useFindings (walk : Walk) : List Finding :=
   walk.uses.filterMap fun (term, obligation) =>
     let place : Place := ⟨obligation.para, obligation.span⟩
@@ -106,9 +103,9 @@ def useFindings (walk : Walk) : List Finding :=
            s!"in the background of the profile {walk.profile.name}.")
           [("term", .text term)] (walk.annotators [obligation])
 
-/-- The terms that the text defines, in the order of their first definitions, each with the
-terms that its definitions use: the technical terms in the words of its defining units,
-without the term itself and without a term that the text does not define. -/
+/-- Terms that the text defines, in the order of their first definitions, each with the terms
+its definitions use: the technical terms in the words of its defining units, excluding the
+term itself and any term that the text does not define. -/
 private def definedTerms (walk : Walk) : List (String × List String) :=
   let terms := (walk.frame.obligations.filterMap (·.origin.termKey)).eraseDups.filter
     fun term => !(walk.definitions term).isEmpty
@@ -118,8 +115,8 @@ private def definedTerms (walk : Walk) : List (String × List String) :=
     (term, ((walk.definitions term).flatMap fun unit => termsOf walk.doc unit.place).eraseDups.filter
       fun used => used != term && terms.contains used)
 
-/-- The findings of `READ-TERM-CIRC`: one for each set of terms whose definitions lead to
-each other (`circles`), at the first of these definitions. -/
+/-- Findings of `READ-TERM-CIRC`: one for each set of terms whose definitions lead to each
+other (see `circles`), at the first definition of the first term in the set. -/
 def circleFindings (walk : Walk) : List Finding :=
   (circles (definedTerms walk)).filterMap fun circle =>
     (circle.head?.bind fun term => (walk.definitions term).head?).map fun unit =>
@@ -131,8 +128,8 @@ def circleFindings (walk : Walk) : List Finding :=
         (walk.definers circle units ++
           units.filterMap fun found => walk.doc.readerOf found.place.para).eraseDups
 
-/-- The gloss of the definition of a unit: the glosses of the propositions that the unit
-expresses, or the keys of its words if it expresses no proposition of the map. -/
+/-- Gloss of a unit's definition: the glosses of the propositions it expresses, or the keys of
+its words if it expresses no proposition of the map. -/
 private def glossOf (walk : Walk) (unit : TextUnit) : List String :=
   match unit.props.filterMap fun prop => (walk.frame.reading.map.prop? prop).map (·.gloss) with
   | [] =>
@@ -142,8 +139,8 @@ private def glossOf (walk : Walk) (unit : TextUnit) : List String :=
         (·.key)).getD []
   | glosses => glosses
 
-/-- The findings of `READ-TERM-REDEF`: a unit that defines a term again, with another gloss
-than the first definition of the term. -/
+/-- Findings of `READ-TERM-REDEF`: a unit that defines a term again, with a gloss that differs
+from that of the term's first definition. -/
 def redefFindings (walk : Walk) : List Finding :=
   (definedTerms walk).flatMap fun (term, _) =>
     match walk.definitions term with
@@ -157,7 +154,7 @@ def redefFindings (walk : Walk) : List Finding :=
             (walk.definers [term] [first, unit])
     | [] => []
 
-/-- The findings of the checks of the technical terms. -/
+/-- Findings of all technical-term checks. -/
 def termFindings (walk : Walk) : List Finding :=
   useFindings walk ++ circleFindings walk ++ redefFindings walk
 

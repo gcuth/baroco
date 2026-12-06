@@ -2,27 +2,27 @@ import Baroco.State.Profile
 import Baroco.Wire.Lexicon
 
 /-!
-# The JSON form of a profile
+# Profile JSON
 
-`schema/profile.json` describes the format. A profile document has the name
-of the profile, its background terms in the field `background`, and the sorts
-of ground that count as support for its reader in the field `accepts`:
+`schema/profile.json` describes the format. A profile document holds the profile's name, its
+background terms in the field `background`, and in the field `accepts` the kinds of ground
+that its reader accepts as support:
 
 ```json
 {"schema": "baroco/0.1", "name": "sceptic", "background": ["supervenience"],
  "accepts": ["background", "defined", "argued", "sourced"]}
 ```
 
-A background term is the key of a form, as a word of a lexicon document is.
-The MCP server reads a profile from the directory `profiles/` and gives it to
-a subcommand in the field `profile` of a request.
+A background term is a form key, written like a word in a lexicon document. The MCP server
+reads a profile from the directory `profiles/` and passes it to a subcommand in the request
+field `profile`.
 -/
 
 namespace Baroco.Wire
 
 open Baroco.State
 
-/-- The profile in the document at a cursor. -/
+/-- Decodes the profile document at a cursor. -/
 def Cursor.profile (cursor : Cursor) : Decoded Profile := do
   let fields ← cursor.object ["schema", "name", "background", "accepts"]
   let schema ← fields.required "schema"
@@ -43,12 +43,12 @@ def Cursor.profile (cursor : Cursor) : Decoded Profile := do
     (closed (fun name => Ground.names.find? (· == name)) Ground.names)
   pure { name, background, grounds }
 
-/-- The profile in the field `profile` of a request. -/
+/-- The profile in the request field `profile`, which must be present. -/
 def Fields.profile (fields : Fields) : Decoded Profile := do
   (← fields.required "profile").profile
 
-/-- The profile in the field `profile` of a request, if the request has this field. A
-subcommand that takes a profile as an option runs no check of tier T3 without one. -/
+/-- The profile in the request field `profile`, if present. A subcommand for which the
+profile is optional runs no T3 checks without one. -/
 def Fields.profile? (fields : Fields) : Decoded (Option Profile) :=
   match fields.optional "profile" with
   | some cursor => some <$> cursor.profile

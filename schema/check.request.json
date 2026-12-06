@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:check.request",
   "title": "Request of check",
-  "description": "Run the checks of some tiers on the reading of one reader. Tier T3 is the coherence of the text for a reader with a profile. Tier T4 is the validity of the steps that the text presents as necessary.",
+  "description": "Run the checks of the requested tiers on one reader's reading. Tier T3 checks coherence for an assumed reader with a profile; tier T4 checks the validity of every step that the text presents as necessary.",
   "type": "object",
   "required": [
     "schema",
@@ -24,7 +24,7 @@
     },
     "blocks": {
       "$ref": "urn:baroco:schema:blocks",
-      "description": "The record of layer L0 of the version."
+      "description": "The version's layer L0 record."
     },
     "lexicon": {
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
@@ -59,14 +59,14 @@
           "type": "null"
         }
       ],
-      "description": "The readings of the version: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version."
+      "description": "The readings of the version, keyed by reader name. The MCP server reads them from `readings/<reader>/reading.json` in the version."
     },
     "reader": {
       "$ref": "urn:baroco:schema:common#/$defs/reader",
-      "description": "The name of the reader whose reading the checks read."
+      "description": "The name of the reader whose reading is checked."
     },
     "tiers": {
-      "description": "The tiers of the checks: one tier or more, each named once. This build has the tiers `T3` and `T4`.",
+      "description": "The tiers to run: at least one, each named once.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
@@ -79,10 +79,10 @@
     },
     "profile": {
       "$ref": "urn:baroco:schema:profile",
-      "description": "The profile of the reader that the checks assume. The MCP server reads the file `<name>.json` of the directory `profiles/`; without a name, it reads the profile `specialist`."
+      "description": "The profile of the assumed reader. The MCP server reads `profiles/<name>.json`; if the call names no profile, it reads `specialist`."
     },
     "proofs": {
-      "description": "The runs of proof files that the server has: for the id of a proof file, the record of the run of Lean on it. The id of a proof file is the SHA-256 of its text. Tier T4 reads the run of the proof file of a step that the truth table and the search for a countermodel do not decide. The MCP server reads the files `proofs/<id>.json` of the document.",
+      "description": "The proof-file runs that the server holds, keyed by proof-file id (the SHA-256 of the file's text); each value records a run of Lean on that file. Tier T4 uses the run for a step that neither the truth table nor the countermodel search decides. The MCP server reads them from `proofs/<id>.json` in the document.",
       "type": [
         "object",
         "null"
@@ -95,7 +95,7 @@
       }
     },
     "steps": {
-      "description": "For tier T4: the ids of the steps whose proof files the response asks for in its field `prove`. Each one is a step of the reading that the text presents as necessary. With no such field, the response asks for each proof file that an answer of the tier waits for. The verdicts and the findings of a response do not depend on this field.",
+      "description": "For tier T4: the ids of the steps whose proof files the response's `prove` field asks for. Each is a step of the reading that the text presents as necessary. If the field is absent or `null`, `prove` asks for every proof file that a verdict of the tier waits for. The verdicts and findings of the response do not depend on this field.",
       "oneOf": [
         {
           "type": "array",

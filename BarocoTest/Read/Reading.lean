@@ -12,7 +12,7 @@ open Baroco.Source
 
 /-! ## The closed lists of a reading -/
 
--- The forces of the specification, section 7.4.
+-- The forces, in order.
 #guard Force.all.map (·.name) =
   ["assert", "suppose", "define", "stipulate", "question", "direct", "promise", "recall",
    "concede", "deny", "report", "exemplify", "quote", "meta", "aside"]

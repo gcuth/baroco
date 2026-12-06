@@ -6,31 +6,27 @@ import Baroco.Wire.Log
 import Baroco.Wire.Oblig
 
 /-!
-# The subcommand `syntax_put`
+# The `syntax_put` subcommand
 
-`syntax_put` takes the syntax annotation of one paragraph by one reader, as
-CoNLL-U text, and validates it against the words of the paragraph.
+`syntax_put` accepts one reader's syntax annotation of one paragraph, as CoNLL-U text, and
+validates it against the paragraph's words.
 
-A text that is not CoNLL-U text is a rejected request: the message names each
-line with a fault. A paragraph with no word, such as a paragraph that is one
-code span, has no annotation, so a request for it is rejected too. An annotation with an error of a check is a result with
-`accepted: false`. Its findings say which rows to correct. They have no id,
-because they are not findings about a layer of the document, and the
-workspace does not store the annotation.
+Text that is not valid CoNLL-U is a rejected request, and the message names the faulty lines. A
+paragraph without words, such as one that is a single code span, has no annotation, so a request
+for it is rejected too. An annotation that fails a check returns `accepted: false`. Its findings
+say which rows to correct. They have no id, because they are not findings about a layer of the
+document, and the workspace does not store the annotation.
 
-An annotation with no error is accepted. The response then has the text of
-the annotation for the file of the workspace, in the field `annotation`. The
-warnings and the notes of the validation are findings of the document: each
-has its id and its state from the findings log of the request, and the field
-`append` holds the records of the new findings.
+An annotation without errors is accepted. The response then carries the annotation text for the
+workspace file in `annotation`. The warnings and notes from validation are document findings:
+each takes its id and state from the request's findings log, and the `append` field contains
+the records of the new findings.
 
-The response for an accepted annotation also has the obligations that the
-annotation adds to the paragraph: the units of its clauses, and the
-obligations of the narrow triggers to which it gives a listed part of speech
-(the specification, section 14). The annotation in force for a paragraph is
-that of the first reader in the order of the names. So the request holds the
-annotations that the workspace has, in the field `syntax`, and an annotation
-that is not in force adds no obligation.
+The response for an accepted annotation also lists the obligations that the annotation adds to
+the paragraph: the units of its clauses, and the obligations of the narrow triggers to which it
+gives a listed part of speech. The annotation in force for a paragraph is that of the first
+reader in name order. The request therefore carries the workspace's annotations in `syntax`, and
+an annotation that is not in force adds no obligation.
 -/
 
 namespace Baroco.Command
@@ -38,11 +34,11 @@ namespace Baroco.Command
 open Lean (Json)
 open Baroco.Source
 
-/-- The largest number of lines with a fault that a rejection names. -/
+/-- Maximum number of faulty lines that a rejection names. -/
 def lineFaultLimit : Nat := 10
 
-/-- The rejection for the text at `path` of a request, which is not correct CoNLL-U text:
-`faults` are its lines with a fault. -/
+/-- Rejection for request text at `path` that is not valid CoNLL-U. `faults` are its faulty
+lines. -/
 def badConllu (path : String) (faults : List Wire.ConlluFault) : Wire.Rejection :=
   let rest := faults.length - lineFaultLimit
   ⟨"bad-conllu", "\n".intercalate <|
@@ -50,9 +46,9 @@ def badConllu (path : String) (faults : List Wire.ConlluFault) : Wire.Rejection 
     ((faults.take lineFaultLimit).map fun fault => s!"Line {fault.line}: {fault.message}") ++
     (if rest == 0 then [] else [s!"... and {counted rest "more line"} with a fault."])⟩
 
-/-- The fields and the lines of text for the obligations that an accepted annotation adds.
-`inForce` is the reader of the annotation in force for the block after the call. If this
-is another reader, the annotation adds no obligation. -/
+/-- Response fields and text lines for the obligations that an accepted annotation adds.
+`inForce` is the reader whose annotation is in force for the block after the call; if that is
+another reader, the annotation adds no obligation. -/
 private def addedObligations (block : Block) (reader inForce : String)
     (added : List Oblig.Obligation) : List (String × Json) × List String :=
   ([("in_force", Wire.inForceJson [(block.id, inForce)]),
@@ -65,16 +61,15 @@ private def addedObligations (block : Block) (reader inForce : String)
      s!"Obligations that the annotation adds: {added.length} ({Wire.kindCounts added})." ::
        added.map Wire.obligationLine)
 
-/-- The rejection for a paragraph with no word: it has no syntax annotation. -/
+/-- Rejection for a paragraph without words, which cannot have a syntax annotation. -/
 def noWords (block : Block) : Wire.Rejection :=
   ⟨"no-words", s!"The paragraph \"{block.id}\" has no word, so it has no syntax annotation."⟩
 
-/-- The response for the annotation `annotation` of the block `block` by the reader
-`reader`: the result of its validation and, for an accepted annotation, its text for the
-workspace, its findings and the obligations that it adds. `fields` are the fields of the
-request, with the findings log, the lexicon and the annotations of the workspace. `path` is
-the place of the text in the request, for the rejection of a text that is not CoNLL-U
-text. -/
+/-- Response for `reader`'s `annotation` of `block`: the validation result and, for an accepted
+annotation, its text for the workspace, its findings and the obligations it adds. `fields` are
+the request fields, including the findings log, the lexicon and the workspace's annotations.
+`path` locates the annotation text in the request, for rejecting text that is not valid
+CoNLL-U. -/
 def annotationResponse (fields : Wire.Fields) (document : Wire.Document) (block : Block)
     (reader path annotation : String) : Wire.Decoded Json := do
   let sentences ← match Wire.readConllu annotation with
@@ -120,7 +115,7 @@ def annotationResponse (fields : Wire.Fields) (document : Wire.Document) (block 
           (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
        Wire.findingsLines document.blocks entries ++ obligationLines)
 
-/-- The subcommand `syntax_put`. -/
+/-- The `syntax_put` subcommand. -/
 def syntaxPut : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     ("para" :: "reader" :: "conllu" :: "log" :: "lexicon" :: "syntax" :: Wire.documentFields)

@@ -2,10 +2,9 @@ import Baroco.State.RState
 import Baroco.Wire.Decode
 
 /-!
-# The JSON form of the state of a reader
+# Reader state JSON
 
-`schema/reader_state.response.json` describes the format. A state has a list
-for each of its fields:
+`schema/reader_state.response.json` describes the format. Every field of a state is a list:
 
 ```json
 {"defined": ["machine"], "chains": ["m1"],
@@ -15,9 +14,8 @@ for each of its fields:
  "objections": [{"prop": "N", "unit": "u7"}]}
 ```
 
-A commitment says in the field `accepted` whether a profile accepts the sort
-of its ground as support. A ground of the sort `argued` has the id of its
-step in the field `step`.
+The field `accepted` of a commitment says whether the profile accepts its kind of ground as
+support. A ground of the kind `argued` also names its step in the field `step`.
 -/
 
 namespace Baroco.Wire
@@ -25,7 +23,8 @@ namespace Baroco.Wire
 open Lean (Json)
 open Baroco.State
 
-/-- A commitment in a response. `profile` is the profile that the state is for. -/
+/-- Encodes a commitment for a response. `profile` is the profile the state is computed
+for. -/
 def commitJson (profile : Profile) (commit : Commit) : Json :=
   let step : List (String × Json) := match commit.ground with
     | .argued id => [("step", id)]
@@ -37,7 +36,8 @@ def commitJson (profile : Profile) (commit : Commit) : Json :=
     [("unit", commit.unit), ("accepted", profile.accepts commit.ground)]
   Json.mkObj (first ++ step ++ last)
 
-/-- A state in a response. `profile` is the profile that the state is for. -/
+/-- Encodes a reader state for a response. `profile` is the profile the state is computed
+for. -/
 def stateJson (profile : Profile) (state : RState) : Json :=
   let texts (items : List String) : Json :=
     Json.arr (items.map fun (item : String) => (item : Json)).toArray

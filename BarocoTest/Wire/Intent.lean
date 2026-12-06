@@ -36,7 +36,7 @@ def sheet (text : String) : Except String Intent :=
 /-- A place of the first paragraph. -/
 def place (start stop : Nat) : Place := ⟨⟨1⟩, ⟨start, stop⟩⟩
 
-/-- The sheet of the specification, section 9.3, with ids for its claims. -/
+/-- An intent sheet for the worked example, with ids for its claims. -/
 def example1 : String :=
   "{\"thesis\": {\"gloss\": \"The first cause exists.\", " ++
   "\"at\": {\"para\": \"p01\", \"span\": [28, 33]}}, " ++

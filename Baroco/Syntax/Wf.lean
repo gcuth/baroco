@@ -3,33 +3,35 @@ import Baroco.Syntax.Edit
 import Baroco.Syntax.View
 
 /-!
-# The validation of a syntax annotation
+# Annotation validation
 
 An annotation of a paragraph is the work of a reader, so the server does not
-take it on trust. The validation gives a finding for each fault, with the
-word of the fault. The checks run in an order, and each check has a name:
+take it on trust. Validation reports a finding for every fault, at the word
+where it occurs. The checks run in this order:
 
-* `SYN-ECHO`: each row has the form of the word at its place.
-* `SYN-COVER`: the rows cover each word of the paragraph, in order, once.
-* `SYN-ROOT`: each sentence has one root: one row with the head 0. The head 0 and the
-  relation `root` go together.
-* `SYN-CYCLE`: the heads of a sentence make a tree.
-* `SYN-LABEL`: each part of speech and each relation is in the closed lists.
+* `SYN-ECHO`: every row has the form of the word at its position.
+* `SYN-COVER`: the rows cover every word of the paragraph exactly once, in
+  order.
+* `SYN-ROOT`: every sentence has exactly one root, that is, one row with head
+  0. Head 0 and the relation `root` go together.
+* `SYN-CYCLE`: the heads of a sentence form a tree.
+* `SYN-LABEL`: every part of speech and every relation is in the closed lists.
 
 The first two checks compare the forms of the rows with the words of the
-paragraph by an edit report. If the two are not the same, a row has no sure
-place, so the other checks do not run. An annotation with an error has no
-typed rows: no check reads it.
+paragraph through an edit report. If they differ, no row has a reliable
+position, so the other checks do not run. An annotation with an error has no
+typed rows, so no check reads it.
 
-An annotation with no error has its typed rows. Five more checks then give
+An annotation without errors keeps its typed rows. Five more checks then report
 warnings and notes about them, and the rows stay:
 
-* `SYN-FEAT`: a verb or an auxiliary has the feature `VerbForm`, and a finite
-  verb has the feature `Tense` (warning).
-* `SYN-PUNCT`: a punctuation mark is the head of no word (warning).
+* `SYN-FEAT`: a verb or auxiliary has the feature `VerbForm`, and a finite verb
+  has the feature `Tense` (warning).
+* `SYN-PUNCT`: a punctuation mark is the head of no word other than a
+  punctuation mark (warning).
 * `SYN-ESCAPE`: at most 2 words in 100 have the tag `X` or the relation `dep`
   (warning).
-* `SYN-NONPROJ`: no arc crosses a different arc (note).
+* `SYN-NONPROJ`: no arc crosses another arc (note).
 * `SYN-LONG`: a sentence has at most 60 words (note).
 -/
 
@@ -38,15 +40,15 @@ namespace Baroco.Syntax
 open Baroco.Source
 open Baroco.Report
 
-/-- The result of the validation of an annotation of a paragraph. -/
+/-- The result of validating an annotation of a paragraph. -/
 structure Validation where
-  /-- The findings, in the order of the checks and then of the words. -/
+  /-- The findings, ordered by check and then by word. -/
   findings : List Finding
-  /-- The typed rows, if the annotation has no error. -/
+  /-- The typed rows, if the annotation has no errors. -/
   rows : Option (List Row)
 
-/-- A finding of a check of the syntax layer at the words `span` of the block `block`, for
-the annotation of the reader `reader`. -/
+/-- Builds a finding of a syntax-layer check at the words `span` of `block`, for the
+annotation by `reader`. -/
 private def fault (block : Block) (reader check : String) (span : Span) (message : String)
     (evidence : List (String × Datum)) (repair : String) (severity : Severity := .error) :
     Finding :=
@@ -55,18 +57,18 @@ private def fault (block : Block) (reader check : String) (span : Span) (message
     repairs := [repair]
     readers := [reader] }
 
-/-! ## The forms of the rows -/
+/-! ## Row forms -/
 
-/-- The repair for a fault of the forms of the rows. -/
+/-- The repair for a fault in the forms of the rows. -/
 private def coverRepair : String :=
   "Call words for the word table of the paragraph, and give one row to each word."
 
-/-- The rule of the check `SYN-COVER`, for the text of a finding. -/
+/-- The rule of `SYN-COVER`, quoted in the text of a finding. -/
 private def coverRule : String := "The rows cover each word of the paragraph, in order, once."
 
-/-- The findings for the edits between the words of a block and the forms of the rows. A
-form that is not the form of its word is `SYN-ECHO`. A word with no row, and a row of no
-word, are `SYN-COVER`. `count` is the number of words of the block. -/
+/-- Turns an edit between the words of a block and the forms of the rows into a finding. A
+row whose form differs from its word is `SYN-ECHO`; a word without a row, or a row without a
+word, is `SYN-COVER`. `count` is the number of words in the block. -/
 private def echoFindings (block : Block) (reader : String) (count : Nat) (edit : Edit) :
     Finding :=
   match edit with
@@ -89,13 +91,13 @@ private def echoFindings (block : Block) (reader : String) (count : Nat) (edit :
         (s!"A row with the form \"{got}\" is after the last word of the paragraph. {coverRule}")
         [("fault", .text "after"), ("got", .text got)] coverRepair
 
-/-! ## The heads -/
+/-! ## Heads -/
 
-/-- The repair for a fault of the heads. -/
+/-- The repair for a fault in the heads. -/
 private def headRepair : String := "Correct the column HEAD of the row."
 
-/-- The findings of `SYN-ROOT` for one sentence: the rows `rows` of the sentence, whose first
-word has the number `first` in the paragraph. -/
+/-- The `SYN-ROOT` findings for one sentence, given its `rows` and the paragraph number
+`first` of its first word. -/
 private def rootFindings (block : Block) (reader : String) (first : Nat) (rows : List RawRow) :
     List Finding :=
   match rows.filter (·.head == 0) with
@@ -110,10 +112,9 @@ private def rootFindings (block : Block) (reader : String) (first : Nat) (rows :
          "one root.")
         [("fault", .text "second")] headRepair
 
-/-- The finding of `SYN-ROOT` for a head and a label that do not go together: the head 0 and
-the relation `root` go together. `whose` names the analysis: that of a word, or that of an
-alternative. A label that is no relation gives no finding here: the check of the labels
-reports it. -/
+/-- The `SYN-ROOT` finding for a head and a label that do not match, since head 0 and the
+relation `root` go together. `whose` names the analysis: a word's or an alternative's. A
+label that is not a relation gets no finding here, because the label check reports it. -/
 private def rootLabelFault (block : Block) (reader : String) (span : Span) (whose : String)
     (head : Nat) (label : String) : Option Finding :=
   let repair := "Correct the head or the relation."
@@ -129,16 +130,16 @@ private def rootLabelFault (block : Block) (reader : String) (span : Span) (whos
        "a sentence has the relation root, and its head is 0.")
       [("fault", .text "head"), ("head", .count head)] repair
 
-/-- The findings of `SYN-ROOT` for the labels of the rows of one sentence. -/
+/-- The `SYN-ROOT` findings for the labels of the rows of one sentence. -/
 private def rootLabelFindings (block : Block) (reader : String) (first : Nat)
     (rows : List RawRow) : List Finding :=
   rows.filterMap fun row =>
     rootLabelFault block reader ⟨first + row.id - 1, first + row.id⟩ "This word" row.head
       row.deprel
 
-/-- The ids on the way from the head of the row `id` up: the head, the head of the head, and
-so on, for `fuel` steps at most. The way ends at the root and at an id that is no row.
-`heads` holds the head of each row of the sentence, in order. -/
+/-- The ids on the path up from row `id`: its head, the head of that head, and so on, for at
+most `fuel` steps. The path stops at the root and at any id that is not a row. `heads` holds
+the head of every row of the sentence, in order. -/
 private def ascent (heads : List Nat) (fuel id : Nat) : List Nat :=
   match fuel with
   | 0 => []
@@ -148,9 +149,9 @@ private def ascent (heads : List Nat) (fuel id : Nat) : List Nat :=
       if head == 0 || head > heads.length then [] else head :: ascent heads fuel head
     | none => []
 
-/-- The findings of `SYN-CYCLE` for one sentence. A head is a row of the sentence and not the
-row itself, and no row is its own head after some steps. A cycle gives one finding, at its
-first word. -/
+/-- The `SYN-CYCLE` findings for one sentence. Every head must be a row of the sentence other
+than the row itself, and no row may reach itself by following heads. A cycle gets one
+finding, at its first word. -/
 private def cycleFindings (block : Block) (reader : String) (first : Nat) (rows : List RawRow) :
     List Finding :=
   let count := rows.length
@@ -179,19 +180,19 @@ private def cycleFindings (block : Block) (reader : String) (first : Nat) (rows 
       else []
     own
 
-/-- The repair for a fault of an alternative. -/
+/-- The repair for a fault in an alternative. -/
 private def altRepair : String := "Correct the alternative in the column MISC, or remove it."
 
 /--
 The findings for the alternatives of the rows of one sentence.
 
-An alternative gives one other head to one word. With this head in the place
-of the head of the word, the heads of the sentence still make a tree with one
-root. So the head of an alternative is a row of the sentence and not the word
-itself (`SYN-CYCLE`); the alternative of the root keeps it as the root, no
-alternative makes a second root, and the head 0 and the relation `root` go
-together (`SYN-ROOT`); and the head of an alternative is not below the word
-(`SYN-CYCLE`). An alternative gives one finding at most.
+An alternative gives one word a different head. With that head in place of the
+word's own, the heads of the sentence must still form a tree with one root. So
+the head of an alternative is a row of the sentence other than the word itself
+(`SYN-CYCLE`); an alternative of the root keeps it as the root, no alternative
+makes a second root, and head 0 goes with the relation `root` (`SYN-ROOT`); and
+the head of an alternative is not below the word (`SYN-CYCLE`). An alternative
+gets at most one finding.
 -/
 private def altFindings (block : Block) (reader : String) (first : Nat) (rows : List RawRow) :
     List Finding :=
@@ -229,14 +230,14 @@ private def altFindings (block : Block) (reader : String) (first : Nat) (rows : 
               [("fault", .text "alt-cycle"), ("head", .count alt.head)] altRepair
           else none
 
-/-! ## The labels -/
+/-! ## Labels -/
 
-/-- The words about the relations for the text of a finding. -/
+/-- Advice on relations, quoted in the text of a finding. -/
 private def relationRule : String :=
   "Use a universal relation such as nsubj, obj or obl, or a subtype of English such as " ++
   "nsubj:pass."
 
-/-- The finding of `SYN-LABEL` for a row with a label that is in no list. -/
+/-- The `SYN-LABEL` finding for a row with a label that is in no list. -/
 private def labelFinding (block : Block) (reader : String) (placed : Placed)
     (found : LabelFault) : Finding :=
   let span : Span := ⟨placed.word, placed.word + 1⟩
@@ -257,8 +258,8 @@ private def labelFinding (block : Block) (reader : String) (placed : Placed)
        s!"Dependencies. {relationRule}")
       [("column", .text "MISC"), ("label", .text text)] repair
 
-/-- The note of `SYN-LABEL` for a typed row whose label has a subtype that is not in the
-list, or no note. -/
+/-- The `SYN-LABEL` note for a typed row whose label has a subtype that is not in the list, if
+there is such a subtype. -/
 private def subtypeNote (block : Block) (reader : String) (row : Row) : Option Finding :=
   row.unknownSubtype.map fun subtype =>
     fault block reader "SYN-LABEL" ⟨row.word, row.word + 1⟩
@@ -267,15 +268,15 @@ private def subtypeNote (block : Block) (reader : String) (row : Row) : Option F
       [("column", .text "DEPREL"), ("subtype", .text subtype)]
       "Use a subtype of the list, or the relation with no subtype." .note
 
-/-! ## The warnings and the notes -/
+/-! ## Warnings and notes -/
 
 /--
-The feature that the row of a verb must have and does not have, with the text
-of the finding, or nothing.
+The feature that the row of a verb lacks but must have, with the text of the
+finding, if there is one.
 
-A word with the tag `VERB` or `AUX` has the feature `VerbForm`. A finite word
-with the tag `VERB` has the feature `Tense`, but not in the imperative mood.
-The check asks no auxiliary for a tense, because a modal auxiliary such as
+A word with the tag `VERB` or `AUX` must have the feature `VerbForm`. A finite
+word with the tag `VERB` must have the feature `Tense`, unless it is in the
+imperative mood. Auxiliaries need no tense, because a modal auxiliary such as
 "can" has none in Universal Dependencies.
 -/
 private def missingFeature (row : Row) : Option (String × String) :=
@@ -292,15 +293,15 @@ private def missingFeature (row : Row) : Option (String × String) :=
         lacks "finite verb" "Tense" "Past and Pres"
       else none
 
-/-- The findings of `SYN-FEAT`: a warning for each verb with no feature `VerbForm` and for
-each finite verb with no feature `Tense`. -/
+/-- The `SYN-FEAT` findings: a warning for every verb without the feature `VerbForm` and every
+finite verb without the feature `Tense`. -/
 private def featFindings (block : Block) (reader : String) (rows : List Row) : List Finding :=
   rows.filterMap fun row => (missingFeature row).map fun (feature, message) =>
     fault block reader "SYN-FEAT" ⟨row.word, row.word + 1⟩ message [("feature", .text feature)]
       "Add the feature to the column FEATS of the row." .warn
 
-/-- The findings of `SYN-PUNCT`: a warning for each punctuation mark that is the head of a
-word. A punctuation mark can be the head of a punctuation mark. -/
+/-- The `SYN-PUNCT` findings: a warning for every punctuation mark that is the head of a word.
+A punctuation mark may be the head of another punctuation mark. -/
 private def punctFindings (block : Block) (reader : String) (rows : List Row) : List Finding :=
   rows.filterMap fun row =>
     if row.upos != .punct then none
@@ -311,13 +312,13 @@ private def punctFindings (block : Block) (reader : String) (rows : List Row) : 
            "punctuation mark can have a punctuation mark as its head.")
           [("dependent", .text dependent.form)] "Give the word a different head." .warn
 
-/-- The largest number of words in each 100 words of a paragraph that can have the tag `X` or
-the relation `dep`. -/
+/-- The most words per 100 words of a paragraph that may have the tag `X` or the relation
+`dep`. -/
 def escapeLimit : Nat := 2
 
-/-- The findings of `SYN-ESCAPE`: a warning if more words of the paragraph than the limit
-permits have the tag `X` or the relation `dep`. With such a label, a reader gives no analysis
-of the word. The finding is at the first of these words. -/
+/-- The `SYN-ESCAPE` findings: a warning if more words of the paragraph than the limit allows
+have the tag `X` or the relation `dep`. Such a label means that the reader gave no analysis of
+the word. The finding is at the first of these words. -/
 private def escapeFindings (block : Block) (reader : String) (rows : List Row) : List Finding :=
   let escaped := rows.filter fun row => row.upos == .x || row.relation == .dep
   match escaped with
@@ -332,8 +333,8 @@ private def escapeFindings (block : Block) (reader : String) (rows : List Row) :
         "Give each of these words its part of speech and its relation." .warn]
     else []
 
-/-- The findings of `SYN-NONPROJ`: a note for each word with a word between it and its head
-that is not below that head. The arc of such a word crosses a different arc. -/
+/-- The `SYN-NONPROJ` findings: a note for every word that has, between itself and its head,
+a word that is not below that head. The arc of such a word crosses another arc. -/
 private def crossingFindings (block : Block) (reader : String) (rows : List Row) : List Finding :=
   rows.filterMap fun row => row.head.bind fun head =>
     let low := min row.word head
@@ -344,12 +345,12 @@ private def crossingFindings (block : Block) (reader : String) (rows : List Row)
          "that head in the tree. Such a crossing arc is rare in English.")
         [("between", .text other.form)] "Make sure that the head of this word is correct." .note
 
-/-- The largest number of words of a sentence whose annotation is reliable. -/
+/-- The most words a sentence can have for its annotation to count as reliable. -/
 def longLimit : Nat := 60
 
-/-- The findings of `SYN-LONG`: a note for each sentence with more words than the limit. The
-count is the word count of a text: a punctuation mark is no word. `sentences` holds the words
-of each sentence. -/
+/-- The `SYN-LONG` findings: a note for every sentence with more words than the limit. Words
+are counted as in the word count of a text, so punctuation marks do not count. `sentences`
+holds the span of every sentence. -/
 private def longFindings (block : Block) (reader : String) (sentences : List Span) :
     List Finding :=
   sentences.filterMap fun sentence =>
@@ -362,23 +363,21 @@ private def longFindings (block : Block) (reader : String) (sentences : List Spa
         "Divide the sentence in the text, or examine its annotation with more care." .note
     else none
 
-/-! ## The validation -/
+/-! ## Validation -/
 
-/-- The sentences of an annotation, each with the number of its first word in the
-paragraph. -/
+/-- Pairs every sentence of an annotation with the paragraph number of its first word. -/
 private def withFirst (first : Nat) : List RawSentence → List (Nat × RawSentence)
   | [] => []
   | sentence :: rest => (first, sentence) :: withFirst (first + sentence.rows.length) rest
 
 /--
-The validation of the annotation `sentences` of the block `block` by the
-reader `reader`.
+Validates the annotation `sentences` of `block` by `reader`.
 
-The forms of the rows must be the words of the block. If they are, the checks
-of the heads, of the alternatives and of the labels run, each for all rows.
-An annotation with no error has its typed rows, a note for each subtype that
-is not in the list, and the warnings and the notes of the other checks. Each
-alternative of such an annotation gives a tree with one root, when it is in
+The forms of the rows must match the words of the block. If they do, the
+checks of heads, alternatives and labels run over all rows. An annotation
+without errors keeps its typed rows, and gets a note for every subtype that is
+not in the list plus the warnings and notes of the other checks. In such an
+annotation, every alternative still yields a tree with one root when it takes
 the place of the head of its word.
 -/
 def validate (block : Block) (reader : String) (sentences : List RawSentence) : Validation :=

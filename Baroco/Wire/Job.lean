@@ -2,19 +2,17 @@ import Baroco.Cert.Job
 import Baroco.Wire.Decode
 
 /-!
-# The wire format of the job of a certificate
+# Certificate job format
 
-The record of a job is the file `cert/job.json` of a version: `certify`
-gives it, and the MCP server writes it. The server sends it back to `job`
-with what it read of the run of Lean on the certificate file: if Lean
-accepted the file, if the run used its time, the axioms that Lean printed
-for each theorem, the time of the run, and the start of its output.
+A job record lives in a version's `cert/job.json`: `certify` returns it and the MCP server
+writes it. The server later sends it back to `job`, together with what it observed of the
+Lean run on the certificate file: whether Lean accepted the file, whether the run hit its time
+limit, the axioms Lean printed for each theorem, the run time, and the start of the output.
 
-When the run ended, `job` gives the certificate of the document: the record
-of the job with the state of the job, the state and the axioms of each
-theorem, the axioms of the file, the time of the run, and the result of the
-replay of the file by the kernel checker, if the server started one. The
-server writes it to the file `cert/certificate.json`.
+Once the run has ended, `job` returns the document's certificate: the job record together
+with the job state, the state and axioms of each theorem, the axioms of the whole file, the
+run time, and the result of the kernel checker's replay of the file, if the server started
+one. The server writes the certificate to `cert/certificate.json`.
 -/
 
 namespace Baroco.Wire
@@ -22,11 +20,11 @@ namespace Baroco.Wire
 open Lean (Json)
 open Baroco.Cert
 
-/-- The names of two things as a JSON object of strings. -/
+/-- Encodes name-value pairs as a JSON object of strings. -/
 private def pairsJson (pairs : List (String × String)) : Json :=
   Json.mkObj (pairs.map fun (name, value) => (name, (value : Json)))
 
-/-- The record of a job. -/
+/-- Encodes a job record. -/
 def jobJson (job : Job) : Json :=
   Json.mkObj [
     ("schema", schemaId),
@@ -40,7 +38,7 @@ def jobJson (job : Job) : Json :=
       Json.mkObj [("name", name), ("states", states)]).toArray),
     ("omitted", Json.arr (job.omitted.map Json.str).toArray)]
 
-/-- The record of a job at a cursor. -/
+/-- Decodes the job record at a cursor. -/
 def Cursor.job (cursor : Cursor) : Decoded Job := do
   let fields ← cursor.object
     ["schema", "id", "doc", "reader", "baroco", "lean", "hashes", "theorems", "omitted"]
@@ -63,8 +61,8 @@ def Cursor.job (cursor : Cursor) : Decoded Job := do
     theorems
     omitted := ← (← (← fields.required "omitted").array).mapM (·.string) }
 
-/-- The time at a cursor, in tenths of a second: a number of seconds that is not negative,
-to the nearest tenth. -/
+/-- Decodes a non-negative number of seconds at a cursor, rounded to the nearest tenth, and
+returns it in tenths of a second. -/
 private def tenths (cursor : Cursor) : Decoded Nat :=
   match cursor.value with
   | .num number =>
@@ -74,10 +72,10 @@ private def tenths (cursor : Cursor) : Decoded Nat :=
       pure ((2 * number.mantissa.toNat * 10 + unit) / (2 * unit))
   | _ => cursor.mustBe "a number of seconds"
 
-/-- The names of the results of a replay. -/
+/-- Wire names of the replay results. -/
 private def replayNames : List String := ["passed", "failed", "stopped", "absent"]
 
-/-- The replay of a certificate file by the kernel checker, at a cursor. -/
+/-- Decodes, at a cursor, the kernel checker's replay of a certificate file. -/
 private def replay (cursor : Cursor) : Decoded Replay := do
   let fields ← cursor.object ["status", "seconds", "output"]
   let result ← closed
@@ -88,7 +86,8 @@ private def replay (cursor : Cursor) : Decoded Replay := do
     tenths := ← tenths (← fields.required "seconds")
     output := ← (← fields.required "output").string }
 
-/-- The end of a run of Lean on a certificate file, at a cursor. -/
+/-- Decodes, at a cursor, what the server observed when a Lean run on a certificate file
+ended. -/
 def Cursor.ended (cursor : Cursor) : Decoded Ended := do
   let fields ← cursor.object ["elaborated", "stopped", "axioms", "seconds", "output", "replay"]
   let printed ← (← fields.required "axioms").anyObject
@@ -103,8 +102,8 @@ def Cursor.ended (cursor : Cursor) : Decoded Ended := do
     output := ← (← fields.required "output").string
     replay := ← (fields.optional "replay").mapM replay }
 
-/-- The certificate of a document: the record of the job `job`, with what the run `ended`
-says of the file. `seconds` is the time of the run, as the server gave it. -/
+/-- Encodes the document's certificate: the record of `job` combined with what the ended run
+reports about the file. `seconds` is the run time exactly as the server sent it. -/
 def certificateJson (job : Job) (ended : Ended) (seconds : Json) : Json :=
   let run := ended.run
   let used := (job.names.flatMap fun name => match run.statusOf name with

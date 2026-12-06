@@ -1,7 +1,7 @@
 """The golden cases of `check` cover each check of the tiers T3 and T4.
 
-The specification, section 17.1, asks for fixtures of each check: two that
-give a finding at least, and two that give none. The golden cases of `check`
+Each check needs at least two fixtures that give a finding, and two that give
+none (`docs/development.md`). The golden cases of `check`
 are these fixtures for the checks of the coherence of a text and for the
 checks of the validity of its steps: the executable and the oracle give the
 same response for each of them. These tests make sure that no check is
@@ -32,6 +32,9 @@ CHECKS = (*oracle_state.CHECKS, *oracle_valid.CHECKS)
 
 REPAIRS = oracle_state.REPAIRS | oracle_valid.REPAIRS
 """The repairs of each check of the two tiers."""
+
+MANUAL = REPO / "kit" / "usage.md"
+"""The manual that `guide` serves. Its tables must agree with the executable."""
 
 
 def checks_of(response: dict[str, JSON]) -> set[str]:
@@ -97,15 +100,14 @@ def test_no_finding_of_a_golden_case_is_of_an_unknown_check() -> None:
     assert set(REPAIRS) == set(CHECKS)
 
 
-@pytest.mark.parametrize("document", ["README.md", "kit/usage.md"])
-def test_a_document_lists_each_scheme_with_its_slots(document: str) -> None:
-    """The table of the schemes of a document has each scheme, with the slots of its table.
+def test_the_manual_lists_each_scheme_with_its_slots() -> None:
+    """The manual's table of schemes has each scheme, with the slots of its table.
 
     A row has the necessary slots first, and then the other slots that a
     premise of a step with the scheme can fill. A row with a number after the
     scheme is a row of the table of the critical questions.
     """
-    text = (REPO / document).read_text(encoding="utf-8")
+    text = MANUAL.read_text(encoding="utf-8")
     rows = re.findall(
         r"^\| `([a-z-]+)` \| [^|\d][^|]* \| ([^|]+) \| ([^|]+) \|$", text, re.MULTILINE
     )
@@ -121,14 +123,13 @@ def test_a_document_lists_each_scheme_with_its_slots(document: str) -> None:
         assert set(other) == set(allowed) - set(required)
 
 
-@pytest.mark.parametrize("document", ["README.md", "kit/usage.md"])
-def test_a_document_lists_each_critical_question(document: str) -> None:
-    """The table of the critical questions of a document has each question of each scheme.
+def test_the_manual_lists_each_critical_question() -> None:
+    """The manual's table of critical questions has each question of each scheme.
 
     A row has the scheme, the number of the question, the question, and the
     way of the attack that it brings. The rows are in the order of the tables.
     """
-    text = (REPO / document).read_text(encoding="utf-8")
+    text = MANUAL.read_text(encoding="utf-8")
     rows = re.findall(r"^\| `([a-z-]+)` \| (\d+) \| ([^|]+) \| `([a-z]+)` \|$", text, re.MULTILINE)
     listed = [(scheme, int(number), question, how) for scheme, number, question, how in rows]
     assert listed == [
@@ -146,14 +147,13 @@ def test_each_scheme_has_its_critical_questions() -> None:
     assert ways == set(attack["how"]["enum"])
 
 
-@pytest.mark.parametrize("document", ["README.md", "kit/usage.md"])
-def test_a_document_lists_each_check_of_the_tier_with_its_severity(document: str) -> None:
-    """The tables of the checks of a document have each check of the two tiers, in their order.
+def test_the_manual_lists_each_check_of_the_tier_with_its_severity() -> None:
+    """The manual's tables of checks have each check of the two tiers, in their order.
 
     The row of a check names each severity that a finding of the check has in
     a golden case.
     """
-    text = (REPO / document).read_text(encoding="utf-8")
+    text = MANUAL.read_text(encoding="utf-8")
     rows = re.findall(r"^\| `((?:READ|ARG|LOG)-[A-Z-]+)` \| ([^|]+) \|", text, re.MULTILINE)
     listed = {check: cell for check, cell in rows if check in CHECKS}
     assert list(listed) == list(CHECKS)
@@ -165,14 +165,14 @@ def test_a_document_lists_each_check_of_the_tier_with_its_severity(document: str
             assert str(item["severity"]) in listed[str(item["check"])].split()
 
 
-def test_the_worked_example_has_the_findings_of_appendix_c_that_the_tier_gives() -> None:
-    """The worked example has the two findings of the specification, appendix C, of this tier.
+def test_the_worked_example_has_the_expected_findings_of_tier_3() -> None:
+    """The worked example has its two expected findings of tier T3.
 
     For a sceptic, the two premises rest on the word of the author, and the
-    text does not establish its thesis. In the appendix, the thesis is out
-    because the logic refutes the first step: the checks of the logic are not
-    in this build, so a reader who accepts the word of the author has no
-    finding here.
+    text does not establish its thesis. The thesis is also out because the
+    logic refutes the first step, but the checks of the logic are in tier T4,
+    which these cases do not run. So a reader who accepts the word of the
+    author has no finding here.
     """
     found = RESULTS["worked-example"]["findings"]
     assert isinstance(found, list)
@@ -186,17 +186,8 @@ def test_the_worked_example_has_the_findings_of_appendix_c_that_the_tier_gives()
     assert RESULTS["worked-example-for-a-specialist"]["findings"] == []
 
 
-@pytest.mark.parametrize(
-    ("document", "case"),
-    [
-        ("README.md", "verdicts-of-the-worked-example"),
-        ("kit/usage.md", "verdicts-with-a-proof-that-used-its-time"),
-    ],
-)
-def test_the_example_of_tier_4_of_a_document_is_the_text_of_a_golden_case(
-    document: str, case: str
-) -> None:
-    """The example of a result of tier T4 in a document is the text of a response."""
-    text = (REPO / document).read_text(encoding="utf-8")
+def test_the_example_of_tier_4_in_the_manual_is_the_text_of_a_golden_case() -> None:
+    """The manual's example of a result of tier T4 is the text of a response."""
+    text = MANUAL.read_text(encoding="utf-8")
     start = text.index("```\nChecks of tier T4 on the reading of b1") + len("```\n")
-    assert text[start : text.index("\n```", start)] == RESULTS[case]["text"]
+    assert text[start : text.index("\n```", start)] == RESULTS["verdicts-with-a-proof"]["text"]

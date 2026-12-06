@@ -8,29 +8,24 @@ import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
 
 /-!
-# The subcommand `diff`
+# The `diff` subcommand
 
-`diff` compares two sides of a version (the specification, section 9.4): the
-readings of two readers, or the intent sheet of the author and the reading of
-a reader. The fields `a` and `b` name the sides: the name of a reader with a
-reading, or the word `intent` for the sheet. A reader can be the two sides:
-the comparison then gives the live alternatives of its reading. Two readers
-are compared in the order of their names, so each order of the request gives
-the same comparison. A reading with a fault of its form takes no part in a
-comparison.
+`diff` compares two sides of a version: the readings of two readers, or the author's intent sheet
+and one reader's reading. The fields `a` and `b` name the sides, each either a reader with a
+reading or the word `intent` for the sheet. Both sides may name the same reader: the comparison
+then returns the live alternatives of that reading. Two readers are compared in the order of
+their names, so swapping `a` and `b` returns the same comparison. A malformed reading takes no
+part in a comparison.
 
-The response has the agreement for each kind of item: the number of items
-that a rule compares, and the number of them in which the sides agree. Each
-item in which the sides differ is a finding of the check `DIFF-<KIND>`, with
-what each side says. An answer of a reader with a live alternative is a
-finding too: it rests on the reading of this reader alone. A finding has its
-id from the findings log: the request holds the log, and the field `append`
-of the response holds the new records. It has the flags that it has in the
-report of the version: `not-independent` and `corroborated` are facts about
-each reading of the version.
+For every kind of item, the response reports the agreement: how many items a rule compares, and
+on how many of them the sides agree. Every item on which the sides differ is a finding of the
+check `DIFF-<KIND>`, with what each side says. An answer with a live alternative is a finding
+too, because it rests on one reader's reading alone. Finding ids come from the findings log: the
+request carries the log, and the response's `append` field contains the new records. A finding
+carries the same flags as in the version's report, because `not-independent` and `corroborated`
+depend on every reading of the version.
 
-The request can name kinds. The response then has the items of these kinds
-only.
+The request may name kinds, in which case the response contains only items of those kinds.
 -/
 
 namespace Baroco.Command
@@ -44,16 +39,15 @@ open Baroco.Read
 private inductive Side where
   /-- The intent sheet. -/
   | sheet (intent : Intent)
-  /-- The reading of a reader. -/
+  /-- A reader's reading. -/
   | reading (reading : Reading)
 
-/-- The kinds of items that a request can name: the kinds with a rule, and each other kind
-of obligation with an answer, for its live alternatives. -/
+/-- Item kinds that a request can name: the kinds that a rule compares, and every other kind of
+obligation with an answer, for its live alternatives. -/
 def diffKinds : List String :=
   itemKinds ++ ((Kind.all.filter fun kind => kind != .unit && !hasRule kind).map (·.name))
 
-/-- The side that the field `name` of a request names. `blocks` are the blocks of the
-document. -/
+/-- Parses the side named by the request field `name`. `blocks` are the document's blocks. -/
 private def side (fields : Wire.Fields) (name : String) (blocks : List Block)
     (current : List (Reading × List ParaId)) (sheet : Option Intent) : Wire.Decoded Side := do
   let cursor ← fields.required name
@@ -67,8 +61,8 @@ private def side (fields : Wire.Fields) (name : String) (blocks : List Block)
   else
     pure (.reading (← cursor.readingOf blocks current).1)
 
-/-- The kinds in the field `kinds` of a request, in the order of `diffKinds`. A request with
-no such field names each kind. -/
+/-- Parses the `kinds` field of a request and returns the kinds in the order of `diffKinds`.
+Without the field, the result is every kind. -/
 private def kindsOf (fields : Wire.Fields) : Wire.Decoded (List String) :=
   match fields.optional "kinds" with
   | none => pure diffKinds
@@ -87,7 +81,7 @@ private def kindsOf (fields : Wire.Fields) : Wire.Decoded (List String) :=
         throw <| Wire.badRequest s!"The field \"{item.path}\" repeats the kind \"{name}\"."
     pure (diffKinds.filter names.contains)
 
-/-- The subcommand `diff`. -/
+/-- The `diff` subcommand. -/
 def diff : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     (["lexicon", "syntax", "log", "readings", "intent", "a", "b", "kinds"] ++
@@ -121,8 +115,8 @@ def diff : Wire.Handler := fun request => do
     reading.reader.id == comparison.first || reading.reader.id == comparison.second
   let open_ := (readers.flatMap (liveFindings blocks obligations)).filter fun finding =>
     kinds.any fun kind => finding.check == s!"DIFF-{kind}"
-  -- The findings of the version have the flags: each finding of this comparison is one of
-  -- them.
+  -- The version's findings carry the flags, and every finding of this comparison is among
+  -- them, so take each finding from there.
   let known := (uptake doc asked sheet readings).findings
   let mine := (comparison.findings ++ open_).map fun finding =>
     (known.find? finding.isSame).getD finding

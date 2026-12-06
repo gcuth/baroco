@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:intent_put.request",
   "title": "Request of intent_put",
-  "description": "Give the intent sheet of the author for a version of a document. The sheet of the request is the whole sheet: it takes the place of the stored sheet. Each part is optional.",
+  "description": "Submit the author's intent sheet for a version of a document. The request carries the whole sheet, which replaces the stored one. Every part is optional.",
   "type": "object",
   "required": [
     "schema",
@@ -21,7 +21,7 @@
     },
     "blocks": {
       "$ref": "urn:baroco:schema:blocks",
-      "description": "The record of layer L0 of the version."
+      "description": "The version's layer L0 record."
     },
     "lexicon": {
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
@@ -35,10 +35,10 @@
           "type": "null"
         }
       ],
-      "description": "The syntax annotations of the version. They raise obligations, and a referent is for an obligation of the version."
+      "description": "The syntax annotations of the version. They raise obligations, and every referent is keyed by the id of an obligation of the version."
     },
     "intent": {
-      "description": "The record of the stored sheet, if the workspace has one. The MCP server reads the file `intent.json` of the version. The response says if the sheet of the request is another sheet.",
+      "description": "The record of the stored sheet, if the workspace has one. The MCP server reads it from `intent.json` in the version. The response then says whether the request's sheet differs from it.",
       "oneOf": [
         {
           "$ref": "urn:baroco:schema:intent"

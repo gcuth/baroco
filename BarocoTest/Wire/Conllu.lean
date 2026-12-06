@@ -19,7 +19,7 @@ def row (columns : List String) : String := "\t".intercalate columns
 def word (id form : String) (head relation : String) (misc : String := "_") : String :=
   row [id, form, form, "NOUN", "_", "_", head, relation, "_", misc]
 
-/-- The sentence of the specification, section 7.3. -/
+/-- The first sentence of the worked example, "Every event has a cause.", as CoNLL-U. -/
 def example1 : String :=
   "# text = Every event has a cause.\n" ++
   "1\tEvery\tevery\tDET\t_\t_\t2\tdet\t_\t_\n" ++
@@ -45,7 +45,7 @@ def forms (text : String) : Option (List (List (Nat × String))) :=
 #guard forms example1 =
   some [[(1, "Every"), (2, "event"), (3, "has"), (4, "a"), (5, "cause"), (6, ".")]]
 -- A row has its line, its lemma, its tag, its features, its head and its relation as text.
-/-- The third row of the sentence of the specification. -/
+/-- The third row of that sentence: the word "has". -/
 def third : Option RawRow :=
   (readConllu example1).toOption.bind fun sentences =>
     sentences.head?.bind fun sentence => sentence.rows[2]?
