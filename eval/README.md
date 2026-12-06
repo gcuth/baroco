@@ -8,8 +8,6 @@ The unit tests show that each check does what it says. The evaluation sets ask a
 | E3 | 30 clean passages, each with 9 variants that seed one defect | detection rate per defect type; findings on the clean passages | two blind readers per document |
 | E4 | 40 passages of philosophy prose | agreement between two readers, a parser and a person | two blind readers, a parser, a syntax reader, a person |
 
-E2 is measured on every test run. **E3 and E4 have not been measured yet**: they need model readers and a person, which are outside the test suite. [`TODO.md`](../TODO.md) has the steps.
-
 Run every command from the repository root, after `lake build`. `WORKSPACE` is a new, empty directory.
 
 ## Thresholds

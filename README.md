@@ -1,8 +1,12 @@
 # baroco
 
-A checker for argumentative prose: philosophy first, scholarly writing in general second. It tells a writer where a draft breaks house style, where a reader will take it differently from what was meant, where it is incoherent, and where a conclusion does not follow. Every finding points at exact words.
+A checker for argumentative prose: academic philosophy first, humanities scholarship in general second. It tells a writer where a given text breaks a formally-specified house style, and also identifies precise passages in the text where a reader may interpret it differently from its (most likely) intended meaning, where it is incoherent, and where a conclusion does not follow from premises articulated elsewhere in the document. Every finding points at exact words.
 
-baroco is a Lean 4 library and executable, with a thin MCP server so that a language model such as Claude can drive it. The model reads and annotates the text. baroco fixes the words, decides which questions the model must answer, validates every answer, runs the checks and writes the report. It is deterministic, calls no model itself, and makes no network connection.
+The general concept here is substantially inspired by (and partially builds on) [kiranandcode's StoryLangLib](https://github.com/kiranandcode/StoryLangLib).
+
+Fundamentally, `baroco` is a Lean 4 library and executable, with a thin MCP server so that a language model such as Claude can use it programmatically. The model reads and annotates the text. `baroco` fixes the words, decides which questions the model must answer, validates every answer, runs the checks and writes the report. It is deterministic, calls no model itself, and makes no network connection.
+
+Note: in its current form, `baroco` is extremely experimental and speculative. (Anticipate strangeness, YMMV, etc.)
 
 ## An example
 
@@ -10,7 +14,7 @@ Take this paragraph:
 
 > Every event has a cause. So there is something that caused every event. If something caused every event, it existed before anything else. Therefore something existed before anything else.
 
-A reader (a fresh model session that sees only the text) says what each sentence asserts, which sentences are offered as reasons for which, and what each says in first-order logic. baroco then reports, among other things:
+A reader (a fresh model session that sees only the text) makes a claim about what each sentence asserts, which sentences are offered as reasons for which, and what each says in first-order logic. baroco then reports, among other things:
 
 ```
 F-0002 LOG-GAP error p01 [6, 7) "So": The conclusion C1 "One thing caused each event." of the
@@ -65,7 +69,7 @@ For Claude Code, put this in `.mcp.json` at the root of the project you write in
 }
 ```
 
-The server keeps its files in `BAROCO_HOME`, or in `.baroco/` under the directory where it starts. It runs the executable from this checkout, so the checkout must stay where it is. Name the server `baroco`: the agent kit refers to its tools as `mcp__baroco__…`.
+The server stores its files in `BAROCO_HOME`, or in `.baroco/` under the directory where it starts. It runs the executable from this checkout, so the checkout must stay where it is. Name the server `baroco`: the agent kit refers to its tools as `mcp__baroco__…`.
 
 ### 3. Install the agent kit
 
@@ -148,4 +152,4 @@ The known limits, in brief: English only, a subset of Markdown, countermodels of
 
 ## Licence
 
-baroco is released under the MIT licence (see `LICENSE`). The approach comes from [StoryLangLib](https://github.com/kiranandcode/StoryLangLib) (MIT). Material ported from it keeps its notice in `LICENSES/StoryLangLib.txt`, and each ported file names its source. `LICENSES/` also holds the notices for SCOWL (the list of common words) and the Unicode Character Database (the tables for the NFC check).
+baroco is released under the MIT licence (see `LICENSE`). The approach comes from [StoryLangLib](https://github.com/kiranandcode/StoryLangLib) (MIT). Material ported from it retains its notice in `LICENSES/StoryLangLib.txt`, and each ported file names its source. `LICENSES/` also holds the notices for SCOWL (the list of common words) and the Unicode Character Database (the tables for the NFC check).
