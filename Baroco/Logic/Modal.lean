@@ -1,0 +1,349 @@
+import Baroco.Logic.FinModel
+
+/-!
+# Modal logic: Kripke models and the translation of a modal step
+
+A modal form says that a thing is necessary or possible (`box`, `dia`). Its
+meaning is its truth at a world of a Kripke model (the specification, section
+11.9). A Kripke model has a set of worlds, a relation of accessibility for
+each modality, and for each letter the worlds at which the letter is true.
+`box` says that its body is true at each world that is possible from the
+world of the form, and `dia` says that its body is true at one such world at
+least.
+
+This build has modal logic for propositional letters: a predicate with no
+argument is a letter. A form with a term, an equality or a quantifier is no
+modal form of this build (`Form.isModalProp`), and it is false at each world.
+
+A modality has a frame condition: a property of its relation of
+accessibility (`Frame`). The conditions are those of the systems `K` (no
+condition), `T` (each world is possible from itself), `S4` (`T`, and what is
+possible from a possible world is possible), `S5` (`S4`, and the relation
+goes in the two directions) and `KD45` (each world has a possible world, with
+the conditions of transitivity and of the Euclidean property).
+
+`ModalEntails frames Γ φ` says that the premises `Γ` entail the conclusion
+`φ` for the frame conditions `frames`: in each Kripke model whose relations
+have the conditions, the conclusion is true at each world at which each
+premise is true. The condition of the modality with the number `m` is the
+item `m` of the list, and a modality with no item has the condition `K`.
+
+## The translation
+
+The checks of the logic read first-order forms. So a modal step becomes a
+first-order step (`modalStep`), by the standard translation:
+
+* A world is a thing. A letter becomes a predicate of one argument: the
+  letter is true at a world. The relation of the modality `m` becomes the
+  predicate with the number `base + m`, of two arguments. `base` is a number
+  that is larger than the number of each letter.
+* `Form.world` writes a modal form as a form about the world of the variable
+  0. `box` becomes a statement about each thing that the relation joins to
+  this world, and `dia` a statement about one such thing.
+* `Form.atHere` closes the form: it is about the world of the constant
+  `here`, the world of the step.
+* The frame conditions become premises (`Frame.axioms`).
+
+Two theorems say that the translation is correct. A proof of the first-order
+step is a proof of the modal step (`modalEntails_of_entails`). A finite
+countermodel of the first-order step refutes the modal step
+(`countermodel_refutes_modal`): the things of the model are the worlds of a
+Kripke model on a finite frame. So the truth table, the search for a finite
+model and the tactic set do the work for a modal step too, and a verdict
+about a modal step needs no trust in the translation.
+-/
+
+namespace Baroco.Logic
+
+/-- A Kripke model with the worlds `W`. -/
+structure Kripke (W : Type) where
+  /-- Is the second world possible from the first one, for the modality with the number `m`? -/
+  acc : Nat → W → W → Prop
+  /-- Is the letter with the number `p` true at the world? -/
+  val : Nat → W → Prop
+
+/-- The truth of a form at a world of a Kripke model. -/
+def Form.holds {W : Type} (K : Kripke W) : W → Form → Prop
+  | w, .atom p _ => K.val p w
+  | _, .eq .. => False
+  | _, .fls => False
+  | w, .imp a b => a.holds K w → b.holds K w
+  | w, .and a b => a.holds K w ∧ b.holds K w
+  | w, .or a b => a.holds K w ∨ b.holds K w
+  | w, .not a => ¬ a.holds K w
+  | w, .iff a b => (a.holds K w ↔ b.holds K w)
+  | _, .all _ => False
+  | _, .ex _ => False
+  | w, .box m a => ∀ v, K.acc m w v → a.holds K v
+  | w, .dia m a => ∃ v, K.acc m w v ∧ a.holds K v
+
+/-- A condition on the frames of a modality: a property of its relation of accessibility. -/
+inductive Frame where
+  /-- No condition. -/
+  | k
+  /-- Each world is possible from itself. -/
+  | t
+  /-- The condition of `T`, and each world that is possible from a possible world is
+  possible. -/
+  | s4
+  /-- The condition of `S4`, and a world is possible from each world that is possible from
+  it. -/
+  | s5
+  /-- Each world has a possible world, the relation is transitive, and two worlds that are
+  possible from one world are possible from each other. -/
+  | kd45
+  deriving DecidableEq, Repr
+
+namespace Frame
+
+/-- Each condition, in the order of the specification. -/
+def all : List Frame := [.k, .t, .s4, .s5, .kd45]
+
+/-- The name of a condition. -/
+def name : Frame → String
+  | .k => "K"
+  | .t => "T"
+  | .s4 => "S4"
+  | .s5 => "S5"
+  | .kd45 => "KD45"
+
+/-- The condition with the name `name`. -/
+def parse (name : String) : Option Frame := all.find? (·.name == name)
+
+end Frame
+
+/-- Does a relation of accessibility have the condition of a frame? -/
+def Frame.holds {W : Type} (R : W → W → Prop) : Frame → Prop
+  | .k => True
+  | .t => ∀ x, R x x
+  | .s4 => (∀ x, R x x) ∧ ∀ x y z, R x y ∧ R y z → R x z
+  | .s5 => (∀ x, R x x) ∧ (∀ x y, R x y → R y x) ∧ ∀ x y z, R x y ∧ R y z → R x z
+  | .kd45 => (∀ x, ∃ y, R x y) ∧ (∀ x y z, R x y ∧ R y z → R x z) ∧
+      ∀ x y z, R x y ∧ R x z → R y z
+
+/-- The premises `Γ` entail the conclusion `φ` for the frame conditions `frames`: in each
+Kripke model whose relations have the conditions, the conclusion is true at each world at
+which each premise is true. The modality with the number `m` has the condition with this
+number in the list, or no condition. -/
+def ModalEntails (frames : List Frame) (Γ : List Form) (φ : Form) : Prop :=
+  ∀ (W : Type) (K : Kripke W), (∀ m, (frames.getD m .k).holds (K.acc m)) →
+    ∀ w : W, (∀ γ ∈ Γ, γ.holds K w) → φ.holds K w
+
+/-- Is the form a modal form of this build: letters, connectives and modal operators, with
+no term, no equality and no quantifier? -/
+def Form.isModalProp : Form → Bool
+  | .atom _ args => args.isEmpty
+  | .fls => true
+  | .eq .. | .all _ | .ex _ => false
+  | .not a | .box _ a | .dia _ a => a.isModalProp
+  | .imp a b | .and a b | .or a b | .iff a b => a.isModalProp && b.isModalProp
+
+/-- The standard translation of a modal form: a first-order form about the world of the
+variable 0. A letter is a predicate of this world, and the relation of the modality `m` is
+the predicate with the number `base + m`. A form that is no modal form of this build becomes
+the form that is never true. -/
+def Form.world (base : Nat) : Form → Form
+  | .atom p _ => .atom p [.var 0]
+  | .eq .. => .fls
+  | .fls => .fls
+  | .imp a b => .imp (a.world base) (b.world base)
+  | .and a b => .and (a.world base) (b.world base)
+  | .or a b => .or (a.world base) (b.world base)
+  | .not a => .not (a.world base)
+  | .iff a b => .iff (a.world base) (b.world base)
+  | .all _ => .fls
+  | .ex _ => .fls
+  | .box m a => .all (.imp (.atom (base + m) [.var 1, .var 0]) (a.world base))
+  | .dia m a => .ex (.and (.atom (base + m) [.var 1, .var 0]) (a.world base))
+
+/-- The translation of a modal form as a closed form: the form about the world of the
+constant `here`. -/
+def Form.atHere (base here : Nat) (a : Form) : Form :=
+  .all (.imp (.eq (.var 0) (.const here)) (a.world base))
+
+namespace Frame
+
+/-- Each thing has the relation `rel` to itself. -/
+def reflexive (rel : Nat) : Form := .all (.atom rel [.var 0, .var 0])
+
+/-- The relation `rel` goes from a first thing to a third one, if it goes from the first to
+a second and from the second to the third. -/
+def transitive (rel : Nat) : Form :=
+  .all (.all (.all (.imp (.and (.atom rel [.var 2, .var 1]) (.atom rel [.var 1, .var 0]))
+    (.atom rel [.var 2, .var 0]))))
+
+/-- The relation `rel` goes in the two directions. -/
+def symmetric (rel : Nat) : Form :=
+  .all (.all (.imp (.atom rel [.var 1, .var 0]) (.atom rel [.var 0, .var 1])))
+
+/-- Each thing has the relation `rel` to some thing. -/
+def serial (rel : Nat) : Form := .all (.ex (.atom rel [.var 1, .var 0]))
+
+/-- Two things to which one thing has the relation `rel` have the relation to each other. -/
+def euclidean (rel : Nat) : Form :=
+  .all (.all (.all (.imp (.and (.atom rel [.var 2, .var 1]) (.atom rel [.var 2, .var 0]))
+    (.atom rel [.var 1, .var 0]))))
+
+/-- The condition of a frame as first-order forms about the relation with the number
+`rel`. -/
+def axioms (rel : Nat) : Frame → List Form
+  | .k => []
+  | .t => [reflexive rel]
+  | .s4 => [reflexive rel, transitive rel]
+  | .s5 => [reflexive rel, symmetric rel, transitive rel]
+  | .kd45 => [serial rel, transitive rel, euclidean rel]
+
+end Frame
+
+/-- The conditions of some frames as first-order forms: the first frame is that of the
+modality with the number `m`, the second one that of the modality `m + 1`, and so on. -/
+def frameAxioms (base : Nat) : Nat → List Frame → List Form
+  | _, [] => []
+  | m, frame :: rest => frame.axioms (base + m) ++ frameAxioms base (m + 1) rest
+
+/-- The first-order step of a modal step: its premises and its conclusion. The premises are
+the frame conditions, and then the premises of the modal step, each about the world of the
+constant `here`. -/
+def modalStep (base here : Nat) (frames : List Frame) (Γ : List Form) (φ : Form) :
+    List Form × Form :=
+  (frameAxioms base 0 frames ++ Γ.map (·.atHere base here), φ.atHere base here)
+
+/-- The Kripke model that a first-order model describes: its things are the worlds, the
+predicate `base + m` is the relation of the modality `m`, and the predicate `p` of one thing
+says where the letter `p` is true. -/
+def Model.kripke {D : Type} (base : Nat) (M : Model D) : Kripke D :=
+  { acc := fun m x y => M.pred (base + m) [x, y], val := fun p x => M.pred p [x] }
+
+/-- The translation of a form is true of a world in a first-order model if and only if the
+form is true at this world in the Kripke model that the first-order model describes. -/
+theorem world_iff {D : Type} [Inhabited D] (base : Nat) (M : Model D) :
+    ∀ (a : Form) (w : D) (rest : List D),
+      (a.world base).den M (w :: rest) ↔ a.holds (M.kripke base) w
+  | .atom p _, w, rest => by simp [Form.world, Form.den, Term.den, Form.holds, Model.kripke]
+  | .eq .., _, _ => by simp [Form.world, Form.den, Form.holds]
+  | .fls, _, _ => by simp [Form.world, Form.den, Form.holds]
+  | .all _, _, _ => by simp [Form.world, Form.den, Form.holds]
+  | .ex _, _, _ => by simp [Form.world, Form.den, Form.holds]
+  | .not a, w, rest => by
+    simp only [Form.world, Form.den, Form.holds, world_iff base M a w rest]
+  | .imp a b, w, rest => by
+    simp only [Form.world, Form.den, Form.holds, world_iff base M a w rest,
+      world_iff base M b w rest]
+  | .and a b, w, rest => by
+    simp only [Form.world, Form.den, Form.holds, world_iff base M a w rest,
+      world_iff base M b w rest]
+  | .or a b, w, rest => by
+    simp only [Form.world, Form.den, Form.holds, world_iff base M a w rest,
+      world_iff base M b w rest]
+  | .iff a b, w, rest => by
+    simp only [Form.world, Form.den, Form.holds, world_iff base M a w rest,
+      world_iff base M b w rest]
+  | .box m a, w, rest => by
+    simp only [Form.world, Form.den, Form.holds, Term.den, List.map_cons, List.map_nil,
+      List.getD_cons_zero, List.getD_cons_succ, Model.kripke]
+    exact forall_congr' fun v => imp_congr Iff.rfl (world_iff base M a v (w :: rest))
+  | .dia m a, w, rest => by
+    simp only [Form.world, Form.den, Form.holds, Term.den, List.map_cons, List.map_nil,
+      List.getD_cons_zero, List.getD_cons_succ, Model.kripke]
+    exact exists_congr fun v => and_congr Iff.rfl (world_iff base M a v (w :: rest))
+
+/-- The closed translation of a form is true in a first-order model if and only if the form
+is true at the world of the constant `here`. -/
+theorem atHere_iff {D : Type} [Inhabited D] (base here : Nat) (M : Model D) (a : Form) :
+    (a.atHere base here).den M [] ↔ a.holds (M.kripke base) (M.const here) := by
+  simp only [Form.atHere, Form.den, Term.den, List.getD_cons_zero]
+  constructor
+  · intro all
+    exact (world_iff base M a _ []).mp (all (M.const here) rfl)
+  · intro holds thing same
+    exact same ▸ (world_iff base M a _ []).mpr holds
+
+/-- The forms of a frame condition are true in a first-order model if and only if the
+relation has the condition. -/
+theorem axioms_iff {D : Type} [Inhabited D] (M : Model D) (rel : Nat) (frame : Frame) :
+    (∀ γ ∈ frame.axioms rel, γ.den M []) ↔ frame.holds fun x y => M.pred rel [x, y] := by
+  cases frame <;>
+    simp [Frame.axioms, Frame.holds, Frame.reflexive, Frame.transitive, Frame.symmetric,
+      Frame.serial, Frame.euclidean, Form.den, Term.den]
+
+/-- The forms of some frame conditions are true in a first-order model if and only if each
+relation of the Kripke model has its condition. -/
+theorem frameAxioms_iff {D : Type} [Inhabited D] (base : Nat) (M : Model D) :
+    ∀ (frames : List Frame) (m : Nat),
+      (∀ γ ∈ frameAxioms base m frames, γ.den M []) ↔
+        ∀ i, (frames.getD i .k).holds ((M.kripke base).acc (m + i))
+  | [], m => by simp [frameAxioms, Frame.holds]
+  | frame :: rest, m => by
+    have here := axioms_iff M (base + m) frame
+    have later := frameAxioms_iff base M rest (m + 1)
+    simp only [frameAxioms, List.mem_append]
+    constructor
+    · intro all i
+      cases i with
+      | zero => exact here.mp fun γ isAxiom => all γ (.inl isAxiom)
+      | succ i =>
+        have := later.mp (fun γ isAxiom => all γ (.inr isAxiom)) i
+        simpa [Nat.add_assoc, Nat.add_comm 1 i] using this
+    · intro all γ isAxiom
+      cases isAxiom with
+      | inl isHere => exact here.mpr (all 0) γ isHere
+      | inr isLater =>
+        refine later.mpr (fun i => ?_) γ isLater
+        have := all (i + 1)
+        simpa [Nat.add_assoc, Nat.add_comm 1 i] using this
+
+/-- A proof of the first-order step is a proof of the modal step: if the translated
+premises entail the translated conclusion, the premises entail the conclusion for the frame
+conditions. A Kripke model with a world is a first-order model, with the world as the thing
+of each constant. -/
+theorem modalEntails_of_entails {base here : Nat} {frames : List Frame} {Γ : List Form}
+    {φ : Form}
+    (entails : Entails (modalStep base here frames Γ φ).1 (modalStep base here frames Γ φ).2) :
+    ModalEntails frames Γ φ := by
+  intro W K framed w premises
+  let M : Model W :=
+    { pred := fun q args => match args with
+        | [x] => K.val q x
+        | [x, y] => K.acc (q - base) x y
+        | _ => False
+      const := fun _ => w }
+  have same : M.kripke base = K := by
+    show Kripke.mk _ _ = K
+    cases K
+    simp [M, Nat.add_sub_cancel_left]
+  haveI : Inhabited W := ⟨w⟩
+  have concluded := entails W M (by
+    intro γ isPremise
+    simp only [modalStep, List.mem_append, List.mem_map] at isPremise
+    cases isPremise with
+    | inl isAxiom =>
+      exact (frameAxioms_iff base M frames 0).mpr (by simpa [same] using framed) γ isAxiom
+    | inr isGiven =>
+      obtain ⟨given, isMember, rfl⟩ := isGiven
+      exact (atHere_iff base here M given).mpr (by simpa [same, M] using premises given isMember))
+  simpa [same, M] using (atHere_iff base here M φ).mp concluded
+
+/-- A finite countermodel of the first-order step refutes the modal step: the things of the
+model are the worlds of a Kripke model on a finite frame, its relations have the frame
+conditions, and at the world of the constant `here` each premise is true and the conclusion
+is false. -/
+theorem countermodel_refutes_modal {base here : Nat} {frames : List Frame} {Γ : List Form}
+    {φ : Form} (M : FinModel)
+    (refutes : ((modalStep base here frames Γ φ).1.all (·.evalFin M []) &&
+      !(modalStep base here frames Γ φ).2.evalFin M []) = true) :
+    ¬ ModalEntails frames Γ φ := by
+  intro entails
+  have ⟨premises, conclusion⟩ := (Bool.and_eq_true _ _).mp refutes
+  have truth (γ : Form) (isPremise : γ ∈ (modalStep base here frames Γ φ).1) :
+      γ.den M.toModel [] :=
+    (evalFin_iff M [] γ).mp (List.all_eq_true.mp premises γ isPremise)
+  have framed := (frameAxioms_iff base M.toModel frames 0).mp fun γ isAxiom =>
+    truth γ (by simp [modalStep, isAxiom])
+  have holds := entails _ (M.toModel.kripke base) (by simpa using framed) (M.toModel.const here)
+    fun γ isGiven => (atHere_iff base here M.toModel γ).mp <| truth _ <| by
+      simp only [modalStep, List.mem_append, List.mem_map]
+      exact .inr ⟨γ, isGiven, rfl⟩
+  have := (evalFin_iff M [] _).mpr ((atHere_iff base here M.toModel φ).mpr holds)
+  simp [modalStep, this] at conclusion
+
+end Baroco.Logic

@@ -1,0 +1,126 @@
+import Baroco.Logic.Modal
+import Baroco.Logic.Search
+import Baroco.Logic.Tactic
+
+/-!
+# Tests for `Baroco.Logic.Modal`
+
+The letters `p` and `q` are the predicates 0 and 1. The relation of the
+modality `m` is the predicate `2 + m`, and the world of a step is the
+constant 0.
+-/
+
+namespace BarocoTest.Logic.Modal
+
+open Baroco.Logic
+
+/-- The letter `p`. -/
+def p : Form := .atom 0 []
+
+/-- The letter `q`. -/
+def q : Form := .atom 1 []
+
+/-- The first-order step of a modal step of the tests. -/
+def stepOf (frames : List Frame) (Γ : List Form) (φ : Form) : List Form × Form :=
+  modalStep 2 0 frames Γ φ
+
+/-! ## Frame conditions and modal forms -/
+
+#guard Frame.all.map (·.name) = ["K", "T", "S4", "S5", "KD45"]
+#guard Frame.all.all fun frame => Frame.parse frame.name == some frame
+#guard Frame.parse "S3" = none && Frame.parse "s5" = none
+
+-- A modal form of this build has letters, connectives and modal operators only.
+#guard (Form.box 0 (.imp p (.dia 1 q))).isModalProp && Form.fls.isModalProp
+#guard !(Form.box 0 (.atom 0 [.const 0])).isModalProp && !(Form.all p).isModalProp &&
+  !(Form.and p (.eq (.const 0) (.const 0))).isModalProp
+
+/-! ## The translation -/
+
+-- A letter is a predicate of the world of the variable 0. A connective stays.
+#guard p.world 2 = .atom 0 [.var 0]
+#guard (Form.imp p (.not q)).world 2 = .imp (.atom 0 [.var 0]) (.not (.atom 1 [.var 0]))
+-- `box` is about each world that the relation joins to this world, and `dia` about one.
+#guard (Form.box 0 p).world 2 = .all (.imp (.atom 2 [.var 1, .var 0]) (.atom 0 [.var 0]))
+#guard (Form.dia 1 p).world 2 = .ex (.and (.atom 3 [.var 1, .var 0]) (.atom 0 [.var 0]))
+#guard (Form.box 0 (.dia 0 p)).world 2 =
+  .all (.imp (.atom 2 [.var 1, .var 0]) (.ex (.and (.atom 2 [.var 1, .var 0]) (.atom 0 [.var 0]))))
+-- A form that is no modal form of this build is never true.
+#guard (Form.all p).world 2 = .fls && (Form.eq (.const 0) (.const 1)).world 2 = .fls
+-- The closed form is about the world of a constant.
+#guard p.atHere 2 0 = .all (.imp (.eq (.var 0) (.const 0)) (.atom 0 [.var 0]))
+
+-- The conditions of the frames are premises, for the relation of each modality.
+#guard (Frame.axioms 2 .k) = [] && (Frame.axioms 2 .t) = [Frame.reflexive 2]
+#guard (Frame.axioms 2 .s4) = [Frame.reflexive 2, Frame.transitive 2]
+#guard (Frame.axioms 2 .s5) = [Frame.reflexive 2, Frame.symmetric 2, Frame.transitive 2]
+#guard (Frame.axioms 2 .kd45) = [Frame.serial 2, Frame.transitive 2, Frame.euclidean 2]
+#guard frameAxioms 2 0 [.t, .k, .s4] =
+  [Frame.reflexive 2, Frame.reflexive 4, Frame.transitive 4]
+#guard stepOf [.t] [.box 0 p] p =
+  ([Frame.reflexive 2, (Form.box 0 p).atHere 2 0], p.atHere 2 0)
+-- The forms of a translation are closed, and they have no modal operator.
+#guard ((stepOf [.s5, .kd45] [.box 0 (.dia 1 p)] (.dia 0 q)).1.all fun form =>
+  form.isClosed && !form.isModal)
+
+/-! ## Steps that are valid for their frame conditions -/
+
+/-- Prove a modal step of the tests: the first-order step, with the tactic set. -/
+macro "modal_step" : tactic =>
+  `(tactic| (
+    apply modalEntails_of_entails (base := 2) (here := 0)
+    simp only [modalStep, frameAxioms, Frame.axioms, Frame.reflexive, Frame.transitive,
+      Frame.symmetric, Frame.serial, Frame.euclidean, Form.atHere, Form.world, List.map_cons,
+      List.map_nil, List.append_nil, List.nil_append, List.cons_append, Nat.add_zero, p, q]
+    baroco_fo))
+
+-- `K`: what is necessary of a conditional and of its condition is necessary of its result.
+example : ModalEntails [] [.box 0 (.imp p q), .box 0 p] (.box 0 q) := by modal_step
+example : ModalEntails [] [.not (.box 0 p)] (.dia 0 (.not p)) := by modal_step
+-- `T`: what is necessary is true.
+example : ModalEntails [.t] [.box 0 p] p := by modal_step
+-- `S4`: what is necessary is necessary of necessity.
+example : ModalEntails [.s4] [.box 0 p] (.box 0 (.box 0 p)) := by modal_step
+-- `S5`: what is possible is necessary to be possible, and what is true is too.
+example : ModalEntails [.s5] [.dia 0 p] (.box 0 (.dia 0 p)) := by modal_step
+example : ModalEntails [.s5] [p] (.box 0 (.dia 0 p)) := by modal_step
+example : ModalEntails [.s5] [.dia 0 (.box 0 p)] p := by modal_step
+-- `KD45`: what is necessary is possible. The step needs the thing of the constant.
+example : ModalEntails [.kd45] [.box 0 p] (.dia 0 p) := by modal_step
+example : ModalEntails [.kd45] [.box 0 p] (.box 0 (.box 0 p)) := by modal_step
+-- Two modalities, each with its condition.
+example : ModalEntails [.s4, .s5] [.box 0 (.box 1 p)] (.box 1 p) := by modal_step
+
+/-! ## Steps that are not valid: a countermodel on a finite frame -/
+
+/-- Does the search find a countermodel of the first-order step of a modal step? The model
+is a countermodel by computation. -/
+def refuted (frames : List Frame) (Γ : List Form) (φ : Form) : Bool :=
+  match Search.countermodel (stepOf frames Γ φ).1 (stepOf frames Γ φ).2 with
+  | .found model =>
+    (stepOf frames Γ φ).1.all (·.evalFin model []) && !(stepOf frames Γ φ).2.evalFin model []
+  | .absent | .stopped => false
+
+-- With no condition, what is necessary is possibly not true: a world with no possible world.
+#guard refuted [] [.box 0 p] p
+#guard refuted [] [.box 0 p] (.dia 0 p)
+-- In `S5`, what is possible is possibly not necessary, and in `S4` it is possibly not
+-- necessary to be possible.
+#guard refuted [.s5] [.dia 0 p] (.box 0 p)
+#guard refuted [.s4] [.dia 0 p] (.box 0 (.dia 0 p))
+#guard refuted [.t] [p] (.box 0 p)
+-- A valid step has no countermodel.
+#guard !refuted [.t] [.box 0 p] p && !refuted [.s5] [.dia 0 p] (.box 0 (.dia 0 p))
+
+-- A countermodel of the first-order step refutes the modal step. One world with no possible
+-- world: each form is necessary there, and the letter is false.
+example : ¬ ModalEntails [] [.box 0 p] p :=
+  countermodel_refutes_modal (base := 2) (here := 0) { n := 0, pred := [], const := [0] }
+    (by decide)
+-- Two worlds, each possible from each: the letter is true at the first world only.
+example : ¬ ModalEntails [.s5] [.dia 0 p] (.box 0 p) :=
+  countermodel_refutes_modal (base := 2) (here := 0)
+    { n := 1, pred := [(0, [[0]]), (2, [[1, 0], [0, 1], [1, 1], [0, 0]])], const := [0] }
+    (by decide)
+
+end BarocoTest.Logic.Modal

@@ -21,9 +21,9 @@ is true. A verdict of the logic is a proof or a refutation of such a
 statement.
 
 The modal operators have no meaning of their own here: `box` and `dia` are
-true where their body is true. No check of this build accepts a form with a
-modal operator, so no verdict rests on this clause. The modal steps of a
-later milestone give the operators their meaning, with worlds in the models.
+true where their body is true. No verdict rests on this clause.
+`Baroco.Logic.Modal` gives the operators their meaning, with worlds in the
+models, and it writes a modal step as a step with no modal operator.
 -/
 
 namespace Baroco.Logic

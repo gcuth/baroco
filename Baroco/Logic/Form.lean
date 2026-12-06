@@ -12,9 +12,8 @@ predicate and a constant are the numbers of their declarations in the
 signature. So two forms that differ only in the names of their bound
 variables are one form.
 
-The modal operators `box` and `dia` are forms from the start, because the
-parser reads them. The checks of this build do not accept a form with one of
-them: modal steps come with a later milestone.
+The modal operators `box` and `dia` are forms too. `Baroco.Logic.Modal` has
+their meaning: the truth of a form at a world of a Kripke model.
 
 A signature declares the predicates and the constants of the forms of one
 reading. A predicate has a number of arguments and a template that says it in
