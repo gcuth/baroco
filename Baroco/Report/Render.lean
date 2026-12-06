@@ -356,7 +356,7 @@ def renderMarkdown (report : Content) : String :=
     (report.run.inactiveLines ++ report.syntaxLines ++ readingLines report ++
       [Read.sheetLine report.sheet] ++ coherenceLines report ++
       validityLines report).map ("- " ++ ·) ++
-    ["- Tier T5: not in this build.",
+    ["- Tier T5: not in a report. Call certify for a certificate.",
      "",
      "## Obligations",
      "",

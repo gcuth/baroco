@@ -271,7 +271,7 @@ def docStatus : Wire.Handler := fun request => do
     else if stillOpen > 0 then
       (some "report", "call report to read each finding. Then record each decision with " ++
         "finding_set, or revise the draft and call doc_revise.")
-    else (none, "no call. No finding is open, and this build has no check of a later tier.")
+    else (none, "no call. No finding is open.")
   let text :=
     [s!"Status of {handle}: {version.size}.", layerLine "Layer words" states] ++
     syntaxLines readers ++ readingLines read ++ [Read.sheetLine sheet] ++

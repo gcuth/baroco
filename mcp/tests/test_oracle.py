@@ -832,7 +832,7 @@ def test_oracle_gives_the_status_of_a_version() -> None:
     assert "next" not in quiet
     assert quiet["text"].splitlines()[5:] == [
         "Tier T0: 0 findings.",
-        "Next: no call. No finding is open, and this build has no check of a later tier.",
+        "Next: no call. No finding is open.",
     ]
     _, decided = CASES["doc_status", "each-finding-has-a-decision"]
     assert decided["tiers"] == [{"tier": "T0", "findings": 1, "open": 0}]

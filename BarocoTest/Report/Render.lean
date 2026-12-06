@@ -119,7 +119,7 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- Intent sheet: none.\n" ++
   "- Tier T3: not run. The request has no profile.\n" ++
   "- Tier T4: not run. No well-formed reading has forms.\n" ++
-  "- Tier T5: not in this build.\n\n" ++
+  "- Tier T5: not in a report. Call certify for a certificate.\n\n" ++
   "## Obligations\n\n" ++
   "- Obligations: 3 (UNIT 1, CONN 1, TERM 1).\n" ++
   "- Places where a narrow form raised no obligation: 1 (REF one 1).\n\n" ++
@@ -226,7 +226,7 @@ def layered (classes : List (String × List Baroco.Member) := [("animate", ["arg
    "- Intent sheet: none.",
    "- Tier T3: not run. The request has no profile.",
    "- Tier T4: not run. No well-formed reading has forms.",
-   "- Tier T5: not in this build.", "",
+   "- Tier T5: not in a report. Call certify for a certificate.", "",
    "## Obligations", "",
    "- Obligations: 3 (UNIT 3).",
    "- Places where a narrow form raised no obligation: 0.", "",
@@ -292,7 +292,7 @@ def read : Content :=
    "- Intent sheet: none.",
    "- Tier T3: not run. The request has no profile.",
    "- Tier T4: not run. No well-formed reading has forms.",
-   "- Tier T5: not in this build.", ""]
+   "- Tier T5: not in a report. Call certify for a certificate.", ""]
 -- With a profile, the section names the profile and the readings that tier T3 reads, and
 -- the paragraphs that an open obligation blocks for a reader.
 #guard ((renderMarkdown { read with coherence := some ("sceptic", []) }).splitOn "\n").contains
@@ -321,7 +321,7 @@ def read : Content :=
      "with no answer blocks the tier for its paragraph.",
    "- Tier T4 waits for the run of a proof file. Call check with the tier T4 for the reader: " ++
      "the server then runs Lean.",
-   "- Tier T5: not in this build."]
+   "- Tier T5: not in a report. Call certify for a certificate."]
 #guard (((renderMarkdown { read with
     coherence := some ("sceptic",
       [{ reader := "a1", findings := [], blocked := [(⟨2⟩, 1)], steps := [] },

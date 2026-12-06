@@ -4371,7 +4371,7 @@ NEXT_CALLS = {
         "call report to read each finding. Then record each decision with finding_set, "
         "or revise the draft and call doc_revise."
     ),
-    None: "no call. No finding is open, and this build has no check of a later tier.",
+    None: "no call. No finding is open.",
 }
 """The text about the call to make next, by the name of the tool."""
 
@@ -5635,7 +5635,7 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     lines += [
         *(f"- {line}" for line in coherence_lines(coherent)),
         *(f"- {line}" for line in validity_lines(logical)),
-        "- Tier T5: not in this build.",
+        "- Tier T5: not in a report. Call certify for a certificate.",
         "",
         "## Obligations",
         "",

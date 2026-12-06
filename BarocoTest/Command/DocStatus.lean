@@ -115,10 +115,10 @@ def decided (status : String) : Json :=
 #guard field (respond (version text (wordRecords text) ++ [("log", decided "waived")])) "next" = none
 #guard (lines (respond (version text (wordRecords text) ++ [("log", decided "waived")]))).drop 5 =
   ["Tier T0: 1 finding, 0 open.",
-   "Next: no call. No finding is open, and this build has no check of a later tier."]
+   "Next: no call. No finding is open."]
 #guard (lines (status "The second part of the text has no fault at all.")).drop 5 =
   ["Tier T0: 0 findings.",
-   "Next: no call. No finding is open, and this build has no check of a later tier."]
+   "Next: no call. No finding is open."]
 
 -- A layer that is not current comes first: the next call makes a version with its records.
 #guard field (respond (version text damaged)) "next" = some "\"doc_revise\""
