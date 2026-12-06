@@ -302,8 +302,7 @@ async def test_lean_accepts_the_theorems_of_modal_steps(tmp_path: Path) -> None:
 
     The reading has four modal steps. The first one is valid by a proof of the
     tactic set for the frame condition `S5`, the second one by the truth
-    table (its conclusion has the form of a premise), and the fourth one for
-    a trivial reason: its premise has no Kripke
+    table, and the fourth one for a trivial reason: its premise has no Kripke
     model for `S5`. The third one is not valid: its theorem has a Kripke model
     in its proof. Each proof goes through the theorem that a proof of the
     first-order step is a proof of the modal step.
@@ -329,7 +328,7 @@ async def test_lean_accepts_the_theorems_of_modal_steps(tmp_path: Path) -> None:
                 "P1": form("box Rain"),
                 "C1": form("Rain"),
                 "P2": form("box[may] Rain"),
-                "C2": form("box[may] Rain"),
+                "C2": form("box[may] Rain | Wet"),
                 "D1": form("box Rain & ~Rain"),
             },
         },

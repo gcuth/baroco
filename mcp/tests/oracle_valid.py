@@ -1281,8 +1281,10 @@ def unknown_reason(source: Json, found: StepResult) -> tuple[str, Json] | None:
             "equality or a quantifier. This build has a check for a modal step with letters only"
         )
         return text, {"props": props}
+    model = "Kripke model" if found.frames else "model"
     search = (
-        f"no model with {logic.MAX_DOMAIN} things or less is a countermodel"
+        f"no {model} with {logic.MAX_DOMAIN} {'worlds' if found.frames else 'things'} or less "
+        "is a countermodel"
         if reason[1]
         else "the search for a countermodel used its budget"
     )

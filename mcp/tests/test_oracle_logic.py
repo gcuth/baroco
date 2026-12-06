@@ -752,19 +752,29 @@ def joins(pred: int, first: int, second: int) -> logic.Form:
 
 def test_modal_form_is_a_form_about_a_world() -> None:
     """The standard translation: a letter is a predicate of a world, and a modality a relation."""
-    assert logic.at_world(5, letter(3)) == ("atom", 3, (("var", 0),))
-    assert logic.at_world(5, ("imp", letter(3), ("not", logic.FALSE))) == (
+    here = ("const", 2)
+    assert logic.at_world(5, letter(3), ("var", 0)) == ("atom", 3, (("var", 0),))
+    assert logic.at_world(5, ("imp", letter(3), ("not", logic.FALSE)), here) == (
         "imp",
-        ("atom", 3, (("var", 0),)),
+        ("atom", 3, (here,)),
         ("not", logic.FALSE),
     )
-    assert logic.at_world(5, ("box", 0, letter(3))) == (
+    assert logic.at_world(5, ("box", 0, letter(3)), ("var", 0)) == (
         "all",
         ("imp", joins(5, 1, 0), ("atom", 3, (("var", 0),))),
     )
-    assert logic.at_world(5, ("dia", 1, letter(3))) == (
+    assert logic.at_world(5, ("dia", 1, letter(3)), here) == (
         "ex",
-        ("and", joins(6, 1, 0), ("atom", 3, (("var", 0),))),
+        ("and", ("atom", 6, (here, ("var", 0))), ("atom", 3, (("var", 0),))),
+    )
+    # The body of a modal operator in a modal operator is about the world of the new variable.
+    assert logic.at_world(5, ("box", 0, ("dia", 0, letter(3))), here) == (
+        "all",
+        (
+            "imp",
+            ("atom", 5, (here, ("var", 0))),
+            ("ex", ("and", joins(5, 1, 0), ("atom", 3, (("var", 0),)))),
+        ),
     )
 
 
@@ -803,14 +813,19 @@ def test_modal_step_has_a_modal_operator_and_letters_only() -> None:
 def test_posed_modal_step_is_a_first_order_step() -> None:
     """A modal step has the frame conditions of its modalities as premises."""
     premises, conclusion = logic.pose(SIGNATURE, [numbered("box Rain")], letter(3))
-    here = ("eq", ("var", 0), ("const", 2))
-    assert conclusion == ("all", ("imp", here, ("atom", 3, (("var", 0),))))
+    here = ("const", 2)
+    assert conclusion == ("atom", 3, (here,))
     assert premises == [
         logic.property_form("reflexive", 5),
         logic.property_form("symmetric", 5),
         logic.property_form("transitive", 5),
-        ("all", ("imp", here, ("all", ("imp", joins(5, 1, 0), ("atom", 3, (("var", 0),)))))),
+        ("all", ("imp", ("atom", 5, (here, ("var", 0))), ("atom", 3, (("var", 0),)))),
     ]
+    # The truth table reads the connectives of a modal step.
+    assert logic.prop_valid(
+        *logic.pose(SIGNATURE, [numbered("box Rain -> Wet"), numbered("box Rain")], letter(4))
+    )
+    assert not logic.prop_valid(premises, conclusion)
     assert not any(logic.is_modal(form) for form in [*premises, conclusion])
     # The second modality has the predicate 6, and the first one has no condition here.
     assert logic.frames_for(SIGNATURE, [numbered("dia[B] Rain")]) == ["K", "KD45"]

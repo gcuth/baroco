@@ -165,6 +165,11 @@ def evidence (subject : Reading) (runs : Logic.Runs := noRun) :
       ("it gives no support to its conclusion. The verdict assumes the frame condition S5 " ++
        "for the modality know."), finding.evidence.lookup "frames")) =
   [("LOG-INCONSISTENT", true, some (.texts ["know S5"]))]
+-- A modal step that waits for its proof: the search read Kripke models.
+#guard (shown (modal "box Rain" "Rain")).map (·.2.2.2) =
+  ["The step s1 has no verdict: the truth table does not show that the step is valid, no " ++
+   "Kripke model with 4 worlds or less is a countermodel, and Lean did not run the proof " ++
+   "of the step."]
 -- A step with no modal operator has no frame condition.
 #guard (gaps worked).all fun finding => (finding.evidence.lookup "frames").isNone
 -- A valid modal step has no finding.

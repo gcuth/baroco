@@ -551,12 +551,16 @@ def rain : Form := .atom 3 []
   [("s1", "unknown", none, some "unsupported", some "unknown")]
 #guard (stepsOf noRun (modal "box (all e. Event(e))" "Rain")).map (·.frames) = [[]]
 #guard (stepsOf noRun (modal "box (all e. Event(e))" "Rain")).map (·.awaited modalSig) = [[]]
--- A bridge premise of a modal step: the step with it is a modal step too. What may be so
--- does not close the gap, and the second bridge premise needs a proof.
+-- A bridge premise of a modal step: the step with it is a modal step too. The truth table
+-- shows that the second bridge premise closes the gap, and what may be so does not close
+-- it.
 #guard outcomes noRun
     (bridged ["box[may] Rain -> Rain", "~box[may] Rain | Rain", "dia[may] Rain"]
       (modal "box[may] Rain" "Rain")) =
-  [.trivial, .unknown, .stays]
+  [.trivial, .closes, .stays]
+-- The truth table reads the connectives of a modal step.
+#guard shown (stepsOf noRun (modal "box[may] Rain" "box[may] Rain | Wet")) =
+  [("s1", "valid", some "table", none, some "consistent")]
 
 /-! ## The kernel evaluates the results -/
 

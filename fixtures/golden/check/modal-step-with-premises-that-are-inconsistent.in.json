@@ -854,7 +854,7 @@
     ]
   },
   "proofs": {
-    "49acd6689925014754330d4595e55e6f0e1db2f65e80a2eccb5fd6a9fb37d71c": {
+    "c70cf9cc538744039f03e1487ce0a61c5925f5266d6d7c84166d0c3fd8021ce8": {
       "elaborated": true,
       "axioms": [
         "propext",

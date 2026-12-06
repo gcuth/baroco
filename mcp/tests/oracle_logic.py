@@ -1059,23 +1059,25 @@ def is_modal_step(premises: Sequence[Form], conclusion: Form) -> bool:
     return any(is_modal(form) for form in forms) and all(is_modal_prop(form) for form in forms)
 
 
-def at_world(base: int, form: Form) -> Form:
-    """Return a modal form as a form about the world of the variable 0.
+def at_world(base: int, form: Form, world: Form) -> Form:
+    """Return a modal form as a form about the world of a term.
 
     A letter is a predicate of this world. The relation of the modality `m` is
     the predicate with the number `base + m`: `box` is about each world that
-    the relation joins to this world, and `dia` about one such world.
+    the relation joins to this world, and `dia` about one such world. The body
+    of a modal operator is about the world of the new variable.
     """
     kind = form[0]
     if kind == "atom":
-        return ("atom", form[1], (("var", 0),))
+        return ("atom", form[1], (world,))
     if kind == "fls":
         return FALSE
     if kind in MODAL:
-        joined = ("atom", base + form[1], (("var", 1), ("var", 0)))
-        body = at_world(base, form[2])
+        outer = ("var", world[1] + 1) if world[0] == "var" else world
+        joined = ("atom", base + form[1], (outer, ("var", 0)))
+        body = at_world(base, form[2], ("var", 0))
         return ("all", ("imp", joined, body)) if kind == "box" else ("ex", ("and", joined, body))
-    return (kind, *(at_world(base, part) for part in form[1:]))
+    return (kind, *(at_world(base, part, world) for part in form[1:]))
 
 
 def frames_for(signature: Json, forms: Sequence[Form]) -> list[str]:
@@ -1097,7 +1099,8 @@ def pose(signature: Json, premises: Sequence[Form], conclusion: Form) -> tuple[l
     A modal step is a first-order step: each form is about the world of a
     constant after the constants of the signature, the relations of the
     modalities are predicates after the predicates of the signature, and the
-    frame conditions of the modalities of the step are premises. Each other
+    frame conditions of the modalities of the step are premises. A connective
+    that is in no modal operator stays a connective of the form. Each other
     step is as it is.
     """
     if not is_modal_step(premises, conclusion):
@@ -1106,7 +1109,7 @@ def pose(signature: Json, premises: Sequence[Form], conclusion: Form) -> tuple[l
     here = len(signature.get("consts") or {})
 
     def closed(form: Form) -> Form:
-        return ("all", ("imp", ("eq", ("var", 0), ("const", here)), at_world(base, form)))
+        return at_world(base, form, ("const", here))
 
     axioms = [
         property_form(name, base + index)

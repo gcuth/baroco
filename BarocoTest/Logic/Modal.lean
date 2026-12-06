@@ -1,4 +1,5 @@
 import Baroco.Logic.Modal
+import Baroco.Logic.Prop
 import Baroco.Logic.Search
 import Baroco.Logic.Tactic
 
@@ -37,18 +38,27 @@ def stepOf (frames : List Frame) (Γ : List Form) (φ : Form) : List Form × For
 
 /-! ## The translation -/
 
--- A letter is a predicate of the world of the variable 0. A connective stays.
-#guard p.world 2 = .atom 0 [.var 0]
-#guard (Form.imp p (.not q)).world 2 = .imp (.atom 0 [.var 0]) (.not (.atom 1 [.var 0]))
--- `box` is about each world that the relation joins to this world, and `dia` about one.
-#guard (Form.box 0 p).world 2 = .all (.imp (.atom 2 [.var 1, .var 0]) (.atom 0 [.var 0]))
-#guard (Form.dia 1 p).world 2 = .ex (.and (.atom 3 [.var 1, .var 0]) (.atom 0 [.var 0]))
-#guard (Form.box 0 (.dia 0 p)).world 2 =
-  .all (.imp (.atom 2 [.var 1, .var 0]) (.ex (.and (.atom 2 [.var 1, .var 0]) (.atom 0 [.var 0]))))
+-- A letter is a predicate of the world of a term. A connective stays.
+#guard p.world 2 (.var 0) = .atom 0 [.var 0] && p.world 2 (.const 4) = .atom 0 [.const 4]
+#guard (Form.imp p (.not q)).world 2 (.const 0) =
+  .imp (.atom 0 [.const 0]) (.not (.atom 1 [.const 0]))
+-- `box` is about each world that the relation joins to this world, and `dia` about one. The
+-- world of the term is under one quantifier more.
+#guard Term.lift (.var 0) = .var 1 && Term.lift (.const 3) = .const 3
+#guard (Form.box 0 p).world 2 (.var 0) =
+  .all (.imp (.atom 2 [.var 1, .var 0]) (.atom 0 [.var 0]))
+#guard (Form.dia 1 p).world 2 (.const 0) =
+  .ex (.and (.atom 3 [.const 0, .var 0]) (.atom 0 [.var 0]))
+#guard (Form.box 0 (.dia 0 p)).world 2 (.const 0) =
+  .all (.imp (.atom 2 [.const 0, .var 0]) (.ex (.and (.atom 2 [.var 1, .var 0]) (.atom 0 [.var 0]))))
 -- A form that is no modal form of this build is never true.
-#guard (Form.all p).world 2 = .fls && (Form.eq (.const 0) (.const 1)).world 2 = .fls
--- The closed form is about the world of a constant.
-#guard p.atHere 2 0 = .all (.imp (.eq (.var 0) (.const 0)) (.atom 0 [.var 0]))
+#guard (Form.all p).world 2 (.const 0) = .fls &&
+  (Form.eq (.const 0) (.const 1)).world 2 (.const 0) = .fls
+-- The form of a step is about the world of a constant. A form with no modal operator has no
+-- quantifier, and each connective of a modal form stays at its place.
+#guard p.atHere 2 0 = .atom 0 [.const 0]
+#guard (Form.or (.box 0 p) q).atHere 2 0 =
+  .or (.all (.imp (.atom 2 [.const 0, .var 0]) (.atom 0 [.var 0]))) (.atom 1 [.const 0])
 
 -- The conditions of the frames are premises, for the relation of each modality.
 #guard (Frame.axioms 2 .k) = [] && (Frame.axioms 2 .t) = [Frame.reflexive 2]
@@ -70,7 +80,8 @@ macro "modal_step" : tactic =>
   `(tactic| (
     apply modalEntails_of_entails (base := 2) (here := 0)
     simp only [modalStep, frameAxioms, Frame.axioms, Frame.reflexive, Frame.transitive,
-      Frame.symmetric, Frame.serial, Frame.euclidean, Form.atHere, Form.world, List.map_cons,
+      Frame.symmetric, Frame.serial, Frame.euclidean, Form.atHere, Form.world, Term.lift,
+      List.map_cons,
       List.map_nil, List.append_nil, List.nil_append, List.cons_append, Nat.add_zero, p, q]
     baroco_fo))
 
@@ -90,6 +101,14 @@ example : ModalEntails [.kd45] [.box 0 p] (.dia 0 p) := by modal_step
 example : ModalEntails [.kd45] [.box 0 p] (.box 0 (.box 0 p)) := by modal_step
 -- Two modalities, each with its condition.
 example : ModalEntails [.s4, .s5] [.box 0 (.box 1 p)] (.box 1 p) := by modal_step
+
+-- The truth table reads the connectives of a modal step: a modal operator with its body is
+-- one letter.
+#guard propValid (stepOf [] [.imp (.box 0 p) q, .box 0 p] q).1 (stepOf [] [.imp (.box 0 p) q, .box 0 p] q).2
+#guard propValid (stepOf [.s5] [.box 0 p] (.or (.box 0 p) q)).1 (stepOf [.s5] [.box 0 p] (.or (.box 0 p) q)).2
+#guard !propValid (stepOf [.t] [.box 0 p] p).1 (stepOf [.t] [.box 0 p] p).2
+example : ModalEntails [.kd45] [.imp (.box 0 p) (.dia 0 q), .box 0 p] (.dia 0 q) :=
+  modalEntails_of_entails (base := 2) (here := 0) (propValid_sound (by decide +kernel))
 
 /-! ## Steps that are not valid: a countermodel on a finite frame -/
 

@@ -38,11 +38,13 @@ first-order step (`modalStep`), by the standard translation:
   letter is true at a world. The relation of the modality `m` becomes the
   predicate with the number `base + m`, of two arguments. `base` is a number
   that is larger than the number of each letter.
-* `Form.world` writes a modal form as a form about the world of the variable
-  0. `box` becomes a statement about each thing that the relation joins to
+* `Form.world` writes a modal form as a form about the world of a term.
+  `box` becomes a statement about each thing that the relation joins to
   this world, and `dia` a statement about one such thing.
-* `Form.atHere` closes the form: it is about the world of the constant
-  `here`, the world of the step.
+* `Form.atHere` is the form about the world of the constant `here`, the
+  world of the step. A connective that is in no modal operator stays a
+  connective at the top of the form, so the truth table reads it: a modal
+  operator with its body is a letter of the table.
 * The frame conditions become premises (`Frame.axioms`).
 
 Two theorems say that the translation is correct. A proof of the first-order
@@ -107,28 +109,37 @@ def Form.isModalProp : Form → Bool
   | .not a | .box _ a | .dia _ a => a.isModalProp
   | .imp a b | .and a b | .or a b | .iff a b => a.isModalProp && b.isModalProp
 
+/-- A term under one quantifier more: a variable has the next number, and a constant stays. -/
+def Term.lift : Term → Term
+  | .var i => .var (i + 1)
+  | .const c => .const c
+
 /-- The standard translation of a modal form: a first-order form about the world of the
-variable 0. A letter is a predicate of this world, and the relation of the modality `m` is
-the predicate with the number `base + m`. A form that is no modal form of this build becomes
-the form that is never true. -/
-def Form.world (base : Nat) : Form → Form
-  | .atom p _ => .atom p [.var 0]
-  | .eq .. => .fls
-  | .fls => .fls
-  | .imp a b => .imp (a.world base) (b.world base)
-  | .and a b => .and (a.world base) (b.world base)
-  | .or a b => .or (a.world base) (b.world base)
-  | .not a => .not (a.world base)
-  | .iff a b => .iff (a.world base) (b.world base)
-  | .all _ => .fls
-  | .ex _ => .fls
-  | .box m a => .all (.imp (.atom (base + m) [.var 1, .var 0]) (a.world base))
-  | .dia m a => .ex (.and (.atom (base + m) [.var 1, .var 0]) (a.world base))
+term `world`. A letter is a predicate of this world, and the relation of the modality `m` is
+the predicate with the number `base + m`. `box` is a statement about each world that the
+relation joins to this world, and `dia` about one such world: the body is then about the
+world of the new variable. A form that is no modal form of this build becomes the form that
+is never true. -/
+def Form.world (base : Nat) : Form → Term → Form
+  | .atom p _, world => .atom p [world]
+  | .eq .., _ => .fls
+  | .fls, _ => .fls
+  | .imp a b, world => .imp (a.world base world) (b.world base world)
+  | .and a b, world => .and (a.world base world) (b.world base world)
+  | .or a b, world => .or (a.world base world) (b.world base world)
+  | .not a, world => .not (a.world base world)
+  | .iff a b, world => .iff (a.world base world) (b.world base world)
+  | .all _, _ => .fls
+  | .ex _, _ => .fls
+  | .box m a, world =>
+    .all (.imp (.atom (base + m) [world.lift, .var 0]) (a.world base (.var 0)))
+  | .dia m a, world =>
+    .ex (.and (.atom (base + m) [world.lift, .var 0]) (a.world base (.var 0)))
 
 /-- The translation of a modal form as a closed form: the form about the world of the
-constant `here`. -/
-def Form.atHere (base here : Nat) (a : Form) : Form :=
-  .all (.imp (.eq (.var 0) (.const here)) (a.world base))
+constant `here`. Each connective of the modal form that is in no modal operator is a
+connective of this form, so the truth table reads it. -/
+def Form.atHere (base here : Nat) (a : Form) : Form := a.world base (.const here)
 
 namespace Frame
 
@@ -206,49 +217,53 @@ says where the letter `p` is true. -/
 def Model.kripke {D : Type} (base : Nat) (M : Model D) : Kripke D :=
   { acc := fun m x y => M.pred (base + m) [x, y], val := fun p x => M.pred p [x] }
 
-/-- The translation of a form is true of a world in a first-order model if and only if the
-form is true at this world in the Kripke model that the first-order model describes. -/
+/-- The thing of a term under one quantifier more is its thing. -/
+theorem Term.lift_den {D : Type} [Inhabited D] (M : Model D) (thing : D) (env : List D) :
+    ∀ world : Term, world.lift.den M (thing :: env) = world.den M env
+  | .var _ => by simp [Term.lift, Term.den]
+  | .const _ => by simp [Term.lift, Term.den]
+
+/-- The translation of a form about the world of a term is true in a first-order model if
+and only if the form is true at the thing of the term, in the Kripke model that the
+first-order model describes. -/
 theorem world_iff {D : Type} [Inhabited D] (base : Nat) (M : Model D) :
-    ∀ (a : Form) (w : D) (rest : List D),
-      (a.world base).den M (w :: rest) ↔ a.holds (M.kripke base) w
-  | .atom p _, w, rest => by simp [Form.world, Form.den, Term.den, Form.holds, Model.kripke]
+    ∀ (a : Form) (world : Term) (env : List D),
+      (a.world base world).den M env ↔ a.holds (M.kripke base) (world.den M env)
+  | .atom _ _, _, _ => by simp [Form.world, Form.den, Form.holds, Model.kripke]
   | .eq .., _, _ => by simp [Form.world, Form.den, Form.holds]
   | .fls, _, _ => by simp [Form.world, Form.den, Form.holds]
   | .all _, _, _ => by simp [Form.world, Form.den, Form.holds]
   | .ex _, _, _ => by simp [Form.world, Form.den, Form.holds]
-  | .not a, w, rest => by
-    simp only [Form.world, Form.den, Form.holds, world_iff base M a w rest]
-  | .imp a b, w, rest => by
-    simp only [Form.world, Form.den, Form.holds, world_iff base M a w rest,
-      world_iff base M b w rest]
-  | .and a b, w, rest => by
-    simp only [Form.world, Form.den, Form.holds, world_iff base M a w rest,
-      world_iff base M b w rest]
-  | .or a b, w, rest => by
-    simp only [Form.world, Form.den, Form.holds, world_iff base M a w rest,
-      world_iff base M b w rest]
-  | .iff a b, w, rest => by
-    simp only [Form.world, Form.den, Form.holds, world_iff base M a w rest,
-      world_iff base M b w rest]
-  | .box m a, w, rest => by
-    simp only [Form.world, Form.den, Form.holds, Term.den, List.map_cons, List.map_nil,
-      List.getD_cons_zero, List.getD_cons_succ, Model.kripke]
-    exact forall_congr' fun v => imp_congr Iff.rfl (world_iff base M a v (w :: rest))
-  | .dia m a, w, rest => by
-    simp only [Form.world, Form.den, Form.holds, Term.den, List.map_cons, List.map_nil,
-      List.getD_cons_zero, List.getD_cons_succ, Model.kripke]
-    exact exists_congr fun v => and_congr Iff.rfl (world_iff base M a v (w :: rest))
+  | .not a, world, env => by
+    simp only [Form.world, Form.den, Form.holds, world_iff base M a world env]
+  | .imp a b, world, env => by
+    simp only [Form.world, Form.den, Form.holds, world_iff base M a world env,
+      world_iff base M b world env]
+  | .and a b, world, env => by
+    simp only [Form.world, Form.den, Form.holds, world_iff base M a world env,
+      world_iff base M b world env]
+  | .or a b, world, env => by
+    simp only [Form.world, Form.den, Form.holds, world_iff base M a world env,
+      world_iff base M b world env]
+  | .iff a b, world, env => by
+    simp only [Form.world, Form.den, Form.holds, world_iff base M a world env,
+      world_iff base M b world env]
+  | .box m a, world, env => by
+    simp only [Form.world, Form.den, Form.holds, List.map_cons, List.map_nil, Term.lift_den]
+    refine forall_congr' fun thing => imp_congr ?_ ?_
+    · simp [Term.den, Model.kripke]
+    · simpa [Term.den] using world_iff base M a (.var 0) (thing :: env)
+  | .dia m a, world, env => by
+    simp only [Form.world, Form.den, Form.holds, List.map_cons, List.map_nil, Term.lift_den]
+    refine exists_congr fun thing => and_congr ?_ ?_
+    · simp [Term.den, Model.kripke]
+    · simpa [Term.den] using world_iff base M a (.var 0) (thing :: env)
 
 /-- The closed translation of a form is true in a first-order model if and only if the form
 is true at the world of the constant `here`. -/
 theorem atHere_iff {D : Type} [Inhabited D] (base here : Nat) (M : Model D) (a : Form) :
     (a.atHere base here).den M [] ↔ a.holds (M.kripke base) (M.const here) := by
-  simp only [Form.atHere, Form.den, Term.den, List.getD_cons_zero]
-  constructor
-  · intro all
-    exact (world_iff base M a _ []).mp (all (M.const here) rfl)
-  · intro holds thing same
-    exact same ▸ (world_iff base M a _ []).mpr holds
+  simpa [Form.atHere, Term.den] using world_iff base M a (.const here) []
 
 /-- The forms of a frame condition are true in a first-order model if and only if the
 relation has the condition. -/

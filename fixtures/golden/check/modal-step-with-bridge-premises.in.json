@@ -860,15 +860,5 @@
       "sourced"
     ]
   },
-  "proofs": {
-    "51508994457de64015fa6f2a3bb0593b605ef68924f30268808843c7fe7ba049": {
-      "elaborated": true,
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "stopped": false
-    }
-  }
+  "proofs": {}
 }

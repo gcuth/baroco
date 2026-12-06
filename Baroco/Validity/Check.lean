@@ -227,10 +227,13 @@ private def named (props : List String) : String :=
   s!"the proposition{if props.length == 1 then "" else "s"} {joined props}"
 
 /-- What the search for a countermodel gave, as a part of a sentence. `exhausted` says if
-the search read each domain to its end. -/
-private def searchText (limits : Logic.Search.Limits) (exhausted : Bool) : String :=
-  if exhausted then s!"no model with {counted limits.maxDomain "thing"} or less is a countermodel"
-  else "the search for a countermodel used its budget"
+the search read each domain to its end. The models of a modal step are Kripke models, and
+their things are worlds. -/
+private def searchText (limits : Logic.Search.Limits) (exhausted modal : Bool) : String :=
+  if !exhausted then "the search for a countermodel used its budget"
+  else if modal then
+    s!"no Kripke model with {counted limits.maxDomain "world"} or less is a countermodel"
+  else s!"no model with {counted limits.maxDomain "thing"} or less is a countermodel"
 
 /-- Why a step has no verdict, as the end of a sentence, with the evidence for it. A step
 with a verdict has no such reason. -/
@@ -238,7 +241,7 @@ private def unknownReason (reading : Reading) (limits : Logic.Search.Limits)
     (result : StepResult) : Option (String × List (String × Datum)) :=
   let noProof (exhausted : Bool) (last : String) : String :=
     "the truth table does not show that the step is valid, " ++
-    s!"{searchText limits exhausted}, and {last}"
+    s!"{searchText limits exhausted result.isModal}, and {last}"
   match result.judged with
   | .unformalised props =>
     let stated := props.filter fun prop => (reading.forms.of? prop).any (·.text.isNone)
