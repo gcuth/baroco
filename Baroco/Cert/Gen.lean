@@ -51,6 +51,15 @@ soundness theorem of the truth table, the soundness theorem of a countermodel
 that the file names, or the tactic set (the specification, section 11.5 and
 11.6). A step with no verdict has no theorem, and the response says why.
 
+The theorem of a modal step states the modal entailment for the frame
+conditions of its modalities (`Baroco.Logic.ModalEntails`; the
+specification, section 11.9), and a theorem before it states these
+conditions for the signature of the reading. The proof is a proof of the
+first-order step of the modal step, with the theorem of the library that
+such a proof is a proof of the modal step. So the statement speaks of
+Kripke models only, and the translation is not a part of what a reader of
+the certificate trusts.
+
 The last theorems are about the argument: the labels of the steps of the map,
 and the findings of the checks of the coherence of the text for each profile.
 They read the verdicts of the steps in the definition `proved`. This
@@ -320,50 +329,113 @@ def whyUnknown : Logic.Unknown → String
     "its proof file has no run. Call check with the tier T4, and call certify again"
   | .unproved .. => "the checks found no proof and no countermodel"
 
-/-- The theorem of a verdict for some forms, or the reason why the verdict has no theorem.
-`stem` starts the name of the theorem, and `what` names the step in a sentence, such as
-`The step s1`. -/
-def verdictTheorem (stem what : String) (premises : List Logic.Form) (conclusion : Logic.Form)
-    (result : Logic.Result) : Except String Theorem :=
+/-- The Lean text of the statement that some premises entail a conclusion for some frame
+conditions: the entailment of a modal step. -/
+def modalEntails (frames : List Logic.Frame) (premises : List Logic.Form)
+    (conclusion : Logic.Form) : String :=
+  s!"{``Logic.ModalEntails} {flat (repr frames)} {flat (repr premises)} " ++
+  flat (reprArg conclusion)
+
+/-- The theorem of the frame conditions of a modal step: the condition that the signature of
+the reading gives to each of its modalities for the forms of the step. The theorem of the
+verdict has these conditions in its statement. A step that is no modal step that the checks
+read has no such theorem. -/
+def framesTheorem (sig : Logic.Signature) (stem what : String) (premises : List Logic.Form)
+    (conclusion : Logic.Form) : Option Theorem :=
+  if !Logic.isModalStep premises conclusion then none else
+    let named := (Validity.framesOf sig premises conclusion).map fun (name, frame) =>
+      s!"{frame.name} for the modality {name}"
+    some
+      { name := s!"{stem}_frames"
+        says := "The frame condition of each modality of the signature for the forms of " ++
+                "the step: the condition of a modality of these forms, and no condition " ++
+                "for each other modality."
+        statement :=
+          s!"{``Logic.Signature.framesFor} reading.forms.sig " ++
+          s!"{flat (repr (conclusion :: premises))} = " ++
+          flat (repr (sig.framesFor (conclusion :: premises)))
+        states :=
+          s!"{what} has the frame condition{if named.length == 1 then "" else "s"} " ++
+          s!"{joined named}." }
+
+/-- The theorem of a verdict for some forms of the signature `sig`, or the reason why the
+verdict has no theorem. `stem` starts the name of the theorem, and `what` names the step in a
+sentence, such as `The step s1`.
+
+The theorem of a modal step that the checks read states the modal entailment for the frame
+conditions of the modalities of the step (`Logic.ModalEntails`). Its proof is the proof of
+the first-order step of the modal step (`Logic.Signature.pose`), with the theorem that such
+a proof is a proof of the modal step. A modal step that is not valid has the Kripke model
+of its countermodel in its proof. -/
+def verdictTheorem (sig : Logic.Signature) (stem what : String) (premises : List Logic.Form)
+    (conclusion : Logic.Form) (result : Logic.Result) : Except String Theorem :=
+  let modal := Logic.isModalStep premises conclusion
+  let (posed, goal) := sig.pose premises conclusion
+  let numbers := s!"(base := {sig.preds.length}) (here := {sig.consts.length})"
+  let statement :=
+    if modal then modalEntails (sig.framesFor (conclusion :: premises)) premises conclusion
+    else entails premises conclusion
+  -- The proof of the statement, from a proof of the step as the checks read it.
+  let lifted (proof : String) : String :=
+    if modal then s!"{``Logic.modalEntails_of_entails} {numbers} ({proof})" else proof
+  -- The proof of the tactic set that the premises of this step entail a form.
+  let script (form : Logic.Form) : String :=
+    if modal then s!"by show {entails posed form}; baroco_fo" else "by baroco_fo"
+  let assumed :=
+    ((Validity.framesText (Validity.framesOf sig premises conclusion)).map (" " ++ ·)).getD ""
   let valid (states proof : String) : Theorem :=
     { name := s!"{stem}_valid"
-      says := "The premises of the step entail its conclusion."
-      statement := entails premises conclusion
-      states := s!"{what} is valid{states}."
-      proof }
+      says :=
+        if modal then
+          "The premises of the step entail its conclusion, for the frame conditions of its " ++
+          "modalities."
+        else "The premises of the step entail its conclusion."
+      statement
+      states := s!"{what} is valid{states}.{assumed}"
+      proof := lifted proof }
   let table := s!"{``Logic.propValid_sound} (by decide +kernel)"
-  if Logic.isModalStep premises conclusion then
-    .error <| s!"{what} has no theorem: it is a modal step, and a certificate has no theorem " ++
-      "for a modal step."
-  else match result.verdict, result.consistency with
+  match result.verdict, result.consistency with
   | .valid .table, _ =>
     pure <| valid ": its truth table has no row with true premises and a false conclusion" table
   | .valid .script, _ =>
-    pure <| valid ": Lean checks a proof of the tactic set" "by baroco_fo"
+    pure <| valid ": Lean checks a proof of the tactic set" (script goal)
   | .trivial, .inconsistent how =>
     pure <| valid " for a trivial reason: its premises are inconsistent" <|
       s!"{``Logic.Entails.of_fls} " ++
       (match how with
        | .table => s!"({table})"
-       | .script => "(by baroco_fo)")
+       | .script => s!"({script .fls})")
   | .trivial, _ => throw s!"{what} has no theorem: the checks do not say how it is valid."
   | .invalid model, _ =>
     pure
       { name := s!"{stem}_invalid"
-        says := "The premises of the step do not entail its conclusion: each premise is " ++
-                "true and the conclusion is false in the model of the proof."
-        statement := s!"¬ {entails premises conclusion}"
+        says :=
+          if modal then
+            "The premises of the step do not entail its conclusion for the frame " ++
+            "conditions of its modalities: each premise is true and the conclusion is " ++
+            "false in a world of the Kripke model of the proof."
+          else
+            "The premises of the step do not entail its conclusion: each premise is " ++
+            "true and the conclusion is false in the model of the proof."
+        statement := s!"¬ {statement}"
         states :=
           s!"{what} is not valid: its premises are true and its conclusion is false in a " ++
-          s!"model with {counted (model.n + 1) "thing"}."
-        proof := s!"{``Logic.countermodel_refutes} {flat (reprArg model)} (by decide +kernel)" }
+          (if modal then s!"world of a Kripke model with {counted (model.n + 1) "world"}."
+           else s!"model with {counted (model.n + 1) "thing"}.") ++ assumed
+        proof :=
+          if modal then
+            s!"{``Logic.countermodel_refutes_modal} {numbers} {flat (reprArg model)} " ++
+            "(by decide +kernel)"
+          else s!"{``Logic.countermodel_refutes} {flat (reprArg model)} (by decide +kernel)" }
   | .unknown why, _ => throw s!"{what} has no theorem: {whyUnknown why}."
 
 /-- The theorems about the steps that the text presents as necessary, and the reasons why a
 step or an alternative has no theorem. A step with a form of each proposition has a theorem
 for its forms and a theorem for its verdict, and so has each live alternative of these
-forms. -/
+forms. A modal step with a theorem for its verdict has a theorem for its frame conditions
+too. -/
 def stepTheorems (subject : Subject) : List Theorem × List String :=
+  let sig := subject.reading.forms.sig
   let each : List (List Theorem × List String) := subject.steps.map fun found =>
     let id := found.step.id
     match found.judged with
@@ -391,17 +463,18 @@ def stepTheorems (subject : Subject) : List Theorem × List String :=
             statement :=
               s!"{``Validity.alternativeForms} reading {repr id} {repr alt.prop} " ++
               s!"{alt.number} = some ({flat (repr alt.premises)}, {flat (repr alt.conclusion)})"
-            states := s!"{what} has the forms of the alternative." } : Theorem),
-         verdictTheorem stem what alt.premises alt.conclusion alt.result)
-      let verdicts := verdictTheorem s!"step_{id}" s!"The step {id}" premises conclusion result ::
-        alternatives.map (·.2)
-      let stated := match verdictTheorem s!"step_{id}" s!"The step {id}" premises conclusion
-          result with
-        | .ok item => [forms, item]
+            states := s!"{what} has the forms of the alternative." } : Theorem) ::
+           (framesTheorem sig stem what alt.premises alt.conclusion).toList,
+         verdictTheorem sig stem what alt.premises alt.conclusion alt.result)
+      let (stem, what) := (s!"step_{id}", s!"The step {id}")
+      let verdict := verdictTheorem sig stem what premises conclusion result
+      let verdicts := verdict :: alternatives.map (·.2)
+      let stated := match verdict with
+        | .ok item => forms :: (framesTheorem sig stem what premises conclusion).toList ++ [item]
         | .error _ => [forms]
-      (stated ++ alternatives.flatMap fun (tie, verdict) =>
+      (stated ++ alternatives.flatMap fun (ties, verdict) =>
           match verdict with
-          | .ok item => [tie, item]
+          | .ok item => ties ++ [item]
           | .error _ => [],
        verdicts.filterMap fun
          | .ok _ => none

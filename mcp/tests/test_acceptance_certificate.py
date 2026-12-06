@@ -158,15 +158,16 @@ async def lean(path: Path) -> procs.Result:
 def assert_certified(result: procs.Result, path: Path) -> None:
     """Check that Lean accepted a certificate file, and each proof has permitted axioms only.
 
-    Lean prints one line for each theorem of the file, in the order of the
-    file, and no other line: the axioms of the proof of the theorem.
+    Lean prints one line for each theorem of the file, and no other line: the
+    axioms of the proof of the theorem, or that the proof has no axiom.
     """
     text = path.read_text(encoding="utf-8")
     names = [line.split()[1] for line in text.splitlines() if line.startswith("theorem ")]
     printed = prover.printed_axioms(result.stdout)
     assert result.stderr == ""
     assert result.returncode == 0
-    assert list(printed) == [f"Certificate.{name}" for name in names]
+    assert sorted(printed) == sorted(f"Certificate.{name}" for name in names)
+    assert len(printed) == len(names)
     assert len(result.stdout.splitlines()) == len(names)
     assert all(set(axioms) <= PERMITTED for axioms in printed.values())
     assert text.count("\n#print axioms ") == len(names)
@@ -294,6 +295,76 @@ async def test_lean_accepts_a_certificate_with_commitments_that_the_logic_refute
     assert "\ndef «profile_my-reader» : Baroco.State.Profile :=\n" in text
     assert "\ntheorem «trace_my-reader» :\n" in text
     assert '("READ-COMMIT-CLASH", Baroco.Report.Severity.error, ' in text
+
+
+async def test_lean_accepts_the_theorems_of_modal_steps(tmp_path: Path) -> None:
+    """The file states each modal step as a modal entailment, and Lean accepts each proof.
+
+    The reading has four modal steps. The first one is valid by a proof of the
+    tactic set for the frame condition `S5`, the second one by the truth
+    table (its conclusion has the form of a premise), and the fourth one for
+    a trivial reason: its premise has no Kripke
+    model for `S5`. The third one is not valid: its theorem has a Kripke model
+    in its proof. Each proof goes through the theorem that a proof of the
+    first-order step is a proof of the modal step.
+    """
+
+    def form(text: str) -> Json:
+        letters = [name for name in oracle.LETTERS if name in text]
+        return {"form": text, "lex": [{"sym": name, "implicit": True} for name in letters]}
+
+    steps = [
+        *oracle.WORKED_MAP["steps"],
+        oracle.unmarked_step("s3", ["C2"], "P1"),
+        oracle.unmarked_step("s4", ["D1"], "C2"),
+    ]
+    props = oracle.WORKED_MAP["props"] | {
+        "D1": {"gloss": "The author knows a thing that is not so.", "kind": "claim"}
+    }
+    reading: Json = WORKED | {
+        "map": oracle.WORKED_MAP | {"props": props, "steps": steps},
+        "forms": {
+            "sig": {"preds": oracle.LETTERS, "modals": oracle.MODALS},
+            "props": {
+                "P1": form("box Rain"),
+                "C1": form("Rain"),
+                "P2": form("box[may] Rain"),
+                "C2": form("box[may] Rain"),
+                "D1": form("box Rain & ~Rain"),
+            },
+        },
+    }
+    chosen, handle = await version(tmp_path, oracle.WORKED_EXAMPLE + "\n", reading, checked=True)
+
+    path = await certificate(chosen, handle)
+    result = await lean(path)
+
+    assert_certified(result, path)
+    text = path.read_text(encoding="utf-8")
+    names = [line.split()[1] for line in text.splitlines() if line.startswith("theorem step_")]
+    assert names == [
+        "step_s1_forms",
+        "step_s1_frames",
+        "step_s1_valid",
+        "step_s2_forms",
+        "step_s2_frames",
+        "step_s2_valid",
+        "step_s3_forms",
+        "step_s3_frames",
+        "step_s3_invalid",
+        "step_s4_forms",
+        "step_s4_frames",
+        "step_s4_valid",
+    ]
+    lifted = "\n  Baroco.Logic.modalEntails_of_entails (base := 2) (here := 0) "
+    assert text.count(lifted + "(by show Baroco.Logic.Entails [") == 1
+    assert text.count(lifted + "(Baroco.Logic.propValid_sound (by decide +kernel))") == 1
+    assert text.count(lifted + "(Baroco.Logic.Entails.of_fls (by show ") == 1
+    assert "\n  Baroco.Logic.countermodel_refutes_modal (base := 2) (here := 0) { n := " in text
+    assert (
+        "\n    Baroco.Logic.ModalEntails [Baroco.Logic.Frame.s5, Baroco.Logic.Frame.k] "
+        "[Baroco.Logic.Form.box 0 (Baroco.Logic.Form.atom 0 [])] (Baroco.Logic.Form.atom 0 [])"
+    ) in text
 
 
 async def test_a_step_with_no_run_of_its_proof_file_has_no_theorem(tmp_path: Path) -> None:

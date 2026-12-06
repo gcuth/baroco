@@ -7585,28 +7585,50 @@ WHY_UNKNOWN = {
 """Why the checks have no verdict, as the end of a sentence."""
 
 
-def verdict_theorem(stem: str, what: str, result: logic.Result) -> tuple[str, str] | str:
+Frames = Sequence[tuple[str, str]]
+"""The assumptions of the verdict of a modal step: the name and the frame condition of each
+modality of its forms."""
+
+
+def assumed_text(frames: Frames) -> str:
+    """Return the assumptions of the verdict of a modal step as a sentence, after a space."""
+    each = [f"{frame} for the modality {name}" for name, frame in frames]
+    if not each:
+        return ""
+    if len(each) == 1:
+        return f" The verdict assumes the frame condition {each[0]}."
+    return f" The verdict assumes these frame conditions: {rstate.and_list(each)}."
+
+
+def verdict_theorem(
+    stem: str, what: str, result: logic.Result, frames: Frames = ()
+) -> tuple[str, str] | str:
     """Return the theorem of a verdict, or the reason why the verdict has no theorem.
 
     A theorem is its name and its result. `stem` starts the name, and `what`
-    names the step in a sentence.
+    names the step in a sentence. `frames` has the assumptions of the verdict
+    of a modal step: the result of its theorem has them.
     """
     verdict = result.verdict
     if verdict[0] == "unknown":
         return f"{what} has no theorem: {WHY_UNKNOWN[verdict[1][0]]}."
     if verdict[0] == "invalid":
-        things = plural(verdict[1]["n"] + 1, "thing")
-        states = (
-            f"{what} is not valid: its premises are true and its conclusion is false in a "
-            f"model with {things}."
+        size = verdict[1]["n"] + 1
+        model = (
+            f"world of a Kripke model with {plural(size, 'world')}"
+            if frames
+            else f"model with {plural(size, 'thing')}"
         )
-        return f"{stem}_invalid", states
+        states = (
+            f"{what} is not valid: its premises are true and its conclusion is false in a {model}."
+        )
+        return f"{stem}_invalid", states + assumed_text(frames)
     how = {
         "table": ": its truth table has no row with true premises and a false conclusion",
         "script": ": Lean checks a proof of the tactic set",
         "trivial": " for a trivial reason: its premises are inconsistent",
     }[valid.certificate_name(verdict) or ""]
-    return f"{stem}_valid", f"{what} is valid{how}."
+    return f"{stem}_valid", f"{what} is valid{how}." + assumed_text(frames)
 
 
 def step_theorems(results: Sequence[valid.StepResult]) -> tuple[dict[str, str], list[str]]:
@@ -7614,14 +7636,15 @@ def step_theorems(results: Sequence[valid.StepResult]) -> tuple[dict[str, str], 
 
     A step with a form of each proposition has a theorem for its forms and a
     theorem for its verdict, and so has each live alternative of these forms.
-    A verdict that the checks do not have has no theorem: the second result
-    says why.
+    A modal step with a theorem for its verdict has a theorem for its frame
+    conditions too. A verdict that the checks do not have has no theorem: the
+    second result says why.
     """
     states: dict[str, str] = {}
     omitted: list[str] = []
     for found in results:
         name = found.step["id"]
-        if found.result is None:
+        if found.result is None or found.conclusion is None:
             has = "has" if len(found.missing) == 1 else "have"
             omitted.append(
                 f"The step {name} has no theorem: {', '.join(found.missing)} {has} no form."
@@ -7631,15 +7654,8 @@ def step_theorems(results: Sequence[valid.StepResult]) -> tuple[dict[str, str], 
             f"The step {name} has the forms of {plural(len(found.premises), 'premise')} and of "
             "its conclusion."
         )
-        cases: list[tuple[str, str, logic.Result, str | None, bool]] = [
-            (
-                f"step_{name}",
-                f"The step {name}",
-                found.result,
-                None,
-                found.conclusion is not None
-                and logic.is_modal_step(found.premises, found.conclusion),
-            )
+        cases: list[tuple[str, str, logic.Result, str | None, Frames]] = [
+            (f"step_{name}", f"The step {name}", found.result, None, found.frames)
         ]
         cases += [
             (
@@ -7647,22 +7663,23 @@ def step_theorems(results: Sequence[valid.StepResult]) -> tuple[dict[str, str], 
                 f"With the alternative {alt.number} of the form of {alt.prop}, the step {name}",
                 alt.result,
                 "has the forms of the alternative.",
-                logic.is_modal_step(alt.premises, alt.conclusion),
+                valid.frames_of(found.signature, alt.premises, alt.conclusion),
             )
             for number, alt in enumerate(found.alternatives, start=1)
         ]
-        for stem, what, result, tie, modal in cases:
-            stated = (
-                f"{what} has no theorem: it is a modal step, and a certificate has no theorem "
-                "for a modal step."
-                if modal
-                else verdict_theorem(stem, what, result)
-            )
+        for stem, what, result, tie, frames in cases:
+            stated = verdict_theorem(stem, what, result, frames)
             if isinstance(stated, str):
                 omitted.append(stated)
                 continue
             if tie:
                 states[f"{stem}_forms"] = f"{what} {tie}"
+            if frames:
+                each = [f"{frame} for the modality {modality}" for modality, frame in frames]
+                states[f"{stem}_frames"] = (
+                    f"{what} has the frame condition{'' if len(each) == 1 else 's'} "
+                    f"{rstate.and_list(each)}."
+                )
             states[stated[0]] = stated[1]
     return states, omitted
 
@@ -12401,6 +12418,20 @@ def modal_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             readers_request(WORKED_DRAFT, STARTING, readings, doc=WORKED_HANDLE)
             | {"records": WORKED_WORDS, "proofs": {}},
             doc_status(WORKED_HANDLE, WORKED_DRAFT, STARTING, [], readings=readings, proofs={}),
+        ),
+        ("certify", "modal-step-that-is-not-valid"): (
+            certify_request(WORKED_DRAFT, STARTING, two, reader="b1"),
+            certify(WORKED_DRAFT, STARTING, two, "b1"),
+        ),
+        ("certify", "modal-step-that-waits-for-a-proof"): (
+            certify_request(WORKED_DRAFT, STARTING, known, reader="b1"),
+            certify(WORKED_DRAFT, STARTING, known, "b1"),
+        ),
+        ("certify", "modal-step-with-premises-that-are-inconsistent"): (
+            certify_request(
+                WORKED_DRAFT, STARTING, clash, reader="b1", proofs=worked_proved(clash)
+            ),
+            certify(WORKED_DRAFT, STARTING, clash, "b1", proofs=worked_proved(clash)),
         ),
         ("certify", "modal-step"): (
             certify_request(

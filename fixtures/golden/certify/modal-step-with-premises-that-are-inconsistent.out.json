@@ -1,0 +1,183 @@
+{
+  "schema": "baroco/0.1",
+  "text": "The certificate file of doc-bd0d@v001 for the reading of b1 has 9 literals and 18 theorems.\n- cover_ok: The blocks, the tokens and the words fit the source.\n- syntax_wf: No paragraph has a syntax annotation in force.\n- doc_is: The document has 1 block of text with 29 words.\n- obligations_are: The document raises 15 obligations.\n- reading_wf: The reading has no fault of its form.\n- reading_scope: The reading reads 1 paragraph: p01.\n- open_obligations: The reading leaves no obligation open.\n- style_idle: 17 style rules do not run: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-F05, STY-Q02.\n- audit_clarity: The audit does not certify the pack clarity, so the file has no theorem style_clarity: no paragraph has a syntax annotation in force.\n- style_tropes: No rule of the pack tropes has a finding.\n- style_format: No rule of the pack format has a finding.\n- style_estimative: No rule of the pack estimative has a finding.\n- style_scholarly: No rule of the pack scholarly has a finding.\n- step_s1_forms: The step s1 has the forms of 1 premise and of its conclusion.\n- step_s1_frames: The step s1 has the frame condition S5 for the modality know.\n- step_s1_valid: The step s1 is valid for a trivial reason: its premises are inconsistent. The verdict assumes the frame condition S5 for the modality know.\n- labels: Under the attacks of the map: each step is in.\n- labels_questions: With the critical questions that the reader raises: each step is in.\nLean did not check the file yet. The MCP server runs Lean on it: call job with the handle doc-bd0d@v001#{{job}} for the result.",
+  "job": "doc-bd0d@v001#{{job}}",
+  "literals": [
+    "source",
+    "parts",
+    "lexicon",
+    "settings",
+    "annotations",
+    "parses",
+    "paras",
+    "obligations",
+    "reading"
+  ],
+  "theorems": [
+    {
+      "name": "cover_ok",
+      "states": "The blocks, the tokens and the words fit the source."
+    },
+    {
+      "name": "syntax_wf",
+      "states": "No paragraph has a syntax annotation in force."
+    },
+    {
+      "name": "doc_is",
+      "states": "The document has 1 block of text with 29 words."
+    },
+    {
+      "name": "obligations_are",
+      "states": "The document raises 15 obligations."
+    },
+    {
+      "name": "reading_wf",
+      "states": "The reading has no fault of its form."
+    },
+    {
+      "name": "reading_scope",
+      "states": "The reading reads 1 paragraph: p01."
+    },
+    {
+      "name": "open_obligations",
+      "states": "The reading leaves no obligation open."
+    },
+    {
+      "name": "style_idle",
+      "states": "17 style rules do not run: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-F05, STY-Q02."
+    },
+    {
+      "name": "audit_clarity",
+      "states": "The audit does not certify the pack clarity, so the file has no theorem style_clarity: no paragraph has a syntax annotation in force."
+    },
+    {
+      "name": "style_tropes",
+      "states": "No rule of the pack tropes has a finding."
+    },
+    {
+      "name": "style_format",
+      "states": "No rule of the pack format has a finding."
+    },
+    {
+      "name": "style_estimative",
+      "states": "No rule of the pack estimative has a finding."
+    },
+    {
+      "name": "style_scholarly",
+      "states": "No rule of the pack scholarly has a finding."
+    },
+    {
+      "name": "step_s1_forms",
+      "states": "The step s1 has the forms of 1 premise and of its conclusion."
+    },
+    {
+      "name": "step_s1_frames",
+      "states": "The step s1 has the frame condition S5 for the modality know."
+    },
+    {
+      "name": "step_s1_valid",
+      "states": "The step s1 is valid for a trivial reason: its premises are inconsistent. The verdict assumes the frame condition S5 for the modality know."
+    },
+    {
+      "name": "labels",
+      "states": "Under the attacks of the map: each step is in."
+    },
+    {
+      "name": "labels_questions",
+      "states": "With the critical questions that the reader raises: each step is in."
+    }
+  ],
+  "omitted": [],
+  "job_record": {
+    "schema": "baroco/0.1",
+    "id": "doc-bd0d@v001#{{job}}",
+    "doc": "doc-bd0d@v001",
+    "reader": "b1",
+    "baroco": "{{version}}",
+    "lean": "4.36.0",
+    "hashes": {
+      "source": "bd0d29d3719a2fc79ca0fe6ba2407e5ee6a064d39871b660fdc0880faebf0555",
+      "blocks": "893c6438b7b77700d288d4c8dad9bcb16b2492990b8738fcfb391f69d1b7faa6",
+      "lexicon": "56dc8ce5a5b66d17770b61cb860fbaf78811807f5d333db57c54ac6fd929eaa0",
+      "syntax": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "reading": "988df87fb5d476088a394c586c3353ac90bfc9e5507bfe6aa8cb36e69f35ba1f",
+      "profiles": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "cert": "{{cert}}"
+    },
+    "theorems": [
+      {
+        "name": "cover_ok",
+        "states": "The blocks, the tokens and the words fit the source."
+      },
+      {
+        "name": "syntax_wf",
+        "states": "No paragraph has a syntax annotation in force."
+      },
+      {
+        "name": "doc_is",
+        "states": "The document has 1 block of text with 29 words."
+      },
+      {
+        "name": "obligations_are",
+        "states": "The document raises 15 obligations."
+      },
+      {
+        "name": "reading_wf",
+        "states": "The reading has no fault of its form."
+      },
+      {
+        "name": "reading_scope",
+        "states": "The reading reads 1 paragraph: p01."
+      },
+      {
+        "name": "open_obligations",
+        "states": "The reading leaves no obligation open."
+      },
+      {
+        "name": "style_idle",
+        "states": "17 style rules do not run: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-F05, STY-Q02."
+      },
+      {
+        "name": "audit_clarity",
+        "states": "The audit does not certify the pack clarity, so the file has no theorem style_clarity: no paragraph has a syntax annotation in force."
+      },
+      {
+        "name": "style_tropes",
+        "states": "No rule of the pack tropes has a finding."
+      },
+      {
+        "name": "style_format",
+        "states": "No rule of the pack format has a finding."
+      },
+      {
+        "name": "style_estimative",
+        "states": "No rule of the pack estimative has a finding."
+      },
+      {
+        "name": "style_scholarly",
+        "states": "No rule of the pack scholarly has a finding."
+      },
+      {
+        "name": "step_s1_forms",
+        "states": "The step s1 has the forms of 1 premise and of its conclusion."
+      },
+      {
+        "name": "step_s1_frames",
+        "states": "The step s1 has the frame condition S5 for the modality know."
+      },
+      {
+        "name": "step_s1_valid",
+        "states": "The step s1 is valid for a trivial reason: its premises are inconsistent. The verdict assumes the frame condition S5 for the modality know."
+      },
+      {
+        "name": "labels",
+        "states": "Under the attacks of the map: each step is in."
+      },
+      {
+        "name": "labels_questions",
+        "states": "With the critical questions that the reader raises: each step is in."
+      }
+    ],
+    "omitted": []
+  }
+}

@@ -15,7 +15,7 @@ open Baroco
 open Baroco.Cert
 open Baroco.Logic (Form Runs Result)
 open Baroco.Validity (stepForms alternativeForms)
-open BarocoTest.Validity.Steps (worked withForms without oneCausedEach)
+open BarocoTest.Validity.Steps (worked withForms without oneCausedEach modal modalSig rain runsOf)
 open BarocoTest.Read.Wf (blocks)
 open BarocoTest.Logic.Verdict (noRun proved)
 open BarocoTest.Logic.Search (letter)
@@ -27,7 +27,7 @@ conclusion `letter 1`, or the reason for none. The premises are consistent if `c
 does not say another thing. -/
 def stated (verdict : Logic.Verdict)
     (consistency : Logic.Consistency := .consistent { n := 0 }) : Except String Theorem :=
-  verdictTheorem "step_s1" "The step s1" [letter 0] (letter 1) { consistency, verdict }
+  verdictTheorem {} "step_s1" "The step s1" [letter 0] (letter 1) { consistency, verdict }
 
 /-- The name, the statement and the proof of a theorem, or the reason for none. -/
 def shown : Except String Theorem → String ⊕ (String × String × String)
@@ -67,14 +67,6 @@ def entailed : String :=
 #guard shown (stated (.unknown .modal)) == .inl (
   "The step s1 has no theorem: it has a modal operator with a term, an equality or a " ++
   "quantifier, and this build has no check for such a step.")
--- A modal step has no theorem.
-#guard (verdictTheorem "step_s1" "The step s1" [.box 0 (letter 0)] (letter 0)
-    { consistency := .consistent { n := 0 }, verdict := .valid .script }).toOption.isNone
-#guard (match verdictTheorem "step_s1" "The step s1" [.box 0 (letter 0)] (letter 0)
-    { consistency := .consistent { n := 0 }, verdict := .valid .script } with
-  | .error why => why == "The step s1 has no theorem: it is a modal step, and a certificate " ++
-      "has no theorem for a modal step."
-  | .ok _ => false)
 #guard shown (stated (.unknown (.pending true))) == .inl (
   "The step s1 has no theorem: its proof file has no run. Call check with the tier T4, and " ++
   "call certify again.")
@@ -86,6 +78,77 @@ def entailed : String :=
 #guard ((stated (.valid .table)).toOption.map fun item =>
   { item with name := "step_s-1_valid" }.text).any fun text =>
     (text.splitOn "\ntheorem «step_s-1_valid» :\n").length == 2
+
+/-! ## The theorem of the verdict of a modal step -/
+
+/-- The theorem of the verdict `verdict` for the modal step from `box[know] Rain` to `Rain`,
+for the signature of the modal tests, or the reason for none. -/
+def known (verdict : Logic.Verdict)
+    (consistency : Logic.Consistency := .consistent { n := 0 }) : Except String Theorem :=
+  verdictTheorem modalSig "step_s1" "The step s1" [.box 0 rain] rain { consistency, verdict }
+
+/-- The statement that the premise entails the conclusion for the frame condition `S5` of
+the first modality. The two other modalities have no condition. -/
+def known_entailed : String :=
+  "Baroco.Logic.ModalEntails [Baroco.Logic.Frame.s5, Baroco.Logic.Frame.k, " ++
+  "Baroco.Logic.Frame.k] [Baroco.Logic.Form.box 0 (Baroco.Logic.Form.atom 3 [])] " ++
+  "(Baroco.Logic.Form.atom 3 [])"
+
+/-- The start of the proof of a modal step: the theorem that a proof of the first-order step
+is a proof of the modal step, with the numbers of the signature. -/
+def lifted : String := "Baroco.Logic.modalEntails_of_entails (base := 5) (here := 0) "
+
+/-- The statement of the first-order step of the modal step of the tests, with the
+conclusion `goal`. -/
+def posed (goal : Form) : String :=
+  entails (modalSig.pose [.box 0 rain] rain).1 goal
+
+-- A modal step has the modal entailment for its frame conditions as its statement. The
+-- proof is the proof of its first-order step, which the proof states.
+#guard shown (known (.valid .table)) == .inr ("step_s1_valid", known_entailed,
+  lifted ++ "(Baroco.Logic.propValid_sound (by decide +kernel))")
+#guard shown (known (.valid .script)) == .inr ("step_s1_valid", known_entailed,
+  lifted ++ s!"(by show {posed (modalSig.pose [.box 0 rain] rain).2}; baroco_fo)")
+#guard shown (known .trivial (.inconsistent .table)) == .inr ("step_s1_valid", known_entailed,
+  lifted ++ "(Baroco.Logic.Entails.of_fls (Baroco.Logic.propValid_sound (by decide +kernel)))")
+#guard shown (known .trivial (.inconsistent .script)) == .inr ("step_s1_valid", known_entailed,
+  lifted ++ s!"(Baroco.Logic.Entails.of_fls (by show {posed .fls}; baroco_fo))")
+-- A modal step that is not valid has the denial, and the Kripke model in its proof.
+#guard shown (known (.invalid { n := 1, pred := [(5, [[0, 0]])], const := [0] })) ==
+  .inr ("step_s1_invalid", "¬ " ++ known_entailed,
+    "Baroco.Logic.countermodel_refutes_modal (base := 5) (here := 0) " ++
+    "{ n := 1, pred := [(5, [[0, 0]])], const := [0] } (by decide +kernel)")
+-- The result of a modal step has its assumptions.
+#guard (known (.valid .script)).toOption.map (·.states) == some (
+  "The step s1 is valid: Lean checks a proof of the tactic set. The verdict assumes the " ++
+  "frame condition S5 for the modality know.")
+#guard (known (.invalid { n := 1 })).toOption.map (·.states) == some (
+  "The step s1 is not valid: its premises are true and its conclusion is false in a world " ++
+  "of a Kripke model with 2 worlds. The verdict assumes the frame condition S5 for the " ++
+  "modality know.")
+#guard (known (.valid .table)).toOption.map (·.says) == some (
+  "The premises of the step entail its conclusion, for the frame conditions of its " ++
+  "modalities.")
+-- A step with a modal operator that the checks do not read has no theorem.
+#guard shown (verdictTheorem modalSig "step_s1" "The step s1" [.box 0 (.all rain)] rain
+    { consistency := .unknown .modal, verdict := .unknown .modal }) == .inl (
+  "The step s1 has no theorem: it has a modal operator with a term, an equality or a " ++
+  "quantifier, and this build has no check for such a step.")
+
+-- The frame conditions of a modal step have a theorem: those of the signature of the
+-- reading for the forms of the step. A step with no modal operator has none.
+#guard (framesTheorem modalSig "step_s1" "The step s1" [.box 0 rain] rain).map
+    (fun item => (item.name, item.statement, item.states, item.proof)) == some
+  ("step_s1_frames",
+   "Baroco.Logic.Signature.framesFor reading.forms.sig [Baroco.Logic.Form.atom 3 [], " ++
+   "Baroco.Logic.Form.box 0 (Baroco.Logic.Form.atom 3 [])] = [Baroco.Logic.Frame.s5, " ++
+   "Baroco.Logic.Frame.k, Baroco.Logic.Frame.k]",
+   "The step s1 has the frame condition S5 for the modality know.",
+   "by decide +kernel")
+#guard ((framesTheorem modalSig "step_s1" "The step s1" [.box 2 rain] (.dia 1 rain)).map
+    (·.states)) == some
+  "The step s1 has the frame conditions K for the modality may and KD45 for the modality ought."
+#guard (framesTheorem modalSig "step_s1" "The step s1" [rain] rain).isNone
 
 /-! ## The forms of a step -/
 
@@ -208,5 +271,23 @@ def sceptic : State.Profile := { name := "sceptic", grounds := ["defined", "argu
 -- The theorems of the argument are the last theorems of the file, after those of the steps.
 #guard ((theorems subject).map (·.name)).drop ((theorems subject).length - 5) ==
   ["step_s1_forms", "step_s1_invalid", "step_s2_forms", "labels", "labels_questions"]
+
+/-! ## The theorems of the modal steps of a reading -/
+
+-- A modal step that waits for its proof has the theorem of its forms only.
+#guard named (subject (modal "box Rain" "Rain")) ==
+  (["step_s1_forms"],
+   ["The step s1 has no theorem: its proof file has no run. Call check with the tier T4, " ++
+    "and call certify again."])
+-- With a run that proves the first-order step, it has the theorem of its frame conditions
+-- and the theorem of its verdict.
+#guard named (subject (modal "box Rain" "Rain")
+    (runsOf [modalSig.pose [.box 0 rain] rain] proved)) ==
+  (["step_s1_forms", "step_s1_frames", "step_s1_valid"], [])
+#guard named (subject (modal "box[may] Rain" "Rain")) ==
+  (["step_s1_forms", "step_s1_frames", "step_s1_invalid"], [])
+-- A step with no modal operator in a reading with modalities has no theorem of frame
+-- conditions.
+#guard named (subject (modal "Rain" "Rain | Wet")) == (["step_s1_forms", "step_s1_valid"], [])
 
 end BarocoTest.Cert.Steps
