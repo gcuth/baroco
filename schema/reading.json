@@ -2287,7 +2287,7 @@
       "additionalProperties": false,
       "properties": {
         "sig": {
-          "description": "The signature: the predicates and the constants of the forms.",
+          "description": "The signature: the predicates, the constants and the modalities of the forms.",
           "type": [
             "object",
             "null"
@@ -2339,6 +2339,47 @@
                 "additionalProperties": false,
                 "properties": {
                   "say": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                }
+              }
+            },
+            "modals": {
+              "description": "The modalities: for the name of a modality, its frame condition and the two templates that say it in English. A modal operator of a form names a modality of the signature: `box[know] Rain`. An operator with no name has the first modality, in the order of the names.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "$ref": "#/$defs/symbol"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "frame",
+                  "box",
+                  "dia"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "frame": {
+                    "description": "The frame condition of the modality: an assumption of each verdict about a step with the modality. `K`: no condition. `T`: what is necessary is so. `S4`: `T`, and what is necessary is necessary of necessity. `S5`: `S4`, and what is possible is necessary to be possible. `KD45`: what is necessary is possible, what is necessary is necessary of necessity, and what is possible is necessary to be possible. What is necessary can be false.",
+                    "enum": [
+                      "K",
+                      "T",
+                      "S4",
+                      "S5",
+                      "KD45"
+                    ]
+                  },
+                  "box": {
+                    "description": "The template that says that a thing is necessary in the sense of the modality, such as `the author knows that {0}`. `{0}` is the place of the thing.",
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "dia": {
+                    "description": "The template that says that a thing is possible in the sense of the modality, such as `for all that the author knows, {0}`.",
                     "type": "string",
                     "pattern": "\\S"
                   }

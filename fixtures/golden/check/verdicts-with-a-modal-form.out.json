@@ -49,7 +49,7 @@
   "renderings": [
     {
       "prop": "P1",
-      "say": "it is necessary that (for each thing x: if x is an event, then (for some thing y: y caused x))",
+      "say": "the author knows that (for each thing x: if x is an event, then (for some thing y: y caused x))",
       "reviews": [],
       "units": [
         {
@@ -133,7 +133,7 @@
   ],
   "findings": [
     {
-      "key": "62da9de1605fb4eb",
+      "key": "0f7a6d2230200fb2",
       "check": "LOG-UNKNOWN",
       "severity": "note",
       "para": "p01",
@@ -142,12 +142,13 @@
         7
       ],
       "quote": "So",
-      "message": "The step s1 has no verdict: the form of the proposition P1 has a modal operator, and this build has no check for a modal step.",
+      "message": "The step s1 has no verdict: the step has a modal operator, and the form of the propositions P1 and C1 has a term, an equality or a quantifier. This build has a check for a modal step with letters only.",
       "evidence": {
         "step": "s1",
         "stage": "unsupported",
         "props": [
-          "P1"
+          "P1",
+          "C1"
         ]
       },
       "repairs": [
@@ -195,7 +196,7 @@
   "findings_total": 2,
   "append": [
     {
-      "key": "62da9de1605fb4eb",
+      "key": "0f7a6d2230200fb2",
       "check": "LOG-UNKNOWN",
       "severity": "note",
       "para": "p01",
@@ -204,12 +205,13 @@
         7
       ],
       "quote": "So",
-      "message": "The step s1 has no verdict: the form of the proposition P1 has a modal operator, and this build has no check for a modal step.",
+      "message": "The step s1 has no verdict: the step has a modal operator, and the form of the propositions P1 and C1 has a term, an equality or a quantifier. This build has a check for a modal step with letters only.",
       "evidence": {
         "step": "s1",
         "stage": "unsupported",
         "props": [
-          "P1"
+          "P1",
+          "C1"
         ]
       },
       "repairs": [
@@ -254,5 +256,5 @@
       "id": "F-0002"
     }
   ],
-  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 unknown (modal operator), s2 unknown (proof not run).\nCommitments of the author: 4 with a form; consistency unknown (modal operator).\nProof files with no run: 1.\nForms in words: 4.\n- P1, p01 [0, 5) \"Every event has a cause\": it is necessary that (for each thing x: if x is an event, then (for some thing y: y caused x)).\n- C1, p01 [7, 14) \"there is something that caused every event\": for some thing x: for each thing y: if y is an event, then x caused y.\n- P2, p01 [15, 26) \"If something caused every event, it existed before anything else\": for each thing x: if (for each thing y: if y is an event, then x caused y), then (for each thing y: if y is not x, then x existed before y).\n- C2, p01 [28, 33) \"something existed before anything else\": for some thing x: for each thing y: if y is not x, then x existed before y.\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-DRIFT, LOG-ROUNDTRIP, LOG-UNKNOWN.\nFound: 2 findings.\nF-0001 LOG-UNKNOWN note p01 [6, 7) \"So\": The step s1 has no verdict: the form of the proposition P1 has a modal operator, and this build has no check for a modal step. Readers: b1.\nF-0002 LOG-UNKNOWN note p01 [27, 28) \"Therefore\": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and Lean did not run the proof of the step. Readers: b1.\nRepairs:\n- LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible."
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 unknown (modal operator with no check), s2 unknown (proof not run).\nCommitments of the author: 4 with a form; consistency unknown (modal operator).\nProof files with no run: 1.\nForms in words: 4.\n- P1, p01 [0, 5) \"Every event has a cause\": the author knows that (for each thing x: if x is an event, then (for some thing y: y caused x)).\n- C1, p01 [7, 14) \"there is something that caused every event\": for some thing x: for each thing y: if y is an event, then x caused y.\n- P2, p01 [15, 26) \"If something caused every event, it existed before anything else\": for each thing x: if (for each thing y: if y is an event, then x caused y), then (for each thing y: if y is not x, then x existed before y).\n- C2, p01 [28, 33) \"something existed before anything else\": for some thing x: for each thing y: if y is not x, then x existed before y.\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-DRIFT, LOG-ROUNDTRIP, LOG-UNKNOWN.\nFound: 2 findings.\nF-0001 LOG-UNKNOWN note p01 [6, 7) \"So\": The step s1 has no verdict: the step has a modal operator, and the form of the propositions P1 and C1 has a term, an equality or a quantifier. This build has a check for a modal step with letters only. Readers: b1.\nF-0002 LOG-UNKNOWN note p01 [27, 28) \"Therefore\": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and Lean did not run the proof of the step. Readers: b1.\nRepairs:\n- LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible."
 }

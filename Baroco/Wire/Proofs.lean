@@ -135,7 +135,8 @@ def staleReviewsJson (reviews : List Validity.Reviewed) : Json :=
 /-- The fields of the record of a step that say what tier T4 knows of it: its verdict, the
 certificate of the verdict or the stage at which the procedure stopped, the consistency of
 its premises, the liberties of its forms and, for a step that the truth table or a proof
-shows, the premises that its conclusion does not need. A step with live alternatives of its
+shows, the premises that its conclusion does not need. A modal step has the frame condition
+of each modality of its forms: an assumption of its verdict. A step with live alternatives of its
 forms has the verdict of the step with each of them. A step that is not valid has, for each
 pair of its symbols that the reading gives to one word in two places, the verdict of the step
 with one symbol for the two. -/
@@ -148,6 +149,9 @@ def verdictFields (result : Validity.StepResult) : List (String × Json) :=
   named "certificate" result.certificate? ++
   named "stage" result.stage? ++
   named "consistency" result.consistency? ++
+  (if result.frames.isEmpty then [] else
+    [("frames", Json.mkObj (result.frames.map fun (name, frame) =>
+       (name, (frame.name : Json))))]) ++
   (match result.verdict? with
    | some (.valid _) => [("idle", texts result.idle)]
    | _ => []) ++

@@ -6914,7 +6914,11 @@ def is_formal(source: Json) -> bool:
     forms = reading.forms_of(source)
     signature: Json = forms["sig"]
     return bool(
-        signature.get("preds") or signature.get("consts") or forms["props"] or forms.get("bridges")
+        signature.get("preds")
+        or signature.get("consts")
+        or signature.get("modals")
+        or forms["props"]
+        or forms.get("bridges")
     )
 
 
@@ -7571,7 +7575,10 @@ def argument_theorems(
 
 
 WHY_UNKNOWN = {
-    "modal": "a form has a modal operator, and this build has no check for it",
+    "modal": (
+        "it has a modal operator with a term, an equality or a quantifier, and this build has "
+        "no check for such a step"
+    ),
     "pending": "its proof file has no run. Call check with the tier T4, and call certify again",
     "unproved": "the checks found no proof and no countermodel",
 }
@@ -7624,8 +7631,15 @@ def step_theorems(results: Sequence[valid.StepResult]) -> tuple[dict[str, str], 
             f"The step {name} has the forms of {plural(len(found.premises), 'premise')} and of "
             "its conclusion."
         )
-        cases: list[tuple[str, str, logic.Result, str | None]] = [
-            (f"step_{name}", f"The step {name}", found.result, None)
+        cases: list[tuple[str, str, logic.Result, str | None, bool]] = [
+            (
+                f"step_{name}",
+                f"The step {name}",
+                found.result,
+                None,
+                found.conclusion is not None
+                and logic.is_modal_step(found.premises, found.conclusion),
+            )
         ]
         cases += [
             (
@@ -7633,11 +7647,17 @@ def step_theorems(results: Sequence[valid.StepResult]) -> tuple[dict[str, str], 
                 f"With the alternative {alt.number} of the form of {alt.prop}, the step {name}",
                 alt.result,
                 "has the forms of the alternative.",
+                logic.is_modal_step(alt.premises, alt.conclusion),
             )
             for number, alt in enumerate(found.alternatives, start=1)
         ]
-        for stem, what, result, tie in cases:
-            stated = verdict_theorem(stem, what, result)
+        for stem, what, result, tie, modal in cases:
+            stated = (
+                f"{what} has no theorem: it is a modal step, and a certificate has no theorem "
+                "for a modal step."
+                if modal
+                else verdict_theorem(stem, what, result)
+            )
             if isinstance(stated, str):
                 omitted.append(stated)
                 continue
@@ -8157,7 +8177,9 @@ def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             "lex": WORKED_FORMS["props"]["P1"]["lex"],
         }
     }
-    modal: Json = {"b1": worked_changed({"forms": {"props": boxed}}, stored)}
+    modal: Json = {
+        "b1": worked_changed({"forms": {"sig": {"modals": MODALS}, "props": boxed}}, stored)
+    }
     profiles: list[Json] = [SCEPTIC, SCEPTIC | {"name": "my-reader", "accepts": []}]
     twice: list[Json] = [SCEPTIC, SCEPTIC | {"accepts": []}]
     # A draft and a reading with the marks that end a comment and a string of Lean, and with
@@ -10407,6 +10429,17 @@ WORKED_SIGNATURE: Json = {
     },
     "consts": {},
 }
+# Two modalities: what the author knows, with the frame condition `S5`, and what can be so,
+# with no frame condition. A template has spaces around it, which a stored reading does not
+# keep.
+MODALS: Json = {
+    "know": {
+        "frame": "S5",
+        "box": "the author knows that {0}",
+        "dia": " for all that the author knows, {0} ",
+    },
+    "may": {"frame": "K", "box": "it must be that {0}", "dia": "it may be that {0}"},
+}
 WORKED_FORMS: Json = {
     "sig": WORKED_SIGNATURE,
     "props": {
@@ -11774,13 +11807,19 @@ def validity_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     # The response asks for two files: the premises of the second step are inconsistent, and
     # so are the commitments of the author, which have these premises.
     inconsistent, clashing = worked_awaited({"b1": reworded})
-    modal = with_forms(
+    modal = worked_changed(
         {
-            "P1": {
-                "form": "box (all e. Event(e) -> ex c. Causes(c, e))",
-                "lex": WORKED_FORMS["props"]["P1"]["lex"],
+            "forms": {
+                "sig": {"modals": MODALS},
+                "props": {
+                    "P1": {
+                        "form": "box (all e. Event(e) -> ex c. Causes(c, e))",
+                        "lex": WORKED_FORMS["props"]["P1"]["lex"],
+                    }
+                },
             }
-        }
+        },
+        stored,
     )
     other_form = with_forms(
         {
@@ -12197,6 +12236,177 @@ def drift_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         ("check", "two-sentences-with-one-proposition-for-another-reader"): worked_asked(
             two, proofs=worked_proved(two)
+        ),
+    }
+
+
+LETTERS: Json = {
+    "Rain": {"arity": 0, "say": "it rains"},
+    "Wet": {"arity": 0, "say": "the street is wet"},
+}
+"""Two predicates with no argument: the letters of the modal steps of the cases."""
+
+
+def modal_reading(premise: str, conclusion: str, bridges: Sequence[str] = ()) -> Json:
+    """Return the stored reading of the worked example with modal forms of its first step.
+
+    The signature has the letters `Rain` and `Wet` and the modalities `know`
+    and `may`. `premise` and `conclusion` are the texts of the forms of the
+    premise and of the conclusion of the first step. The reading has no second
+    step.
+    """
+    signature: Json = {"preds": LETTERS, "modals": MODALS}
+
+    whole: Json = signature | {"preds": WORKED_SIGNATURE["preds"] | LETTERS, "consts": {}}
+
+    def form(text: str) -> Json:
+        names = logic.symbols_of(logic.parse(whole, text))
+        return {"form": text, "lex": [{"sym": name, "implicit": True} for name in names]}
+
+    forms: Json = {"sig": signature, "props": {"P1": form(premise), "C1": form(conclusion)}}
+    forms |= {"bridges": {"s1": list(bridges)}} if bridges else {}
+    return worked_changed({"forms": forms, "remove": ["s2"]}, worked_stored())
+
+
+def modal_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the modal steps: modalities in a signature, and their verdicts.
+
+    A modal step goes to the verdict procedure as a first-order step, with the
+    frame condition of each of its modalities as a premise (the specification,
+    section 11.9).
+    """
+    stored = worked_stored()
+    # What the author knows is so: valid for the frame condition S5, by a proof.
+    known: Json = {"b1": modal_reading("box Rain", "Rain")}
+    # What must be so, with no frame condition: a world with no possible world.
+    must: Json = {"b1": modal_reading("box[may] Rain", "Rain")}
+    # Two modalities, and a countermodel with two worlds.
+    two: Json = {"b1": modal_reading("dia Rain & dia[may] Wet", "box Rain")}
+    # The conclusion has the premise as a part: the truth table shows the step.
+    table: Json = {"b1": modal_reading("box[may] Rain", "box[may] Rain | Wet")}
+    # A thing that the author knows, and that is not so: no Kripke model for S5.
+    clash: Json = {"b1": modal_reading("box Rain & ~Rain", "Wet")}
+    # A modal operator around a quantifier, and a modal premise with a conclusion that has a
+    # quantifier: this build has no check.
+    quantified: Json = {"b1": modal_reading("box (all e. Event(e))", "Rain")}
+    mixed: Json = {"b1": modal_reading("box Rain", "ex e. Event(e)")}
+    # Bridge premises of a modal step: the step itself, a premise that needs a proof, and a
+    # premise that does not close the gap.
+    bridged: Json = {
+        "b1": modal_reading(
+            "box[may] Rain",
+            "Rain",
+            ["box[may] Rain -> Rain", "~box[may] Rain | Rain", "dia[may] Rain"],
+        )
+    }
+    # A step with no modal operator in a reading with modalities is as it was.
+    plain: Json = {"b1": modal_reading("Rain", "Rain | Wet")}
+
+    def sent(forms: Json, record: Json | None = stored) -> Json:
+        return reading_request(
+            WORKED_DRAFT, STARTING, {"reader": B1, "forms": forms}, stored=record
+        )
+
+    def put(forms: Json) -> tuple[Json, Json]:
+        return (
+            sent(forms),
+            reading_put(WORKED_DRAFT, STARTING, {"reader": B1, "forms": forms}, stored=stored),
+        )
+
+    def refused(modals: Json, message: str) -> tuple[Json, Json]:
+        return sent({"sig": {"modals": modals}}), rejected("bad-request", message)
+
+    know: Json = MODALS["know"]
+    readings: Json = known
+    # Another frame condition of a stored modality, and a form with the two modalities.
+    other: Json = {
+        "forms": {
+            "sig": {"modals": {"know": know | {"frame": "KD45"}}},
+            "props": {
+                "P1": {
+                    "form": "box[may] dia[know] Rain",
+                    "lex": [{"sym": "Rain", "implicit": True}],
+                }
+            },
+        }
+    }
+    asked = readers_request(WORKED_DRAFT, STARTING, two, doc=WORKED_HANDLE)
+    return {
+        ("reading_put", "modalities"): put({"sig": {"preds": LETTERS, "modals": MODALS}}),
+        ("reading_put", "modal-forms"): (
+            reading_request(WORKED_DRAFT, STARTING, {"reader": B1} | other, stored=known["b1"]),
+            reading_put(WORKED_DRAFT, STARTING, {"reader": B1} | other, stored=known["b1"]),
+        ),
+        ("reading_put", "modalities-with-no-modality"): put({"sig": {"modals": None}}),
+        ("reading_put", "modal-form-with-no-modality"): put(
+            {"props": {"P1": {"form": "box (all e. Event(e))", "lex": []}}}
+        ),
+        ("reading_put", "modality-templates-with-faults"): put(
+            {
+                "sig": {
+                    "modals": {
+                        "know": know | {"box": "the author knows it"},
+                        "may": MODALS["may"] | {"dia": "{0} may be so for {1}"},
+                    }
+                }
+            }
+        ),
+        ("reading_put", "modality-with-another-frame"): refused(
+            {"know": know | {"frame": "S3"}},
+            'The field "forms.sig.modals.know.frame" must be "K", "T", "S4", "S5" or "KD45".',
+        ),
+        ("reading_put", "modality-with-no-frame"): refused(
+            {"know": {"box": know["box"], "dia": know["dia"]}},
+            'The value at "forms.sig.modals.know" has no field "frame".',
+        ),
+        ("reading_put", "modality-with-an-empty-template"): refused(
+            {"know": know | {"dia": " "}},
+            'The field "forms.sig.modals.know.dia" must say the symbol in some words.',
+        ),
+        ("reading_put", "modality-that-is-a-word-of-the-language"): refused(
+            {"box": know},
+            'The field "forms.sig.modals" has the name "box", which is not a letter of ASCII, '
+            'and then letters of ASCII, digits and the character "_", and no word of the '
+            "language of the forms.",
+        ),
+        ("check", "modal-step-that-waits-for-a-proof"): worked_asked(known),
+        ("check", "modal-step-with-a-proof"): worked_asked(known, proofs=worked_proved(known)),
+        ("check", "modal-step-with-a-proof-that-lean-did-not-accept"): worked_asked(
+            known, proofs=dict.fromkeys(worked_awaited(known), FAILED)
+        ),
+        ("check", "modal-step-with-no-frame-condition"): worked_asked(must),
+        ("check", "modal-step-with-two-modalities"): worked_asked(two),
+        ("check", "modal-step-that-the-truth-table-shows"): worked_asked(table),
+        ("check", "modal-step-with-premises-that-are-inconsistent"): worked_asked(
+            clash, proofs=worked_proved(clash)
+        ),
+        ("check", "modal-step-with-a-quantifier"): worked_asked(quantified),
+        ("check", "modal-step-with-a-conclusion-that-has-a-quantifier"): worked_asked(mixed),
+        ("check", "modal-step-with-bridge-premises"): worked_asked(
+            bridged, proofs=worked_proved(bridged)
+        ),
+        ("check", "step-with-no-modal-operator-and-modalities"): worked_asked(plain),
+        ("check", "modal-step-and-coherence"): worked_asked(
+            known, tiers=["T3", "T4"], proofs=worked_proved(known)
+        ),
+        ("report", "modal-steps"): (
+            asked | {"format": "markdown", "proofs": {}},
+            report(WORKED_HANDLE, WORKED_DRAFT, STARTING, [], "markdown", readings=two, proofs={}),
+        ),
+        ("report", "modal-steps-json"): (
+            asked | {"format": "json", "proofs": {}},
+            report(WORKED_HANDLE, WORKED_DRAFT, STARTING, [], "json", readings=two, proofs={}),
+        ),
+        ("doc_status", "modal-step-that-waits-for-a-proof"): (
+            readers_request(WORKED_DRAFT, STARTING, readings, doc=WORKED_HANDLE)
+            | {"records": WORKED_WORDS, "proofs": {}},
+            doc_status(WORKED_HANDLE, WORKED_DRAFT, STARTING, [], readings=readings, proofs={}),
+        ),
+        ("certify", "modal-step"): (
+            certify_request(
+                WORKED_DRAFT, STARTING, known, reader="b1", proofs=worked_proved(known)
+            ),
+            certify(WORKED_DRAFT, STARTING, known, "b1", proofs=worked_proved(known)),
         ),
     }
 
@@ -14743,6 +14953,7 @@ NO_FORMS = (
     "box[ Rain",
     "box[] Rain",
     "dia[k Rain",
+    "Rain & box[j] Rain",
     "(all e. Event(e)",
     "(Rain))",
     "Rain <-> Rain <-> Rain",
@@ -14809,6 +15020,7 @@ def form_fault_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     more_symbols: Json = {
         "preds": WORKED_SIGNATURE["preds"] | {"Rain": {"arity": 0, "say": "it rains"}},
         "consts": {"god": {"say": "God"}},
+        "modals": {"k": MODALS["know"]},
     }
     words: list[Json] = WORKED_FORMS["props"]["P1"]["lex"]
     implicit: list[Json] = [{"sym": name, "implicit": True} for name in ("Before", "Rain", "god")]
@@ -17978,6 +18190,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **job_cases(),
         **check_cases(),
         **validity_cases(),
+        **modal_cases(),
         **premise_cases(),
         **bridge_cases(),
         **sense_cases(),

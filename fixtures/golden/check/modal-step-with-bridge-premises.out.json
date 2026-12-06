@@ -1,0 +1,207 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T4"
+  ],
+  "checks": [
+    "LOG-INCONSISTENT",
+    "LOG-IDLE",
+    "LOG-CIRCULAR",
+    "LOG-GAP",
+    "LOG-ALT",
+    "LOG-EQUIVOC",
+    "LOG-DRIFT",
+    "LOG-ROUNDTRIP",
+    "LOG-UNKNOWN"
+  ],
+  "scope": [
+    "p01"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "s1",
+      "label": "out",
+      "with_questions": "out",
+      "verdict": "invalid",
+      "certificate": "model",
+      "consistency": "consistent",
+      "frames": {
+        "may": "K"
+      },
+      "liberties": []
+    }
+  ],
+  "renderings": [
+    {
+      "prop": "P1",
+      "say": "it must be that it rains",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u1",
+          "para": "p01",
+          "span": [
+            0,
+            5
+          ],
+          "quote": "Every event has a cause"
+        }
+      ]
+    },
+    {
+      "prop": "C1",
+      "say": "it rains",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u2",
+          "para": "p01",
+          "span": [
+            7,
+            14
+          ],
+          "quote": "there is something that caused every event"
+        }
+      ]
+    },
+    {
+      "prop": "P2",
+      "say": "for each thing x: if (for each thing y: if y is an event, then x caused y), then (for each thing y: if y is not x, then x existed before y)",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u3",
+          "para": "p01",
+          "span": [
+            15,
+            26
+          ],
+          "quote": "If something caused every event, it existed before anything else"
+        }
+      ]
+    },
+    {
+      "prop": "C2",
+      "say": "for some thing x: for each thing y: if y is not x, then x existed before y",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u4",
+          "para": "p01",
+          "span": [
+            28,
+            33
+          ],
+          "quote": "something existed before anything else"
+        }
+      ]
+    }
+  ],
+  "stale_reviews": [],
+  "commitments": {
+    "props": [
+      "P1",
+      "C1",
+      "P2",
+      "C2"
+    ],
+    "denied": [],
+    "consistency": "unknown",
+    "stage": "unsupported"
+  },
+  "restated": [],
+  "prove": [],
+  "findings": [
+    {
+      "key": "1f2befe2eeec27bd",
+      "check": "LOG-GAP",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one world of one situation, the premise is true and the conclusion is false. The situation has one possible world: w1. The step is about the world w1. Each other letter is false in each world, and no other world is possible from a world. The verdict assumes the frame condition K for the modality may. The reading proposes 3 bridge premises for the step. Bridge premise 1 (\"if it must be that it rains, then it rains\") is the step itself as a premise: it closes the gap for a trivial reason. Bridge premise 2 (\"it is not so that it must be that it rains or it rains\") closes the gap: with it, the step is valid. Bridge premise 3 (\"it may be that it rains\") does not close the gap.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "verdict": "invalid",
+        "countermodel": "The situation has one possible world: w1. The step is about the world w1. Each other letter is false in each world, and no other world is possible from a world.",
+        "liberties": [],
+        "frames": [
+          "may K"
+        ],
+        "bridges": [
+          "~box[may] Rain | Rain"
+        ],
+        "trivial": [
+          "box[may] Rain -> Rain"
+        ]
+      },
+      "repairs": [
+        "State the premise that the step needs, and give a reason for it.",
+        "Remove the sign of the inference, and give another reason for the conclusion.",
+        "If a form does not say what its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "1f2befe2eeec27bd",
+      "check": "LOG-GAP",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one world of one situation, the premise is true and the conclusion is false. The situation has one possible world: w1. The step is about the world w1. Each other letter is false in each world, and no other world is possible from a world. The verdict assumes the frame condition K for the modality may. The reading proposes 3 bridge premises for the step. Bridge premise 1 (\"if it must be that it rains, then it rains\") is the step itself as a premise: it closes the gap for a trivial reason. Bridge premise 2 (\"it is not so that it must be that it rains or it rains\") closes the gap: with it, the step is valid. Bridge premise 3 (\"it may be that it rains\") does not close the gap.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "verdict": "invalid",
+        "countermodel": "The situation has one possible world: w1. The step is about the world w1. Each other letter is false in each world, and no other world is possible from a world.",
+        "liberties": [],
+        "frames": [
+          "may K"
+        ],
+        "bridges": [
+          "~box[may] Rain | Rain"
+        ],
+        "trivial": [
+          "box[may] Rain -> Rain"
+        ]
+      },
+      "repairs": [
+        "State the premise that the step needs, and give a reason for it.",
+        "Remove the sign of the inference, and give another reason for the conclusion.",
+        "If a form does not say what its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 1. Under the attacks of the map: s1 out. With the critical questions that the reader raises: the same labels. A step that is not valid is out: s1.\nVerdicts: s1 invalid (countermodel with 1 world; may as K).\nCommitments of the author: 4 with a form; consistency unknown (modal operator).\nForms in words: 4.\n- P1, p01 [0, 5) \"Every event has a cause\": it must be that it rains.\n- C1, p01 [7, 14) \"there is something that caused every event\": it rains.\n- P2, p01 [15, 26) \"If something caused every event, it existed before anything else\": for each thing x: if (for each thing y: if y is an event, then x caused y), then (for each thing y: if y is not x, then x existed before y).\n- C2, p01 [28, 33) \"something existed before anything else\": for some thing x: for each thing y: if y is not x, then x existed before y.\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-DRIFT, LOG-ROUNDTRIP, LOG-UNKNOWN.\nFound: 1 finding.\nF-0001 LOG-GAP error p01 [6, 7) \"So\": The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one world of one situation, the premise is true and the conclusion is false. The situation has one possible world: w1. The step is about the world w1. Each other letter is false in each world, and no other world is possible from a world. The verdict assumes the frame condition K for the modality may. The reading proposes 3 bridge premises for the step. Bridge premise 1 (\"if it must be that it rains, then it rains\") is the step itself as a premise: it closes the gap for a trivial reason. Bridge premise 2 (\"it is not so that it must be that it rains or it rains\") closes the gap: with it, the step is valid. Bridge premise 3 (\"it may be that it rains\") does not close the gap. Readers: b1.\nRepairs:\n- LOG-GAP: State the premise that the step needs, and give a reason for it. Remove the sign of the inference, and give another reason for the conclusion. If a form does not say what its sentence says, correct the form with reading_put."
+}

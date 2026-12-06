@@ -56,6 +56,16 @@ def stored : Forms :=
     props := [formOf "C1" "Event(socrates)", formOf "P1" "ex e. Event(e)",
               formOf "P2" "Event(socrates)"] }
 #guard stored.merged {} = stored && ({} : Forms).merged stored = stored
+-- A modality of a call takes the place of the stored modality with its name, and the
+-- modalities are in the order of their names.
+#guard ((({ sig := { modals := [⟨"know", .s5, "it is known that {0}", "it can be that {0}"⟩,
+                                 ⟨"ought", .kd45, "it is a duty that {0}", "{0} is permitted"⟩] } } :
+    Forms).merged { sig := { modals := [⟨"know", .s4, "it is known that {0}", "it can be that {0}"⟩,
+                                        ⟨"believe", .kd45, "it is held that {0}", "{0} is open"⟩] } }
+    ).sig.modals.map fun modality => (modality.name, modality.frame)) =
+  [("believe", .kd45), ("know", .s4), ("ought", .kd45)]
+#guard !({ sig := { modals := [⟨"know", .s5, "it is known that {0}", "it can be that {0}"⟩] } } :
+  Forms).isEmpty
 -- A stored form goes if its proposition is removed. A form of the call stays.
 #guard (stored.merged {} ["P1", "u1"]).props.map (·.prop) = ["P2"]
 #guard (stored.merged { props := [formOf "P1" "true"] } ["P1"]).props.map (·.text) =

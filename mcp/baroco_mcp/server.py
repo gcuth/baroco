@@ -1213,7 +1213,9 @@ def reader_tools(context: Context) -> list[Tool]:
                 `{"props": {"P1": {"gloss": "Each event has some cause."}}, "thesis": "P1"}`.
             forms: The forms of the propositions: `sig` (the signature: for the symbol
                 of a predicate in `preds`, its `arity` and the template `say`; for the
-                symbol of a constant in `consts`, its words `say`) and `props` (for
+                symbol of a constant in `consts`, its words `say`; for the name of a
+                modality in `modals`, its frame condition `frame` (`K`, `T`, `S4`,
+                `S5` or `KD45`) and the templates `box` and `dia`) and `props` (for
                 the id of a proposition, its `form` as text, and if the reader gives
                 them its `alts`, its `liberties` and its lexical map `lex`; or
                 `"form": null` with a `reason`), and `bridges` (for the id of a step,

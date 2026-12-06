@@ -81,6 +81,14 @@ def isModal : Form → Bool
   | .not a | .all a | .ex a => a.isModal
   | .imp a b | .and a b | .or a b | .iff a b => a.isModal || b.isModal
 
+/-- The numbers of the modalities of the modal operators of a form, in the order of the
+form. A modality with two operators is there two times. -/
+def modalities : Form → List Nat
+  | .atom .. | .eq .. | .fls => []
+  | .box m a | .dia m a => m :: a.modalities
+  | .not a | .all a | .ex a => a.modalities
+  | .imp a b | .and a b | .or a b | .iff a b => a.modalities ++ b.modalities
+
 end Form
 
 /-- Is a term closed below `depth` quantifiers: is it a constant, or a variable that one of
@@ -120,13 +128,67 @@ structure Const where
   say : String
   deriving DecidableEq, Repr
 
-/-- A signature: the predicates and the constants of the forms of one reading. A form names
-a predicate and a constant by its number in these lists, from 0. -/
+/-- A condition on the frames of a modality: a property of its relation of accessibility. -/
+inductive Frame where
+  /-- No condition. -/
+  | k
+  /-- Each world is possible from itself. -/
+  | t
+  /-- The condition of `T`, and each world that is possible from a possible world is
+  possible. -/
+  | s4
+  /-- The condition of `S4`, and a world is possible from each world that is possible from
+  it. -/
+  | s5
+  /-- Each world has a possible world, the relation is transitive, and two worlds that are
+  possible from one world are possible from each other. -/
+  | kd45
+  deriving DecidableEq, Repr
+
+namespace Frame
+
+/-- Each condition, in the order of the specification. -/
+def all : List Frame := [.k, .t, .s4, .s5, .kd45]
+
+/-- The name of a condition. -/
+def name : Frame → String
+  | .k => "K"
+  | .t => "T"
+  | .s4 => "S4"
+  | .s5 => "S5"
+  | .kd45 => "KD45"
+
+/-- The condition with the name `name`. -/
+def parse (name : String) : Option Frame := all.find? (·.name == name)
+
+end Frame
+
+/-- A modality of a signature: one sense of `necessary` and `possible`, such as what a
+person knows, or what a rule requires. -/
+structure Modality where
+  /-- The name, such as `know`. -/
+  name : String
+  /-- The frame condition of the modality: an assumption of each verdict about a form with
+  the modality. -/
+  frame : Frame
+  /-- The template that says in English that a thing is necessary in this sense: `the
+  committee knows that {0}`. The text `{0}` is the place of the thing. -/
+  box : String
+  /-- The template that says in English that a thing is possible in this sense: `for all
+  that the committee knows, {0}`. -/
+  dia : String
+  deriving DecidableEq, Repr
+
+/-- A signature: the predicates, the constants and the modalities of the forms of one
+reading. A form names a predicate, a constant and a modality by its number in these lists,
+from 0. -/
 structure Signature where
   /-- The predicates. -/
   preds : List Pred := []
   /-- The constants. -/
   consts : List Const := []
+  /-- The modalities. -/
+  modals : List Modality := []
   deriving DecidableEq, Repr
 
 namespace Signature
@@ -138,6 +200,13 @@ def predIndex? (sig : Signature) (name : String) : Option Nat :=
 /-- The number of the constant with the symbol `name`, if the signature has one. -/
 def constIndex? (sig : Signature) (name : String) : Option Nat :=
   sig.consts.findIdx? (·.name == name)
+
+/-- The number of the modality with the name `name`, if the signature has one. -/
+def modalIndex? (sig : Signature) (name : String) : Option Nat :=
+  sig.modals.findIdx? (·.name == name)
+
+/-- The frame conditions of the modalities, in the order of their numbers. -/
+def frames (sig : Signature) : List Frame := sig.modals.map (·.frame)
 
 /-- The symbols of a signature: those of the predicates, and then those of the constants. -/
 def symbols (sig : Signature) : List String :=

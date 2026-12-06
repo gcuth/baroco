@@ -379,7 +379,7 @@ def merged_forms(old: Json, sent: Json, gone: Collection[str], steps: Collection
     stored bridge premises go if their step is in `steps`. A step with no
     bridge premise has no line. The symbols, the forms and the bridge premises
     are in the order of their names. A layer with no bridge premise has no
-    field for them.
+    field for them, and a signature with no modality has no field for them.
     """
     signature: Json = sent.get("sig") or {}
     sent_preds: Json = signature.get("preds") or {}
@@ -402,8 +402,19 @@ def merged_forms(old: Json, sent: Json, gone: Collection[str], steps: Collection
         name: [str(text).strip() for text in texts] for name, texts in sent_bridges.items()
     }
     kept = {name: texts for name, texts in sorted(bridges.items()) if texts}
+    sent_modals: Json = signature.get("modals") or {}
+    old_modals: Json = old["sig"].get("modals") or {}
+    modals: Json = old_modals | {
+        name: {
+            "frame": modality["frame"],
+            "box": str(modality["box"]).strip(),
+            "dia": str(modality["dia"]).strip(),
+        }
+        for name, modality in sent_modals.items()
+    }
+    declared = {"preds": dict(sorted(preds.items())), "consts": dict(sorted(consts.items()))}
     return {
-        "sig": {"preds": dict(sorted(preds.items())), "consts": dict(sorted(consts.items()))},
+        "sig": declared | ({"modals": dict(sorted(modals.items()))} if modals else {}),
         "props": dict(sorted(props.items())),
     } | ({"bridges": kept} if kept else {})
 
@@ -957,6 +968,7 @@ def signature_faults(reading: Json) -> list[Fault]:
 
     A symbol is a predicate or a constant, and not the two. The template of a
     predicate has a place for each argument of the predicate, and no other
+    place. Each template of a modality has the place `{0}`, and no other
     place.
     """
     signature = forms_of(reading)["sig"]
@@ -996,6 +1008,20 @@ def signature_faults(reading: Json) -> list[Fault]:
                 "Correct the template, or the number of the arguments of the predicate.",
             )
         )
+    modals: Json = signature.get("modals") or {}
+    for name, modality in modals.items():
+        for field, what in (("box", "necessary"), ("dia", "possible")):
+            template = str(modality[field])
+            if set(logic.places_of(template)) != {0}:
+                message = (
+                    f'The template "{template}" of the field {field} of the modality "{name}" '
+                    f'must have the place "{{0}}" for the thing that is {what}, and no other '
+                    "place."
+                )
+                evidence = {"modality": name, "field": field}
+                found.append(
+                    Fault("READ-WF-SIG", "error", None, message, evidence, "Correct the template.")
+                )
     return found
 
 

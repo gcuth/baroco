@@ -313,7 +313,9 @@ def entails (premises : List Logic.Form) (conclusion : Logic.Form) : String :=
 
 /-- Why the checks have no verdict, as the end of a sentence. -/
 def whyUnknown : Logic.Unknown → String
-  | .modal => "a form has a modal operator, and this build has no check for it"
+  | .modal =>
+    "it has a modal operator with a term, an equality or a quantifier, and this build has " ++
+    "no check for such a step"
   | .pending _ =>
     "its proof file has no run. Call check with the tier T4, and call certify again"
   | .unproved .. => "the checks found no proof and no countermodel"
@@ -330,7 +332,10 @@ def verdictTheorem (stem what : String) (premises : List Logic.Form) (conclusion
       states := s!"{what} is valid{states}."
       proof }
   let table := s!"{``Logic.propValid_sound} (by decide +kernel)"
-  match result.verdict, result.consistency with
+  if Logic.isModalStep premises conclusion then
+    .error <| s!"{what} has no theorem: it is a modal step, and a certificate has no theorem " ++
+      "for a modal step."
+  else match result.verdict, result.consistency with
   | .valid .table, _ =>
     pure <| valid ": its truth table has no row with true premises and a false conclusion" table
   | .valid .script, _ =>

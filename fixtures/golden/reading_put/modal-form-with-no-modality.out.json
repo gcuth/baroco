@@ -1,0 +1,36 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "9903bc57d488ff61",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The form of the proposition \"P1\" is no form of the language. The signature has no modality. The fault is at the character 0 of \"box (all e. Event(e))\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "box (all e. Event(e))",
+        "at": 0
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 1,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 1 error. Correct the sections and send them again.\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The form of the proposition \"P1\" is no form of the language. The signature has no modality. The fault is at the character 0 of \"box (all e. Event(e))\"."
+}

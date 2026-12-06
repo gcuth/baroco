@@ -652,17 +652,21 @@ private def symbols (cursor : Cursor) (known : List String) :
     let own ← fields.required name
     pure (name, own, ← own.object known)
 
-/-- The words in the field `say` of the declaration of a symbol. -/
-private def sayOf (fields : Fields) : Decoded String := do
-  let cursor ← fields.required "say"
+/-- The words in the field `name` of the declaration of a symbol: a template or a name in
+English. -/
+private def wordsOf (fields : Fields) (name : String) : Decoded String := do
+  let cursor ← fields.required name
   let say := (← cursor.string).trimAscii.toString
   if say.isEmpty then
     throw <| badRequest s!"The field \"{cursor.path}\" must say the symbol in some words."
   pure say
 
+/-- The words in the field `say` of the declaration of a symbol. -/
+private def sayOf (fields : Fields) : Decoded String := wordsOf fields "say"
+
 /-- The signature at a cursor. -/
 private def signature (cursor : Cursor) : Decoded Logic.Signature := do
-  let fields ← cursor.object ["preds", "consts"]
+  let fields ← cursor.object ["preds", "consts", "modals"]
   let preds ← match fields.optional "preds" with
     | none => pure []
     | some found => (← symbols found ["arity", "say"]).mapM fun (name, _, own) => do
@@ -671,7 +675,14 @@ private def signature (cursor : Cursor) : Decoded Logic.Signature := do
     | none => pure []
     | some found => (← symbols found ["say"]).mapM fun (name, _, own) => do
         pure ({ name, say := ← sayOf own } : Logic.Const)
-  pure { preds, consts }
+  let modals ← match fields.optional "modals" with
+    | none => pure []
+    | some found => (← symbols found ["frame", "box", "dia"]).mapM fun (name, _, own) => do
+        let frame ← closed Logic.Frame.parse (Logic.Frame.all.map (·.name))
+          (← own.required "frame")
+        pure ({ name, frame, box := ← wordsOf own "box", dia := ← wordsOf own "dia" } :
+          Logic.Modality)
+  pure { preds, consts, modals }
 
 /-- The liberty at a cursor: the name of a liberty, or an object with the note of the
 liberty `other`. -/
@@ -809,14 +820,19 @@ private def propFormJson (form : PropForm) : Json :=
                          ("span", spanJson place.span)]
            | none => Json.mkObj [("sym", (entry.sym : Json)), ("implicit", true)]).toArray)])
 
-/-- The JSON form of layer L6. A layer with no bridge premise has no field for them. -/
+/-- The JSON form of layer L6. A signature with no modality has no field for them, and a
+layer with no bridge premise has no field for them. -/
 private def formsJson (forms : Forms) : Json :=
   Json.mkObj <|
-    [("sig", Json.mkObj
+    [("sig", Json.mkObj <|
        [("preds", Json.mkObj (forms.sig.preds.map fun pred =>
           (pred.name, Json.mkObj [("arity", (pred.arity : Json)), ("say", pred.say)]))),
         ("consts", Json.mkObj (forms.sig.consts.map fun const =>
-          (const.name, Json.mkObj [("say", (const.say : Json))])))]),
+          (const.name, Json.mkObj [("say", (const.say : Json))])))] ++
+       (if forms.sig.modals.isEmpty then [] else
+         [("modals", Json.mkObj (forms.sig.modals.map fun modality =>
+            (modality.name, Json.mkObj [("frame", (modality.frame.name : Json)),
+              ("box", modality.box), ("dia", modality.dia)])))])),
      ("props", Json.mkObj (forms.props.map fun form => (form.prop, propFormJson form)))] ++
     (if forms.bridges.isEmpty then [] else
       [("bridges", Json.mkObj (forms.bridges.map fun (step, texts) =>

@@ -48,6 +48,13 @@
         "god": {
           "say": "God"
         }
+      },
+      "modals": {
+        "k": {
+          "frame": "S5",
+          "box": "the author knows that {0}",
+          "dia": " for all that the author knows, {0} "
+        }
       }
     },
     "props": {
@@ -135,6 +142,10 @@
             "status": "remote"
           },
           {
+            "form": "Rain & box[j] Rain",
+            "status": "remote"
+          },
+          {
             "form": "(all e. Event(e)",
             "status": "remote"
           },
@@ -144,10 +155,6 @@
           },
           {
             "form": "Rain <-> Rain <-> Rain",
-            "status": "remote"
-          },
-          {
-            "form": "all e. Event()",
             "status": "remote"
           }
         ],

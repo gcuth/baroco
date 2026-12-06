@@ -356,8 +356,9 @@ private def reviewFindings (reading : Reading) : List Finding :=
 /-! ## Forms -/
 
 /-- The findings of `READ-WF-SIG`: a symbol that the signature has as a predicate and as a
-constant, and a template of a predicate that does not have a place for each argument of the
-predicate, or that has another place. -/
+constant, a template of a predicate that does not have a place for each argument of the
+predicate, or that has another place, and a template of a modality that does not have the
+place `{0}` for the thing that is necessary or possible, or that has another place. -/
 private def signatureFindings (reading : Reading) : List Finding :=
   let sig := reading.forms.sig
   ((sig.preds.filter fun pred => sig.consts.any (·.name == pred.name)).map fun pred =>
@@ -365,7 +366,7 @@ private def signatureFindings (reading : Reading) : List Finding :=
       (s!"The signature has the symbol \"{pred.name}\" as a predicate and as a constant. A " ++
        "symbol names one thing.")
       [("symbol", .text pred.name)] "Give the predicate or the constant another symbol.") ++
-  sig.preds.filterMap fun pred =>
+  (sig.preds.filterMap fun pred =>
     let places := Logic.placesOf pred.say
     if (List.range pred.arity).all places.contains && places.all (· < pred.arity) then none
     else
@@ -379,7 +380,17 @@ private def signatureFindings (reading : Reading) : List Finding :=
       some <| fault reading "READ-WF-SIG" none
         s!"The template \"{pred.say}\" of the predicate \"{pred.name}\" must have {needs}"
         [("symbol", .text pred.name), ("arity", .count pred.arity)]
-        "Correct the template, or the number of the arguments of the predicate."
+        "Correct the template, or the number of the arguments of the predicate.") ++
+  sig.modals.flatMap fun modality =>
+    [("box", modality.box), ("dia", modality.dia)].filterMap fun (field, template) =>
+      if (Logic.placesOf template).eraseDups == [0] then none
+      else
+        some <| fault reading "READ-WF-SIG" none
+          (s!"The template \"{template}\" of the field {field} of the modality " ++
+           s!"\"{modality.name}\" must have the place \"\{0}\" for the thing that is " ++
+           (if field == "box" then "necessary" else "possible") ++ ", and no other place.")
+          [("modality", .text modality.name), ("field", .text field)]
+          "Correct the template."
 
 /-- Are the words of a place in a unit of the reading that expresses a proposition? -/
 private def isExpressedAt (reading : Reading) (prop : String) (place : Place) : Bool :=

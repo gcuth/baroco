@@ -1,4 +1,4 @@
-import Baroco.Validity.Check
+import Baroco.Validity.Text
 import BarocoTest.State.Step
 import BarocoTest.Validity.Steps
 
@@ -19,7 +19,8 @@ open BarocoTest.State.Step (obligation)
 open BarocoTest.Logic.Verdict (noRun proved failed timedOut)
 open BarocoTest.Validity.Steps (worked withForms without premise secondRun runsOf stepped step
   weaker third thirdGoal second bridged shared sharedForm eachHasACause oneCausedEach live
-  withAlts doc parsed twoEvents twoCauses firstOnly secondOccurs sensed oneCause)
+  withAlts doc parsed twoEvents twoCauses firstOnly secondOccurs sensed oneCause modal modalSig
+  rain)
 open BarocoTest.Read.Wf (entry)
 
 /-- The obligations of the two connectives that signal the steps of the worked example. -/
@@ -128,12 +129,58 @@ def evidence (subject : Reading) (runs : Logic.Runs := noRun) :
 
 /-! ## Modal operators -/
 
-#guard (shown (premise "box (all e. Event(e))")).take 1 =
-  [("LOG-UNKNOWN", "note", "p01 [6, 7)",
-    "The step s1 has no verdict: the form of the proposition P1 has a modal operator, and " ++
-    "this build has no check for a modal step.")]
-#guard ((evidence (premise "box (all e. Event(e))")).map (·.1)).take 1 =
+-- A modal operator around a quantifier: the step has no verdict.
+#guard (shown (modal "box (all e. Event(e))" "Rain")).map (fun (check, level, _, message) =>
+    (check, level, message)) =
+  [("LOG-UNKNOWN", "note",
+    "The step s1 has no verdict: the step has a modal operator, and the form of the " ++
+    "proposition P1 has a term, an equality or a quantifier. This build has a check for a " ++
+    "modal step with letters only.")]
+#guard (evidence (modal "box (all e. Event(e))" "Rain")).map (·.1) =
   [[("step", .text "s1"), ("stage", .text "unsupported"), ("props", .texts ["P1"])]]
+
+-- A modal step that is not valid: the countermodel is a Kripke model, and the message has
+-- the frame conditions that the verdict assumes.
+#guard (gaps (modal "box[may] Rain" "Rain")).map (·.message) =
+  ["The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from " ++
+   "its premise P1 \"Each event has some cause.\": in one world of one situation, the " ++
+   "premise is true and the conclusion is false. The situation has one possible world: w1. " ++
+   "The step is about the world w1. Each other letter is false in each world, and no other " ++
+   "world is possible from a world. The verdict assumes the frame condition K for the " ++
+   "modality may."]
+#guard (gaps (modal "box[may] Rain" "Rain")).map (·.evidence.lookup "frames") =
+  [some (.texts ["may K"])]
+#guard (gaps (modal "dia Rain & dia[ought] Wet" "box Rain")).all fun finding =>
+  finding.message.endsWith ("no other world is possible from a world. The verdict assumes " ++
+    "these frame conditions: S5 for the modality know and KD45 for the modality ought.") &&
+  (finding.message.splitOn "For the modality know, the world w2 is possible from the world w1."
+    ).length == 2 &&
+  (finding.message.splitOn "In the world w1, it rains. In the world w1, the street is wet."
+    ).length == 2
+#guard (gaps (modal "dia Rain & dia[ought] Wet" "box Rain")).length = 1
+-- Premises with no Kripke model for the frame condition: the message has the condition.
+#guard (kept (modal "box Rain & ~Rain" "Wet")
+    (runsOf [((modalSig.pose [.and (.box 0 rain) (.not rain)] .fls).1, .fls)] proved)).map
+    (fun finding => (finding.check, finding.message.endsWith
+      ("it gives no support to its conclusion. The verdict assumes the frame condition S5 " ++
+       "for the modality know."), finding.evidence.lookup "frames")) =
+  [("LOG-INCONSISTENT", true, some (.texts ["know S5"]))]
+-- A step with no modal operator has no frame condition.
+#guard (gaps worked).all fun finding => (finding.evidence.lookup "frames").isNone
+-- A valid modal step has no finding.
+#guard shown (modal "box Rain" "Rain") (runsOf [modalSig.pose [.box 0 rain] rain] proved) = []
+
+/-! ## The lines of the tier -/
+
+#guard ((validityOf doc found noRun (modal "dia Rain & dia[ought] Wet" "box Rain")).lines).take 1 =
+  ["Verdicts: s1 invalid (countermodel with 2 worlds; know as S5; ought as KD45)."]
+#guard ((validityOf doc found (runsOf [modalSig.pose [.box 0 rain] rain] proved)
+    (modal "box Rain" "Rain")).lines).take 1 =
+  ["Verdicts: s1 valid (proof that Lean checked; know as S5)."]
+#guard ((validityOf doc found noRun (modal "box (all e. Event(e))" "Rain")).lines).take 1 =
+  ["Verdicts: s1 unknown (modal operator with no check)."]
+#guard ((validityOf doc found noRun (modal "box Rain" "Rain")).lines).drop 2 =
+  ["Proof files with no run: 1."]
 
 /-! ## Premises that are not consistent -/
 

@@ -11,6 +11,10 @@ The second test is the performance condition of the tier (section 14): a
 propositional step has its verdict in less than 0.2 seconds. The other
 conditions of the milestone are those of the evaluation set E2
 (`test_eval_e2.py`).
+
+The third test is about the modal steps of milestone M7 (section 11.9): the
+server runs Lean on the proof file of the first-order step of a modal step,
+for each frame condition.
 """
 
 import itertools
@@ -61,6 +65,43 @@ LIBERTIES = {
     "s2": ["tense-dropped", "donkey-as-universal", "conditional-as-material"],
 }
 """The liberties that the verdict of each step rests on (appendix C)."""
+
+
+MODAL_SIGNATURE: Json = {
+    "preds": oracle.WORKED_SIGNATURE["preds"] | oracle.LETTERS,
+    "modals": oracle.MODALS
+    | {
+        "ought": {
+            "frame": "KD45",
+            "box": "it is a duty that {0}",
+            "dia": "it is permitted that {0}",
+        },
+        "holds": {"frame": "T", "box": "it holds that {0}", "dia": "it can hold that {0}"},
+        "shown": {"frame": "S4", "box": "it is shown that {0}", "dia": "it is open that {0}"},
+    },
+}
+"""The signature of the modal steps: the letters `Rain` and `Wet`, and a modality for each
+frame condition."""
+
+MODAL_STEPS = [
+    # K: what must follow from a thing that must be so must be so.
+    ("box[may] (Rain -> Wet) & box[may] Rain", "box[may] Wet", "valid", {"may": "K"}),
+    # T: what holds is so.
+    ("box[holds] Rain", "Rain", "valid", {"holds": "T"}),
+    # S4: what is shown is shown to be shown.
+    ("box[shown] Rain", "box[shown] box[shown] Rain", "valid", {"shown": "S4"}),
+    # S5: what can be so for the author is known to be so.
+    ("dia[know] Rain", "box[know] dia[know] Rain", "valid", {"know": "S5"}),
+    # KD45: a duty is permitted, and a duty is no fact.
+    ("box[ought] Rain", "dia[ought] Rain", "valid", {"ought": "KD45"}),
+    ("box[ought] Rain", "Rain", "invalid", {"ought": "KD45"}),
+    # Two modalities in one step.
+    ("box[know] box[shown] Rain", "box[shown] Rain", "valid", {"know": "S5", "shown": "S4"}),
+    # With no frame condition, what must be so is not so in a world with no possible world.
+    ("box[may] Rain", "Rain", "invalid", {"may": "K"}),
+]
+"""Modal steps: the form of the premise, the form of the conclusion, the verdict, and the frame
+conditions that the verdict assumes."""
 
 
 def places_of(findings: list[Json], check: str) -> list[tuple[str, tuple[int, int]]]:
@@ -218,3 +259,51 @@ async def test_a_propositional_step_has_its_verdict_in_a_fifth_of_a_second(tmp_p
             assert step.get("certificate") in {"table", "model"}, item.name
     slow = {name: f"{seconds:.2f}" for name, seconds in elapsed.items() if seconds >= SECONDS}
     assert not slow, f"check at T4 took {SECONDS} seconds or more: {slow}"
+
+
+async def test_lean_proves_the_modal_steps_of_each_frame_condition(tmp_path: Path) -> None:
+    """A modal step has its verdict from the tools of the server, with Lean for a valid step.
+
+    The reading has one step, from the first premise of the worked example to
+    its first conclusion. Each case gives modal forms to the two propositions.
+    The truth table shows no step of the cases: a valid step has a proof of
+    the tactic set that Lean checks, for the first-order step with the frame
+    conditions as premises. A step that is not valid has a Kripke model as its
+    countermodel.
+    """
+
+    def form(text: str) -> Json:
+        letters = [name for name in oracle.LETTERS if name in text]
+        return {"form": text, "lex": [{"sym": name, "implicit": True} for name in letters]}
+
+    first = [step for step in oracle.WORKED_MAP["steps"] if step["id"] == "s1"]
+    reading: Json = READING | {
+        "map": oracle.WORKED_MAP | {"steps": first},
+        "forms": oracle.WORKED_FORMS | {"sig": MODAL_SIGNATURE},
+    }
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.WORKED_EXAMPLE + "\n"})
+        handle = str(opened.structured_content["doc"])
+        put = await client.call_tool("reading_put", {"doc": handle, **reading})
+        assert put.structured_content["accepted"]
+        for premise, conclusion, verdict, frames in MODAL_STEPS:
+            forms = {"P1": form(premise), "C1": form(conclusion)}
+            changed = await client.call_tool(
+                "reading_put",
+                {"doc": handle, "reader": oracle.B1, "forms": {"props": forms}},
+            )
+            assert changed.structured_content["accepted"], premise
+            checked = await client.call_tool(
+                "check", {"doc": handle, "reader": "b1", "tiers": ["T4"]}
+            )
+            (step,) = cast("list[Json]", checked.structured_content["steps"])
+            certificate = "script" if verdict == "valid" else "model"
+            assert (step["verdict"], step.get("certificate")) == (verdict, certificate), premise
+            assert step["frames"] == frames, premise
+            if verdict == "invalid":
+                (gap,) = [
+                    finding
+                    for finding in cast("list[Json]", checked.structured_content["findings"])
+                    if finding["check"] == "LOG-GAP"
+                ]
+                assert "possible world" in gap["message"], premise

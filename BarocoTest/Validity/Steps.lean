@@ -99,7 +99,7 @@ def shown (results : List StepResult) :
 #guard shown (stepsOf noRun worked) =
   [("s1", "invalid", some "model", none, some "consistent"),
    ("s2", "unknown", none, some "pending", some "consistent")]
-#guard ((stepsOf noRun worked).map (·.awaited)) = [[], [second]]
+#guard ((stepsOf noRun worked).map (·.awaited sig)) = [[], [second]]
 -- The countermodel of the first step has two things.
 #guard ((stepsOf noRun worked).filterMap (·.countermodel?)).map (·.n + 1) = [2]
 -- With a run that proves its file, the second step is valid. With a run that proves
@@ -110,7 +110,7 @@ def shown (results : List StepResult) :
 #guard (shown (stepsOf (secondRun failed) worked)).map (·.2) =
   [("invalid", some "model", none, some "consistent"),
    ("unknown", none, some "budget", some "consistent")]
-#guard ((stepsOf (secondRun proved) worked).map (·.awaited)) = [[], []]
+#guard ((stepsOf (secondRun proved) worked).map (·.awaited sig)) = [[], []]
 -- Each result has the liberties of the forms of its step, in the order of the step, each
 -- one time.
 #guard (stepsOf noRun worked).map (·.liberties) =
@@ -142,7 +142,7 @@ def shown (results : List StepResult) :
   [.unformalised ["P1"], .unformalised ["P2", "C2"]]
 #guard (stepsOf noRun { worked with forms := {} }).map (·.judged) =
   [.unformalised ["P1", "C1"], .unformalised ["C1", "P2", "C2"]]
-#guard ((stepsOf noRun (without ["C1"])).map (·.awaited)) = [[], []]
+#guard ((stepsOf noRun (without ["C1"])).map (·.awaited sig)) = [[], []]
 -- A proposition that the reader cannot state in the language has no form.
 #guard ((stepsOf noRun (withForms fun form => some
     (if form.prop == "P2" then { prop := "P2", text := none, reason := "an attitude" } else form))).map
@@ -162,9 +162,6 @@ def premise (text : String) : Reading :=
 -- A premise with no model: the step is valid for a trivial reason.
 #guard (shown (stepsOf noRun (premise "false"))).take 1 =
   [("s1", "valid", some "trivial", none, some "inconsistent")]
--- A premise with a modal operator: this build has no check for the step.
-#guard (shown (stepsOf noRun (premise "box (all e. Event(e))"))).take 1 =
-  [("s1", "unknown", none, some "unsupported", some "unknown")]
 
 /-! ## The need for each premise of a valid step -/
 
@@ -207,7 +204,7 @@ def weaker : Reading :=
 -- not need the second premise.
 #guard needs (stepsOf noRun weaker) = [[], [("C1", "needed"), ("P2", "idle by the table")]]
 #guard (stepsOf noRun weaker).map (·.idle) = [[], ["P2"]]
-#guard (stepsOf noRun weaker).map (·.awaited) = [[], []]
+#guard (stepsOf noRun weaker).map (·.awaited sig) = [[], []]
 
 /-- The second step with a third premise. -/
 def third : Arg.Step := step "s3" ["C1", "P2", "P1"] "C2"
@@ -220,14 +217,14 @@ def thirdGoal : List Form × Form :=
 -- The step with a third premise waits for its own proof first. With this proof, it waits
 -- for the proof that its first two premises are enough. With the two proofs, the
 -- conclusion does not need the third premise.
-#guard (stepsOf noRun (stepped [third])).map (·.awaited) = [[thirdGoal]]
+#guard (stepsOf noRun (stepped [third])).map (·.awaited sig) = [[thirdGoal]]
 #guard needs (stepsOf (runsOf [thirdGoal] proved) (stepped [third])) =
   [[("C1", "needed"), ("P2", "needed"), ("P1", "unknown")]]
-#guard (stepsOf (runsOf [thirdGoal] proved) (stepped [third])).map (·.awaited) = [[second]]
+#guard (stepsOf (runsOf [thirdGoal] proved) (stepped [third])).map (·.awaited sig) = [[second]]
 #guard needs (stepsOf (runsOf [thirdGoal, second] proved) (stepped [third])) =
   [[("C1", "needed"), ("P2", "needed"), ("P1", "idle by a proof")]]
 #guard (stepsOf (runsOf [thirdGoal, second] proved) (stepped [third])).map (·.idle) = [["P1"]]
-#guard (stepsOf (runsOf [thirdGoal, second] proved) (stepped [third])).map (·.awaited) = [[]]
+#guard (stepsOf (runsOf [thirdGoal, second] proved) (stepped [third])).map (·.awaited sig) = [[]]
 -- A premise that the step names two times is one premise.
 #guard needs (stepsOf (secondRun proved) (stepped [step "s2" ["C1", "P2", "C1"] "C2"])) =
   [[("C1", "needed"), ("P2", "needed")]]
@@ -292,7 +289,7 @@ def eachHasACause : Form := .all (.imp (.atom 2 [.var 0]) (.ex (.atom 1 [.var 0,
 -- A bridge premise that needs a proof: the result waits for the proof file of the step with
 -- one premise more.
 #guard outcomes noRun (bridged [shared]) = [.unknown]
-#guard ((stepsOf noRun (bridged [shared])).take 1).map (·.awaited) =
+#guard ((stepsOf noRun (bridged [shared])).take 1).map (·.awaited sig) =
   [[([eachHasACause, sharedForm], oneCausedEach)]]
 #guard outcomes (runsOf [([eachHasACause, sharedForm], oneCausedEach)] proved) (bridged [shared]) =
   [.closes]
@@ -363,7 +360,7 @@ def stronger : Reading :=
 
 -- An alternative that needs a proof: the result waits for the proof file of the step with
 -- this form.
-#guard ((stepsOf noRun stronger).take 1).map (·.awaited) =
+#guard ((stepsOf noRun stronger).take 1).map (·.awaited sig) =
   [[([.and eachHasACause sharedForm], oneCausedEach)]]
 #guard (alternatives (stepsOf noRun stronger)).take 1 = [[("P1", 1, "unknown", [])]]
 #guard (alternatives (stepsOf (runsOf [([.and eachHasACause sharedForm], oneCausedEach)] failed)
@@ -373,7 +370,7 @@ def stronger : Reading :=
 #guard (alternatives (stepsOf (runsOf [([.and eachHasACause sharedForm], oneCausedEach)] proved)
     stronger)).take 1 = [[("P1", 1, "valid", [])]]
 #guard ((stepsOf (runsOf [([.and eachHasACause sharedForm], oneCausedEach)] proved)
-    stronger).take 1).map (·.awaited) = [[]]
+    stronger).take 1).map (·.awaited sig) = [[]]
 -- The conclusion of the step with an alternative needs each premise, or not: the answers
 -- are those of step 4 for the forms of the alternative.
 #guard ((stepsOf noRun (withAlts "P1"
@@ -489,10 +486,77 @@ def secondOccurs : List Form × Form :=
 -- waits for the proof file of the step with one symbol.
 #guard (identified (stepsOf noRun twoEvents)).drop 1 =
   [["Occurs 13, Event 19, event: unknown"]]
-#guard ((stepsOf noRun twoEvents).map (·.awaited)).drop 1 = [[secondOccurs]]
+#guard ((stepsOf noRun twoEvents).map (·.awaited sig)).drop 1 = [[secondOccurs]]
 #guard (identified (stepsOf (runsOf [secondOccurs] proved) twoEvents)).drop 1 =
   [["Occurs 13, Event 19, event: valid"]]
-#guard ((stepsOf (runsOf [secondOccurs] proved) twoEvents).map (·.awaited)).drop 1 = [[]]
+#guard ((stepsOf (runsOf [secondOccurs] proved) twoEvents).map (·.awaited sig)).drop 1 = [[]]
+
+/-! ## Modal steps -/
+
+/-- The signature of the worked example with two letters and three modalities. `Rain` and
+`Wet` have the numbers 3 and 4, so the relations of the modalities are the predicates 5, 6
+and 7. The signature has no constant, so the world of a step is the constant 0. -/
+def modalSig : Logic.Signature :=
+  { sig with
+    preds := sig.preds ++ [⟨"Rain", 0, "it rains"⟩, ⟨"Wet", 0, "the street is wet"⟩]
+    modals := [⟨"know", .s5, "the reader knows that {0}", "for all that the reader knows, {0}"⟩,
+               ⟨"may", .k, "it must be that {0}", "it may be that {0}"⟩,
+               ⟨"ought", .kd45, "it is a duty that {0}", "it is permitted that {0}"⟩] }
+
+/-- The first step of the worked example with the texts `premise` and `conclusion` as the
+forms of its propositions, for the signature `modalSig`. -/
+def modal (premise conclusion : String) : Reading :=
+  firstOnly <| sensed { prop := "P1", text := some premise }
+    { prop := "C1", text := some conclusion } modalSig
+
+/-- The letter `Rain`. -/
+def rain : Form := .atom 3 []
+
+#guard modalSig.consts.length = 0
+-- What the reader knows is true: the step is valid in `S5`, and the truth table and the
+-- search do not show it. The result waits for the proof file of the first-order step.
+#guard shown (stepsOf noRun (modal "box Rain" "Rain")) =
+  [("s1", "unknown", none, some "pending", some "consistent")]
+#guard (stepsOf noRun (modal "box Rain" "Rain")).map (·.awaited modalSig) =
+  [[modalSig.pose [.box 0 rain] rain]]
+#guard (modalSig.pose [.box 0 rain] rain).1.length = 4 &&
+  !(modalSig.pose [.box 0 rain] rain).2.isModal
+#guard shown (stepsOf (runsOf [modalSig.pose [.box 0 rain] rain] proved)
+    (modal "box Rain" "Rain")) =
+  [("s1", "valid", some "script", none, some "consistent")]
+-- The frame condition of the modality of the step is an assumption of the verdict.
+#guard (stepsOf noRun (modal "box Rain" "Rain")).map (·.frames) = [[("know", .s5)]]
+#guard (stepsOf noRun (modal "box[ought] Rain" "dia[may] Rain")).map (·.frames) =
+  [[("may", .k), ("ought", .kd45)]]
+#guard (stepsOf noRun (modal "box Rain" "Rain")).all (·.isModal)
+-- With no frame condition, what must be so can be false: a world with no possible world.
+#guard shown (stepsOf noRun (modal "box[may] Rain" "Rain")) =
+  [("s1", "invalid", some "model", none, some "consistent")]
+#guard (stepsOf noRun (modal "box[may] Rain" "Rain")).map (·.countermodel?) =
+  [some { n := 0, pred := [], const := [0] }]
+-- The truth table shows a modal step whose conclusion is its premise.
+#guard shown (stepsOf noRun (modal "box Rain" "box Rain")) =
+  [("s1", "valid", some "table", none, some "consistent")]
+#guard (stepsOf noRun (modal "box Rain" "box Rain")).map (·.repeats) = [["P1"]]
+-- Premises with no Kripke model: a thing that the reader knows, and that is not so.
+#guard shown (stepsOf (runsOf [((modalSig.pose [.and (.box 0 rain) (.not rain)] .fls).1, .fls)]
+    proved) (modal "box Rain & ~Rain" "Wet")) =
+  [("s1", "valid", some "trivial", none, some "inconsistent")]
+-- A step with no modal operator has no frame condition, and it is as it was.
+#guard (stepsOf noRun (modal "Rain" "Rain | Wet")).map (·.frames) = [[]]
+#guard shown (stepsOf noRun (modal "Rain" "Rain | Wet")) =
+  [("s1", "valid", some "table", none, some "consistent")]
+-- A modal operator around a quantifier: this build has no check for the step.
+#guard shown (stepsOf noRun (modal "box (all e. Event(e))" "Rain")) =
+  [("s1", "unknown", none, some "unsupported", some "unknown")]
+#guard (stepsOf noRun (modal "box (all e. Event(e))" "Rain")).map (·.frames) = [[]]
+#guard (stepsOf noRun (modal "box (all e. Event(e))" "Rain")).map (·.awaited modalSig) = [[]]
+-- A bridge premise of a modal step: the step with it is a modal step too. What may be so
+-- does not close the gap, and the second bridge premise needs a proof.
+#guard outcomes noRun
+    (bridged ["box[may] Rain -> Rain", "~box[may] Rain | Rain", "dia[may] Rain"]
+      (modal "box[may] Rain" "Rain")) =
+  [.trivial, .unknown, .stays]
 
 /-! ## The kernel evaluates the results -/
 

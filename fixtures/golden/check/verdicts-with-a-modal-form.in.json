@@ -743,7 +743,19 @@
               "say": "{0} is an event"
             }
           },
-          "consts": {}
+          "consts": {},
+          "modals": {
+            "know": {
+              "frame": "S5",
+              "box": "the author knows that {0}",
+              "dia": "for all that the author knows, {0}"
+            },
+            "may": {
+              "frame": "K",
+              "box": "it must be that {0}",
+              "dia": "it may be that {0}"
+            }
+          }
         },
         "props": {
           "C1": {

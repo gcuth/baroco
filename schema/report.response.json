@@ -689,7 +689,7 @@
                             "pending",
                             "budget"
                           ],
-                          "description": "For the verdict `unknown`, the stage at which the procedure stopped. `unformalised`: a proposition of the step has no form. `unsupported`: a form has a modal operator. `pending`: the proof file of the step has no run. `budget`: the search found no countermodel, and the run of the proof file gave no proof."
+                          "description": "For the verdict `unknown`, the stage at which the procedure stopped. `unformalised`: a proposition of the step has no form. `unsupported`: the step has a modal operator, and a form of the step has a term, an equality or a quantifier. `pending`: the proof file of the step has no run. `budget`: the search found no countermodel, and the run of the proof file gave no proof."
                         },
                         "consistency": {
                           "enum": [
@@ -698,6 +698,23 @@
                             "unknown"
                           ],
                           "description": "What the checks know of the premises of a step with a form of each proposition. `consistent`: a finite model makes each premise true. `inconsistent`: the premises entail a contradiction."
+                        },
+                        "frames": {
+                          "description": "For a modal step that the checks read: the frame condition of each modality of the forms of the step, for the name of the modality. The conditions are assumptions of the verdict. Each other step has no such field.",
+                          "type": "object",
+                          "minProperties": 1,
+                          "propertyNames": {
+                            "$ref": "urn:baroco:schema:reading#/$defs/symbol"
+                          },
+                          "additionalProperties": {
+                            "enum": [
+                              "K",
+                              "T",
+                              "S4",
+                              "S5",
+                              "KD45"
+                            ]
+                          }
                         },
                         "idle": {
                           "description": "For a step that the truth table or a proof shows to be valid: the premises that the conclusion does not need, in the order of the step. For such a premise, the other premises of the step entail the conclusion. A step whose conclusion repeats one of its premises has none: the checks do not ask.",

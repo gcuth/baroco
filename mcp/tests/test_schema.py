@@ -907,6 +907,28 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "check",
+        expected("check", "modal-step-with-a-proof"),
+        "frame-condition-that-is-not-in-the-list",
+        lambda r: r["steps"][0].update(frames={"know": "S3"}),
+    ),
+    (
+        "check",
+        expected("check", "modal-step-with-a-proof"),
+        "frame-conditions-of-no-modality",
+        lambda r: r["steps"][0].update(frames={}),
+    ),
+    (
+        "check",
+        expected("check", "modal-step-with-a-proof"),
+        "frame-conditions-with-no-verdict",
+        lambda r: r.update(
+            steps=[
+                {name: r["steps"][0][name] for name in ("id", "label", "with_questions", "frames")}
+            ]
+        ),
+    ),
+    (
+        "check",
         expected("check", "verdicts-of-the-worked-example"),
         "liberty-that-is-not-in-the-list",
         lambda r: r["steps"][0].update(liberties=["tense"]),

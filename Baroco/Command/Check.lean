@@ -174,7 +174,8 @@ def check : Wire.Handler := fun request => do
           "text presents as necessary. " ++
           (if found.steps.isEmpty then "The map has no such step."
            else s!"Such steps are: {", ".intercalate (found.steps.map (·.step.id))}.")⟩
-      | none => pure ((found.steps.filter (ids.contains ·.step.id)).flatMap (·.awaited))
+      | none =>
+        pure ((found.steps.filter (ids.contains ·.step.id)).flatMap (·.awaited found.sig))
   let wantedLine := match logic, steps with
     | some _, some ids =>
       let named := match ids with

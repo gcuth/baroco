@@ -48,6 +48,13 @@
         "god": {
           "say": "God"
         }
+      },
+      "modals": {
+        "k": {
+          "frame": "S5",
+          "box": "the author knows that {0}",
+          "dia": " for all that the author knows, {0} "
+        }
       }
     },
     "props": {
@@ -72,6 +79,10 @@
           },
           {
             "form": "true & ~false",
+            "status": "remote"
+          },
+          {
+            "form": "all e. Event()",
             "status": "remote"
           },
           {

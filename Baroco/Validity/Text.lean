@@ -13,7 +13,8 @@ number of the proof files that the answers wait for.
 namespace Baroco.Validity
 
 /-- The verdict of a step as a part of a line of text, with what the verdict rests on, and
-with each live alternative that changes the verdict. -/
+with each live alternative that changes the verdict. The verdict of a modal step has the
+frame conditions that it assumes: `know as S5`. -/
 def verdictText (result : StepResult) : String :=
   let basis :=
     match result.certificate?, result.stage? with
@@ -22,9 +23,9 @@ def verdictText (result : StepResult) : String :=
     | some "trivial", _ => "inconsistent premises"
     | some _, _ =>
       let things := (result.countermodel?.map fun (model : Logic.FinModel) => model.n + 1).getD 0
-      s!"countermodel with {counted things "thing"}"
+      s!"countermodel with {counted things (if result.isModal then "world" else "thing")}"
     | none, some "unformalised" => "no form"
-    | none, some "unsupported" => "modal operator"
+    | none, some "unsupported" => "modal operator with no check"
     | none, some "pending" => "proof not run"
     | none, _ => "no proof"
   -- The live alternatives that change a verdict from invalid to valid, or from valid to
@@ -36,7 +37,9 @@ def verdictText (result : StepResult) : String :=
         result.certificate? != some "trivial" then
       some s!"; {other} with the alternative {alt.number} of {alt.prop}"
     else none
-  s!"{result.step.id} {result.verdictName} ({basis}{"".intercalate changes})"
+  let frames := result.frames.map fun (name, frame) => s!"; {name} as {frame.name}"
+  s!"{result.step.id} {result.verdictName} " ++
+  s!"({basis}{"".intercalate frames}{"".intercalate changes})"
 
 /-- The line of the commitments of the author: the number of the commitments with a form,
 and what the checks know of the consistency of these forms. -/

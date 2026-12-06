@@ -65,8 +65,16 @@ def entailed : String :=
 
 -- A step with no verdict has no theorem, and a sentence says why.
 #guard shown (stated (.unknown .modal)) == .inl (
-  "The step s1 has no theorem: a form has a modal operator, and this build has no check " ++
-  "for it.")
+  "The step s1 has no theorem: it has a modal operator with a term, an equality or a " ++
+  "quantifier, and this build has no check for such a step.")
+-- A modal step has no theorem.
+#guard (verdictTheorem "step_s1" "The step s1" [.box 0 (letter 0)] (letter 0)
+    { consistency := .consistent { n := 0 }, verdict := .valid .script }).toOption.isNone
+#guard (match verdictTheorem "step_s1" "The step s1" [.box 0 (letter 0)] (letter 0)
+    { consistency := .consistent { n := 0 }, verdict := .valid .script } with
+  | .error why => why == "The step s1 has no theorem: it is a modal step, and a certificate " ++
+      "has no theorem for a modal step."
+  | .ok _ => false)
 #guard shown (stated (.unknown (.pending true))) == .inl (
   "The step s1 has no theorem: its proof file has no run. Call check with the tier T4, and " ++
   "call certify again.")

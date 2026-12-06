@@ -24,11 +24,19 @@ The rules of the text:
   or a quantifier of its own is in brackets.
 * `it is not so that ...` is the denial. The denial of an equation is
   `x is not y`.
+* A modal operator is the template of its modality, with the text of its
+  body in the place `{0}`: `the committee knows that {0}`.
 
 `sayModel` gives a finite model in words: the names of its things, the thing
 of each constant, and each atomic fact, with the templates. The things have
 the names `a`, `b`, `c` and so on. What the text does not list is false in
 the model.
+
+`sayKripke` gives the finite model of a modal step in words: a Kripke model
+(`Baroco.Logic.Modal`). Its things are possible worlds, with the names `w1`,
+`w2` and so on. The text names the world of the step, the letters that are
+true in each world, and the worlds that are possible from each world for
+each modality.
 
 Each function is total. A part of a form that the signature does not have
 gets a text that names its number.
@@ -82,6 +90,15 @@ def sayAtom (sig : Signature) (p : Nat) (texts : List String) : String :=
     if texts.isEmpty then s!"the predicate {p} is true"
     else s!"the predicate {p} is true of {", ".intercalate texts}"
 
+/-- The text of a modal operator of the modality with the number `m` around the text of its
+body: the template of the modality for a thing that is necessary, or for a thing that is
+possible. -/
+def sayModal (sig : Signature) (necessary : Bool) (m : Nat) (body : String) : String :=
+  match sig.modals[m]? with
+  | some modality => fill (if necessary then modality.box else modality.dia) [body]
+  | none =>
+    s!"it is {if necessary then "necessary" else "possible"} for the modality {m} that {body}"
+
 /-- Does the text of a form need brackets as a part of a connective: has the form a
 connective with two parts, or a quantifier, at its top? -/
 def Form.isCompound : Form → Bool
@@ -108,8 +125,8 @@ def sayAt (sig : Signature) : Nat → Form → String
     s!"{bracketed a (sayAt sig depth a)} if and only if {bracketed b (sayAt sig depth b)}"
   | depth, .all body => s!"for each thing {variableName depth}: {sayAt sig (depth + 1) body}"
   | depth, .ex body => s!"for some thing {variableName depth}: {sayAt sig (depth + 1) body}"
-  | depth, .box _ a => s!"it is necessary that {bracketed a (sayAt sig depth a)}"
-  | depth, .dia _ a => s!"it is possible that {bracketed a (sayAt sig depth a)}"
+  | depth, .box m a => sayModal sig true m (bracketed a (sayAt sig depth a))
+  | depth, .dia m a => sayModal sig false m (bracketed a (sayAt sig depth a))
 
 /-- A form in controlled English, with the templates of a signature. -/
 def say (sig : Signature) (form : Form) : String := sayAt sig 0 form
@@ -146,5 +163,37 @@ def sayModel (sig : Signature) (M : FinModel) : List String :=
       row.length == pred.arity && row.all (· < count))).map
       fun row => fill pred.say (row.map thingName) ++ "."
   [head] ++ constants ++ facts ++ ["Each other atomic statement is false."]
+
+/-- The name of the world with the number `world` in the text of a Kripke model. -/
+def worldName (world : Nat) : String := s!"w{world + 1}"
+
+/-- The finite model of the first-order step of a modal step, in words, as sentences: a
+Kripke model. A thing of the model is a possible world. The predicate of a letter says in
+which worlds the letter is true, the predicate after the predicates of the signature with
+the number `m` is the relation of the modality `m`, and the constant after the constants of
+the signature is the world of the step (`Signature.pose`). The facts are in the order of the
+signature and then of their worlds, each one time. -/
+def sayKripke (sig : Signature) (M : FinModel) : List String :=
+  let count := M.n + 1
+  let worlds := (List.range count).map worldName
+  let head :=
+    if count == 1 then s!"The situation has one possible world: {listed worlds}."
+    else s!"The situation has {count} possible worlds: {listed worlds}."
+  let rows (pred arity : Nat) : List (List Nat) :=
+    sortBy rowBefore ((M.table pred).eraseDups.filter fun row =>
+      row.length == arity && row.all (· < count))
+  let letters := sig.preds.zipIdx.flatMap fun (pred, index) =>
+    if pred.arity != 0 then [] else
+      (rows index 1).flatMap fun row =>
+        row.map fun world => s!"In the world {worldName world}, {fill pred.say []}."
+  let relations := sig.modals.zipIdx.flatMap fun (modality, index) =>
+    (rows (sig.preds.length + index) 2).filterMap fun
+      | [start, target] =>
+        some <| s!"For the modality {modality.name}, the world {worldName target} is " ++
+          s!"possible from the world {worldName start}."
+      | _ => none
+  [head, s!"The step is about the world {worldName (M.thing sig.consts.length).val}."] ++
+    letters ++ relations ++
+    ["Each other letter is false in each world, and no other world is possible from a world."]
 
 end Baroco.Logic

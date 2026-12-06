@@ -16,7 +16,8 @@ argument is a letter. A form with a term, an equality or a quantifier is no
 modal form of this build (`Form.isModalProp`), and it is false at each world.
 
 A modality has a frame condition: a property of its relation of
-accessibility (`Frame`). The conditions are those of the systems `K` (no
+accessibility (`Frame`). The signature of a reading declares the condition
+of each of its modalities. The conditions are those of the systems `K` (no
 condition), `T` (each world is possible from itself), `S4` (`T`, and what is
 possible from a possible world is possible), `S5` (`S4`, and the relation
 goes in the two directions) and `KD45` (each world has a possible world, with
@@ -51,6 +52,9 @@ countermodel of the first-order step refutes the modal step
 Kripke model on a finite frame. So the truth table, the search for a finite
 model and the tactic set do the work for a modal step too, and a verdict
 about a modal step needs no trust in the translation.
+
+`Signature.pose` gives a step as the checks read it: the first-order step of
+a modal step of this build (`isModalStep`), and each other step as it is.
 -/
 
 namespace Baroco.Logic
@@ -76,41 +80,6 @@ def Form.holds {W : Type} (K : Kripke W) : W → Form → Prop
   | _, .ex _ => False
   | w, .box m a => ∀ v, K.acc m w v → a.holds K v
   | w, .dia m a => ∃ v, K.acc m w v ∧ a.holds K v
-
-/-- A condition on the frames of a modality: a property of its relation of accessibility. -/
-inductive Frame where
-  /-- No condition. -/
-  | k
-  /-- Each world is possible from itself. -/
-  | t
-  /-- The condition of `T`, and each world that is possible from a possible world is
-  possible. -/
-  | s4
-  /-- The condition of `S4`, and a world is possible from each world that is possible from
-  it. -/
-  | s5
-  /-- Each world has a possible world, the relation is transitive, and two worlds that are
-  possible from one world are possible from each other. -/
-  | kd45
-  deriving DecidableEq, Repr
-
-namespace Frame
-
-/-- Each condition, in the order of the specification. -/
-def all : List Frame := [.k, .t, .s4, .s5, .kd45]
-
-/-- The name of a condition. -/
-def name : Frame → String
-  | .k => "K"
-  | .t => "T"
-  | .s4 => "S4"
-  | .s5 => "S5"
-  | .kd45 => "KD45"
-
-/-- The condition with the name `name`. -/
-def parse (name : String) : Option Frame := all.find? (·.name == name)
-
-end Frame
 
 /-- Does a relation of accessibility have the condition of a frame? -/
 def Frame.holds {W : Type} (R : W → W → Prop) : Frame → Prop
@@ -207,6 +176,29 @@ constant `here`. -/
 def modalStep (base here : Nat) (frames : List Frame) (Γ : List Form) (φ : Form) :
     List Form × Form :=
   (frameAxioms base 0 frames ++ Γ.map (·.atHere base here), φ.atHere base here)
+
+/-- Is a step a modal step of this build: has one of its forms a modal operator, and is each
+of its forms a modal form of this build? -/
+def isModalStep (Γ : List Form) (φ : Form) : Bool :=
+  (φ :: Γ).any (·.isModal) && (φ :: Γ).all (·.isModalProp)
+
+/-- The frame conditions that a step with some forms of a signature assumes: the condition
+of each modality of the signature that the forms have, in the order of the numbers of the
+modalities. A modality that the forms do not have has no condition. -/
+def Signature.framesFor (sig : Signature) (forms : List Form) : List Frame :=
+  let used := forms.flatMap (·.modalities)
+  sig.modals.zipIdx.map fun (modality, index) =>
+    if used.contains index then modality.frame else .k
+
+/-- The step as the checks read it, for the forms of a signature. A modal step of this
+build is its first-order step: the relation of the modality `m` is the predicate with the
+number `m` after the predicates of the signature, the world of the step is the constant
+after the constants of the signature, and the frame conditions are those of the modalities
+of the step (`Signature.framesFor`). Each other step is as it is. -/
+def Signature.pose (sig : Signature) (Γ : List Form) (φ : Form) : List Form × Form :=
+  if isModalStep Γ φ then
+    modalStep sig.preds.length sig.consts.length (sig.framesFor (φ :: Γ)) Γ φ
+  else (Γ, φ)
 
 /-- The Kripke model that a first-order model describes: its things are the worlds, the
 predicate `base + m` is the relation of the modality `m`, and the predicate `p` of one thing

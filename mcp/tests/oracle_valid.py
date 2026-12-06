@@ -9,7 +9,7 @@ steps that form a circle.
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from tests import oracle_logic as logic
@@ -128,6 +128,47 @@ class StepResult:
     identified: tuple["Identified", ...] = ()
     """For a step that is not valid: each pair of symbols of its forms that the reading gives
     to one word in two places, with the result of the step if the two are one symbol."""
+    frames: tuple[tuple[str, str], ...] = ()
+    """For a modal step that the checks read: the name and the frame condition of each
+    modality of its forms, in the order of the signature. They are the assumptions of the
+    verdict."""
+    signature: Json = field(default_factory=dict[str, Any])
+    """The signature of the forms of the reading."""
+
+
+def posed_result(
+    signature: Json, runs: Mapping[str, Json], premises: Sequence[logic.Form], goal: logic.Form
+) -> logic.Result:
+    """Return what the checks know of a step with forms of a signature.
+
+    A modal step goes to the verdict procedure as its first-order step.
+    """
+    return logic.result_of(runs, *logic.pose(signature, premises, goal))
+
+
+def posed_awaits(
+    signature: Json, premises: Sequence[logic.Form], goal: logic.Form, result: logic.Result
+) -> tuple[list[logic.Form], logic.Form] | None:
+    """Return the proof file that the result of a step with forms of a signature waits for."""
+    return logic.awaits(*logic.pose(signature, premises, goal), result)
+
+
+def frames_of(
+    signature: Json, premises: Sequence[logic.Form], conclusion: logic.Form
+) -> tuple[tuple[str, str], ...]:
+    """Return the assumptions of the verdict of a step: the frame conditions of its modalities.
+
+    A step that is no modal step that the checks read has none.
+    """
+    if not logic.is_modal_step(premises, conclusion):
+        return ()
+    used = {number for form in [conclusion, *premises] for number in logic.modalities_of(form)}
+    declared: Json = signature.get("modals") or {}
+    return tuple(
+        (name, str(modality["frame"]))
+        for index, (name, modality) in enumerate(declared.items())
+        if index in used
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -234,7 +275,7 @@ def identified_of(
             )
             conclusion = logic.renamed(forms[1], new_preds, new_consts)
             by = tuple(words.readers[word[2][0]] for word in pair if word[2][0] in words.readers)
-            result = logic.result_of(runs, premises, conclusion)
+            result = posed_result(signature, runs, premises, conclusion)
             found.append(Identified(pair[0], pair[1], premises, conclusion, result, by))
     return tuple(found)
 
@@ -261,6 +302,7 @@ class Alternative:
 
 
 def step_four(
+    signature: Json,
     runs: Mapping[str, Json],
     step: Json,
     known: Mapping[str, logic.Form],
@@ -277,7 +319,8 @@ def step_four(
     needs: list[tuple[str, tuple[logic.Form, ...], logic.Answer]] = []
     for prop in [] if repeats else names:
         rest = tuple(known[other] for other in names if other != prop)
-        needs.append((prop, rest, logic.need_of(runs, rest, conclusion)))
+        need = logic.need_of(runs, *logic.pose(signature, rest, conclusion))
+        needs.append((prop, rest, need))
     return repeats, tuple(needs)
 
 
@@ -307,9 +350,9 @@ def alternatives_of(
             with_alt = {**known, prop: form}
             premises = tuple(with_alt[name] for name in names)
             conclusion = with_alt[step["concl"]]
-            result = logic.result_of(runs, premises, conclusion)
+            result = posed_result(forms["sig"], runs, premises, conclusion)
             four = (
-                step_four(runs, step, with_alt, conclusion)
+                step_four(forms["sig"], runs, step, with_alt, conclusion)
                 if deep and result.verdict[0] == "valid"
                 else ((), ())
             )
@@ -326,6 +369,7 @@ def results_of(runs: Mapping[str, Json], words: Words, source: Json) -> list[Ste
     lemma of each word of the document.
     """
     forms = reading.forms_of(source)["props"]
+    signature = reading.forms_of(source)["sig"]
     found: list[StepResult] = []
     for step in reading.map_of(source)["steps"]:
         if step["mode"] != "deductive":
@@ -345,9 +389,9 @@ def results_of(runs: Mapping[str, Json], words: Words, source: Json) -> list[Ste
             continue
         given = {prop: form for prop, form in known.items() if form is not None}
         premises = tuple(given[prop] for prop in names)
-        result = logic.result_of(runs, premises, conclusion)
+        result = posed_result(signature, runs, premises, conclusion)
         valid = result.verdict[0] == "valid"
-        repeats, needs = step_four(runs, step, given, conclusion) if valid else ((), ())
+        repeats, needs = step_four(signature, runs, step, given, conclusion) if valid else ((), ())
         alternatives = alternatives_of(
             runs, source, step, given, deep=result.verdict[0] == "invalid"
         )
@@ -357,14 +401,13 @@ def results_of(runs: Mapping[str, Json], words: Words, source: Json) -> list[Ste
             else ()
         )
         bridges: list[tuple[str, logic.Form, logic.Result | None]] = []
-        signature = reading.forms_of(source)["sig"]
         texts: list[str] = reading.forms_of(source).get("bridges", {}).get(step["id"], [])
         for text in texts if result.verdict[0] == "invalid" else []:
             bridge = logic.indexed(signature, logic.parse(signature, text))
             with_bridge = (
                 None
                 if is_step_itself(premises, conclusion, bridge)
-                else logic.result_of(runs, [*premises, bridge], conclusion)
+                else posed_result(signature, runs, [*premises, bridge], conclusion)
             )
             bridges.append((text, bridge, with_bridge))
         found.append(
@@ -380,6 +423,8 @@ def results_of(runs: Mapping[str, Json], words: Words, source: Json) -> list[Ste
                 tuple(bridges),
                 alternatives,
                 identified,
+                frames_of(signature, premises, conclusion),
+                signature,
             )
         )
     return found
@@ -431,30 +476,33 @@ def awaited(found: StepResult) -> list[tuple[list[logic.Form], logic.Form]]:
     """Return the proof files that the result of a step waits for.
 
     They are the file of the verdict, and the files of the answers about the
-    premises, each as the premises and the conclusion of the file.
+    premises, each as the premises and the conclusion of the file. A file has
+    the forms of a step as the checks read it for the signature of the
+    reading.
     """
     if found.result is None or found.conclusion is None:
         return []
-    own = logic.awaits(found.premises, found.conclusion, found.result)
+    signature = found.signature
+    own = posed_awaits(signature, found.premises, found.conclusion, found.result)
     waiting = [
-        (list(rest), found.conclusion)
+        logic.pose(signature, rest, found.conclusion)
         for _, rest, need in found.needs
         if need[0] == "unknown" and need[1][0] == "pending"
     ]
     for _, bridge, with_bridge in found.bridges:
         premises = [*found.premises, bridge]
-        goal = with_bridge and logic.awaits(premises, found.conclusion, with_bridge)
+        goal = with_bridge and posed_awaits(signature, premises, found.conclusion, with_bridge)
         waiting += [goal] if goal else []
     for alt in found.alternatives:
-        goal = logic.awaits(alt.premises, alt.conclusion, alt.result)
+        goal = posed_awaits(signature, alt.premises, alt.conclusion, alt.result)
         waiting += [goal] if goal else []
         waiting += [
-            (list(rest), alt.conclusion)
+            logic.pose(signature, rest, alt.conclusion)
             for _, rest, need in alt.needs
             if need[0] == "unknown" and need[1][0] == "pending"
         ]
     for pair in found.identified:
-        goal = logic.awaits(pair.premises, pair.conclusion, pair.result)
+        goal = posed_awaits(signature, pair.premises, pair.conclusion, pair.result)
         waiting += [goal] if goal else []
     return [*([own] if own else []), *waiting]
 
@@ -507,6 +555,8 @@ def fields_of(found: StepResult) -> Json:
         "consistency": found.result.consistency[0] if found.result else None,
     }
     fields |= {name: value for name, value in named.items() if value is not None}
+    if found.frames:
+        fields["frames"] = dict(found.frames)
     if found.result and found.result.verdict[0] == "valid":
         fields["idle"] = idle_of(found)
     if found.alternatives:
@@ -547,7 +597,8 @@ def verdict_text(found: StepResult) -> str:
     certificate, stage = certificate_of(found), stage_of(found)
     if certificate == "model" and found.result:
         things = found.result.verdict[1]["n"] + 1
-        basis = f"countermodel with {things} thing{'' if things == 1 else 's'}"
+        thing = "world" if found.frames else "thing"
+        basis = f"countermodel with {things} {thing}{'' if things == 1 else 's'}"
     elif certificate:
         basis = {
             "table": "truth table",
@@ -557,7 +608,7 @@ def verdict_text(found: StepResult) -> str:
     else:
         basis = {
             "unformalised": "no form",
-            "unsupported": "modal operator",
+            "unsupported": "modal operator with no check",
             "pending": "proof not run",
             "budget": "no proof",
         }[stage or ""]
@@ -567,7 +618,8 @@ def verdict_text(found: StepResult) -> str:
         for alt in found.alternatives
         if {was, alt.result.verdict[0]} == {"valid", "invalid"}
     )
-    return f"{found.step['id']} {verdict_of(found)} ({basis}{changes})"
+    frames = "".join(f"; {name} as {frame}" for name, frame in found.frames)
+    return f"{found.step['id']} {verdict_of(found)} ({basis}{frames}{changes})"
 
 
 @dataclass(frozen=True, slots=True)
@@ -1036,6 +1088,23 @@ def liberty_text(liberty: str | Json) -> str:
     return liberty if isinstance(liberty, str) else f"other: {liberty['other']}"
 
 
+def frames_parts(found: StepResult) -> tuple[list[str], Json]:
+    """Return the assumptions of the verdict of a modal step, as a sentence and as evidence.
+
+    They are the frame conditions of the modalities of the forms of the step.
+    Each other step has no sentence and no evidence.
+    """
+    if not found.frames:
+        return [], {}
+    each = [f"{frame} for the modality {name}" for name, frame in found.frames]
+    sentence = (
+        f"The verdict assumes the frame condition {each[0]}."
+        if len(each) == 1
+        else f"The verdict assumes these frame conditions: {and_list(each)}."
+    )
+    return [sentence], {"frames": [f"{name} {frame}" for name, frame in found.frames]}
+
+
 def gap_of(source: Json, found: StepResult) -> tuple[str, Json] | None:
     """Return the message and the evidence of `LOG-GAP` for a step that is not valid.
 
@@ -1048,23 +1117,25 @@ def gap_of(source: Json, found: StepResult) -> tuple[str, Json] | None:
     premises: list[str] = reading.unique(step["prems"])
     conclusion = prop_text(source, step["concl"])
     model: logic.Model = found.result.verdict[1]
-    situation = " ".join(logic.say_model(reading.forms_of(source)["sig"], model))
+    say = logic.say_kripke if found.frames else logic.say_model
+    situation = " ".join(say(reading.forms_of(source)["sig"], model))
+    where = "in one world of one situation" if found.frames else "in one situation"
     if not premises:
         start = (
-            f"The conclusion {conclusion} of the step {step['id']} is false in one situation, "
+            f"The conclusion {conclusion} of the step {step['id']} is false {where}, "
             "and the step has no premise."
         )
     elif len(premises) == 1:
         start = (
             f"The conclusion {conclusion} of the step {step['id']} does not follow from its "
-            f"premise {prop_text(source, premises[0])}: in one situation, the premise is true "
+            f"premise {prop_text(source, premises[0])}: {where}, the premise is true "
             "and the conclusion is false."
         )
     else:
         start = (
             f"The conclusion {conclusion} of the step {step['id']} does not follow from its "
-            f"premises {and_list([prop_text(source, prop) for prop in premises])}: in one "
-            "situation, each premise is true and the conclusion is false."
+            f"premises {and_list([prop_text(source, prop) for prop in premises])}: {where}, "
+            "each premise is true and the conclusion is false."
         )
     evidence = {
         "props": premises,
@@ -1072,10 +1143,12 @@ def gap_of(source: Json, found: StepResult) -> tuple[str, Json] | None:
         "countermodel": situation,
         "liberties": [liberty_text(item) for item in found.liberties],
     }
+    assumed, named = frames_parts(found)
+    evidence |= named
     for name, outcome in (("bridges", "closes"), ("trivial", "trivial")):
         texts = [bridge[0] for bridge in found.bridges if outcome_of(bridge) == outcome]
         evidence |= {name: texts} if texts else {}
-    return " ".join([start, situation, *bridge_sentences(source, found)]), evidence
+    return " ".join([start, situation, *assumed, *bridge_sentences(source, found)]), evidence
 
 
 def bridge_sentences(source: Json, found: StepResult) -> list[str]:
@@ -1201,11 +1274,11 @@ def unknown_reason(source: Json, found: StepResult) -> tuple[str, Json] | None:
         props = [
             prop
             for prop in reading.unique([*found.step["prems"], found.step["concl"]])
-            if (form := form_of(source, prop)) and logic.is_modal(form)
+            if (form := form_of(source, prop)) and not logic.is_modal_prop(form)
         ]
         text = (
-            f"the form of {named(props)} has a modal operator, and this build has no check for "
-            "a modal step"
+            f"the step has a modal operator, and the form of {named(props)} has a term, an "
+            "equality or a quantifier. This build has a check for a modal step with letters only"
         )
         return text, {"props": props}
     search = (
@@ -1290,8 +1363,9 @@ def inconsistent_raw(found: StepResult) -> list[Raw]:
         f"{'it' if one else 'each of them'} true. So the step is valid for a trivial reason, "
         "and it gives no support to its conclusion."
     )
-    evidence = {"props": premises, "by": found.result.consistency[1]}
-    return [Raw("LOG-INCONSISTENT", "error", message, evidence)]
+    assumed, named = frames_parts(found)
+    evidence = {"props": premises, "by": found.result.consistency[1]} | named
+    return [Raw("LOG-INCONSISTENT", "error", " ".join([message, *assumed]), evidence)]
 
 
 def alternative_raw(source: Json, found: StepResult) -> list[Raw]:

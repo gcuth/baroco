@@ -123,4 +123,31 @@ example : ¬ ModalEntails [.s5] [.dia 0 p] (.box 0 p) :=
     { n := 1, pred := [(0, [[0]]), (2, [[1, 0], [0, 1], [1, 1], [0, 0]])], const := [0] }
     (by decide)
 
+/-! ## The step as the checks read it -/
+
+/-- A signature with two letters, a constant and two modalities. -/
+def sig : Signature :=
+  { preds := [⟨"P", 0, "it rains"⟩, ⟨"Q", 0, "the street is wet"⟩]
+    consts := [⟨"here", "this place"⟩]
+    modals := [⟨"know", .s5, "the reader knows that {0}", "for all that the reader knows, {0}"⟩,
+               ⟨"ought", .kd45, "it is a duty that {0}", "it is permitted that {0}"⟩] }
+
+#guard sig.frames = [.s5, .kd45]
+#guard sig.modalIndex? "ought" = some 1 && sig.modalIndex? "may" = none
+-- A modal step of this build has a modal operator, and letters only.
+#guard isModalStep [p] (.box 0 q) && isModalStep [.dia 1 p, q] p
+#guard !isModalStep [p] q && !isModalStep [.box 0 p] (.all q) &&
+  !isModalStep [.box 0 (.atom 0 [.const 0])] p
+-- A modal step is its first-order step: the relations are the predicates 2 and 3, and the
+-- world of the step is the constant 1.
+-- The frame conditions are those of the modalities of the step.
+#guard sig.framesFor [.box 0 p, q] = [.s5, .k] && sig.framesFor [.dia 1 (.box 1 p)] = [.k, .kd45]
+#guard sig.framesFor [p] = [.k, .k] && sig.framesFor [.box 1 (.dia 0 p)] = [.s5, .kd45]
+#guard sig.pose [.box 0 p] p = modalStep 2 1 [.s5, .k] [.box 0 p] p
+#guard (sig.pose [.box 0 p] p).1.length = 4 && (sig.pose [.box 1 p] (.dia 1 p)).1.length = 4
+#guard (sig.pose [.box 1 p] (.dia 0 p)).1.length = 7
+-- Each other step is as it is.
+#guard sig.pose [p, .imp p q] q = ([p, .imp p q], q)
+#guard sig.pose [.box 0 p] (.all q) = ([.box 0 p], .all q)
+
 end BarocoTest.Logic.Modal

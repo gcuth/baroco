@@ -14,7 +14,10 @@ def sig : Signature :=
   { preds := [⟨"Event", 1, "{0} is an event"⟩, ⟨"Causes", 2, "{0} caused {1}"⟩,
               ⟨"Before", 2, "{0} existed before {1}"⟩, ⟨"Rain", 0, "it rains"⟩,
               ⟨"Wet", 0, "the street is wet"⟩]
-    consts := [⟨"socrates", "Socrates"⟩, ⟨"plato", "Plato"⟩] }
+    consts := [⟨"socrates", "Socrates"⟩, ⟨"plato", "Plato"⟩]
+    modals := [⟨"K", .s5, "the reader knows that {0}", "for all that the reader knows, {0}"⟩,
+               ⟨"B", .kd45, "the reader believes that {0}",
+                "the reader does not believe that it is not so that {0}"⟩] }
 
 /-- The form of a text, if the text is a form. -/
 def formOf (text : String) : Option Form := (parse sig text).toOption
@@ -131,10 +134,19 @@ def badChar (text : String) : Option (Nat × String) :=
 
 /-! ## Modal operators -/
 
--- The parser reads the modal operators, with a name of the modality or with none.
+-- The parser reads the modal operators. A name is the name of a modality of the signature,
+-- and an operator with no name has the first modality.
 #guard formOf "box Rain -> dia Wet" = some (.imp (.box 0 (letter 3)) (.dia 0 (letter 4)))
-#guard formOf "box[K] ~dia[B] Rain" = some (.box 0 (.not (.dia 0 (letter 3))))
+#guard formOf "box[K] ~dia[B] Rain" = some (.box 0 (.not (.dia 1 (letter 3))))
+#guard formOf "box[B] box[K] Rain" = some (.box 1 (.box 0 (letter 3)))
 #guard (formOf "all x. box Event(x)").any (·.isModal)
+#guard (formOf "box[B] dia Rain").map (·.modalities) = some [1, 0]
+#guard faultOf "box[O] Rain" = some (4, "The signature has no modality \"O\".")
+-- A signature with no modality has no modal form.
+#guard (parse { sig with modals := [] } "Rain & dia Wet").toOption = none
+#guard (match parse { sig with modals := [] } "Rain & dia Wet" with
+  | .error fault => fault.place == 7 && fault.message == "The signature has no modality."
+  | .ok _ => false)
 #guard faultOf "box[ Rain" = some (9, "The form ends where a closing square bracket must come.")
 #guard faultOf "box[] Rain" = some (4, "The form has \"]\" where the name of a modality must come.")
 

@@ -13,7 +13,7 @@ open Baroco.Validity
 open Baroco.Logic (Form)
 open BarocoTest.Logic.Verdict (noRun proved failed)
 open BarocoTest.Validity.Steps (worked withForms without doc runsOf premise eachHasACause
-  oneCausedEach causeIsFirst oneIsFirst)
+  oneCausedEach causeIsFirst oneIsFirst modalSig)
 open BarocoTest.Validity.Check (found)
 
 /-- The name of what the checks know of the consistency of some commitments. -/
@@ -87,9 +87,15 @@ def refutedForms : List Form := (commitmentsOf noRun {} doc found refuted).forms
 #guard named (commitmentsOf (runsOf [(refutedForms, .fls)] failed) {} doc found refuted) =
   "unknown"
 #guard (commitmentsOf (runsOf [(refutedForms, .fls)] failed) {} doc found refuted).awaited = none
--- A form with a modal operator: this build has no check.
-#guard named (commitmentsOf noRun {} doc found (premise "box (all e. Event(e))")) = "unknown"
-#guard (commitmentsOf noRun {} doc found (premise "box (all e. Event(e))")).awaited = none
+/-- The reading with a modal form of its first premise, for a signature with modalities. -/
+def known : Reading :=
+  let subject := premise "box Rain"
+  { subject with forms := { subject.forms with sig := modalSig } }
+
+-- A form with a modal operator: this build has no check of the commitments.
+#guard (commitmentForms doc found known).any (·.isModal)
+#guard named (commitmentsOf noRun {} doc found known) = "unknown"
+#guard (commitmentsOf noRun {} doc found known).awaited = none
 
 /-! ## The result of a reading -/
 

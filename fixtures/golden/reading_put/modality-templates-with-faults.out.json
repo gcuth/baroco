@@ -1,0 +1,48 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "ac2f32d08057823c",
+      "check": "READ-WF-SIG",
+      "severity": "error",
+      "message": "The template \"the author knows it\" of the field box of the modality \"know\" must have the place \"{0}\" for the thing that is necessary, and no other place.",
+      "evidence": {
+        "modality": "know",
+        "field": "box"
+      },
+      "repairs": [
+        "Correct the template."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "ce2d0e3ccee972a4",
+      "check": "READ-WF-SIG",
+      "severity": "error",
+      "message": "The template \"{0} may be so for {1}\" of the field dia of the modality \"may\" must have the place \"{0}\" for the thing that is possible, and no other place.",
+      "evidence": {
+        "modality": "may",
+        "field": "dia"
+      },
+      "repairs": [
+        "Correct the template."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 2,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 2 errors. Correct the sections and send them again.\nREAD-WF-SIG error: The template \"the author knows it\" of the field box of the modality \"know\" must have the place \"{0}\" for the thing that is necessary, and no other place.\nREAD-WF-SIG error: The template \"{0} may be so for {1}\" of the field dia of the modality \"may\" must have the place \"{0}\" for the thing that is possible, and no other place."
+}

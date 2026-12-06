@@ -1,3 +1,4 @@
+import Baroco.Logic.Modal
 import Baroco.Logic.Proof
 import Baroco.Logic.Prop
 import Baroco.Logic.Search
@@ -41,8 +42,13 @@ premises with a model are consistent (`resultOf_invalid`, `resultOf_table`,
 for a premise (`needOf_idle`, `needOf_needed`). A verdict from a run rests on
 this run: Lean checked the proof.
 
-This build has no check for a step with a modal operator: such a step has no
-verdict (`Unknown.modal`).
+The procedure reads forms with no modal operator. A modal step with letters
+only comes to it as a first-order step (`Signature.pose`): the functions
+`Signature.resultOf`, `Signature.consistencyOf`, `Signature.needOf` and
+`Signature.awaits` pose a step for the forms of a signature, and then ask
+the procedure. So a proof file and its run are those of the posed step. A
+modal form with a term, an equality or a quantifier has no check in this
+build: a step with such a form has no verdict (`Unknown.modal`).
 -/
 
 namespace Baroco.Logic
@@ -63,7 +69,8 @@ inductive Proof where
 
 /-- Why the checks have no answer to a question about a step. -/
 inductive Unknown where
-  /-- A form of the step has a modal operator, and this build has no check for it. -/
+  /-- A form of the step has a modal operator, and the step is no modal step of this build
+  (`isModalStep`): a form of it has a term, an equality or a quantifier. -/
   | modal
   /-- The server has no run of the proof file. `exhausted` says if the search read each
   domain to its end and found no model: if not, the search used its budget. -/
@@ -197,6 +204,50 @@ conclusion of the file. -/
 def Need.awaits (rest : List Form) (φ : Form) : Need → Option (List Form × Form)
   | .unknown (.pending _) => some (rest, φ)
   | _ => none
+
+/-! ## The steps of a signature
+
+A step with the forms of a signature goes to the procedure as the signature poses it. -/
+
+namespace Signature
+
+/-- What the checks know of the step with the premises `Γ` and the conclusion `φ`, which are
+forms of the signature. -/
+def resultOf (sig : Signature) (runs : Runs) (Γ : List Form) (φ : Form)
+    (limits : Search.Limits := {}) : Result :=
+  let (premises, conclusion) := sig.pose Γ φ
+  Logic.resultOf runs premises conclusion limits
+
+/-- What the checks know of the consistency of some forms of the signature. Forms with a
+modal operator that are no modal forms of this build have no answer. -/
+def consistencyOf (sig : Signature) (runs : Runs) (limits : Search.Limits) (Γ : List Form) :
+    Consistency :=
+  let premises := (sig.pose Γ .fls).1
+  if premises.any (·.isModal) then .unknown .modal
+  else Logic.consistencyOf runs limits premises
+
+/-- What the checks know of the need for one premise of a valid step with forms of the
+signature: do the other premises `rest` entail the conclusion `φ`? -/
+def needOf (sig : Signature) (runs : Runs) (rest : List Form) (φ : Form)
+    (limits : Search.Limits := {}) : Need :=
+  let (premises, conclusion) := sig.pose rest φ
+  Logic.needOf runs premises conclusion limits
+
+/-- The proof file that the result of a step with forms of the signature waits for
+(`Result.awaits`). -/
+def awaits (sig : Signature) (Γ : List Form) (φ : Form) (result : Result) :
+    Option (List Form × Form) :=
+  let (premises, conclusion) := sig.pose Γ φ
+  result.awaits premises conclusion
+
+/-- The proof file that the answer about a premise of a step with forms of the signature
+waits for (`Need.awaits`). -/
+def needAwaits (sig : Signature) (rest : List Form) (φ : Form) (need : Need) :
+    Option (List Form × Form) :=
+  let (premises, conclusion) := sig.pose rest φ
+  need.awaits premises conclusion
+
+end Signature
 
 /-! ## The verdicts that need no run of Lean are sound -/
 

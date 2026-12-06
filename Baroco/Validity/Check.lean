@@ -130,6 +130,8 @@ def checks : List String := repairs.map (·.1)
 structure Known where
   /-- The reader. -/
   reader : String
+  /-- The signature of the forms of the reading. -/
+  sig : Logic.Signature := {}
   /-- The findings of the checks, without those at the words of a blocked paragraph. -/
   findings : List Finding
   /-- What the tier knows of each step that the text presents as necessary, in the order of
@@ -169,7 +171,7 @@ def Known.proved (known : Known) : State.Proved :=
 the file: those of the steps, the file of the commitments of the author, and those of the
 pairs of units that are held to say one thing. -/
 def Known.awaited (known : Known) : List (List Logic.Form × Logic.Form) :=
-  known.steps.flatMap (·.awaited) ++ known.commitments.awaited.toList ++
+  known.steps.flatMap (·.awaited known.sig) ++ known.commitments.awaited.toList ++
     known.drifts.flatMap (·.awaited)
 
 /-- What the logic knows of a reading, for the checks of tier T3: the result of its reader
@@ -250,9 +252,10 @@ private def unknownReason (reading : Reading) (limits : Logic.Search.Limits)
     match found.verdict with
     | .unknown .modal =>
       let props := ((result.step.prems ++ [result.step.concl]).eraseDups.filter fun prop =>
-        (formOf? reading prop).any (·.isModal))
-      some (s!"the form of {named props} has a modal operator, and this build has no check " ++
-            "for a modal step", [("props", .texts props)])
+        (formOf? reading prop).any (!·.isModalProp))
+      some ("the step has a modal operator, and the form of " ++
+            s!"{named props} has a term, an equality or a quantifier. This build has a " ++
+            "check for a modal step with letters only", [("props", .texts props)])
     | .unknown (.pending exhausted) =>
       some (noProof exhausted "Lean did not run the proof of the step", [])
     | .unknown (.unproved exhausted stopped) =>
@@ -269,7 +272,25 @@ private def unknownFinding (doc : Doc) (found : Asked) (reading : Reading)
       s!"The step {result.step.id} has no verdict: {reason}."
       (("stage", .text (result.stage?.getD "")) :: evidence)
 
-/-- The finding of `LOG-INCONSISTENT` for a step with premises that are inconsistent. -/
+/-- The assumptions of the verdict of a modal step, as a sentence: the frame condition of
+each modality of its forms. Each other step has no such sentence. -/
+def framesText (frames : List (String × Logic.Frame)) : Option String :=
+  match frames with
+  | [] => none
+  | [(name, frame)] =>
+    some s!"The verdict assumes the frame condition {frame.name} for the modality {name}."
+  | _ =>
+    some <| "The verdict assumes these frame conditions: " ++
+      joined (frames.map fun (name, frame) => s!"{frame.name} for the modality {name}") ++ "."
+
+/-- The assumptions of the verdict of a modal step, as evidence of a finding: the name and
+the frame condition of each modality of its forms. Each other step has no such evidence. -/
+def framesEvidence (frames : List (String × Logic.Frame)) : List (String × Datum) :=
+  if frames.isEmpty then [] else
+    [("frames", .texts (frames.map fun (name, frame) => s!"{name} {frame.name}"))]
+
+/-- The finding of `LOG-INCONSISTENT` for a step with premises that are inconsistent. The
+message of a modal step has the frame conditions that the verdict assumes. -/
 private def inconsistentFinding (doc : Doc) (found : Asked) (reading : Reading)
     (result : StepResult) : Option Finding :=
   match result.judged with
@@ -280,9 +301,11 @@ private def inconsistentFinding (doc : Doc) (found : Asked) (reading : Reading)
       (s!"The premise{if one then "" else "s"} {joined premises} of the step " ++
        s!"{result.step.id} {if one then "is" else "are"} inconsistent: no situation makes " ++
        s!"{if one then "it" else "each of them"} true. So the step is valid for a trivial " ++
-       "reason, and it gives no support to its conclusion.")
-      [("props", .texts premises),
-       ("by", .text (match how with | .table => "table" | .script => "script"))]
+       "reason, and it gives no support to its conclusion." ++
+       ((framesText result.frames).map (" " ++ ·)).getD "")
+      ([("props", .texts premises),
+        ("by", .text (match how with | .table => "table" | .script => "script"))] ++
+       framesEvidence result.frames)
   | _ => none
 
 /-- The start of a sentence about a step: `The` for its first forms, and for the forms of an
@@ -379,37 +402,44 @@ private def bridgeSentences (reading : Reading) (result : StepResult) : List Str
       | .unknown => s!"The checks do not know if b{said} closes the gap."
 
 /-- The finding of `LOG-GAP` for a step that is not valid, with its countermodel in words:
-the things of a situation, its atomic facts, and what is true and false in it. The message
-says too what each bridge premise of the reading does to the gap. -/
+the things of a situation, its atomic facts, and what is true and false in it. The
+countermodel of a modal step is a Kripke model: the worlds of a situation, the letters that
+are true in each world, and the worlds that are possible from each world. The message says
+too what each bridge premise of the reading does to the gap, and the frame conditions that
+the verdict of a modal step assumes. -/
 private def gapFinding (doc : Doc) (found : Asked) (reading : Reading) (result : StepResult) :
     Option Finding :=
   result.countermodel?.map fun model =>
     let step := result.step
     let premises := step.prems.eraseDups
     let conclusion := reading.map.propText step.concl
-    let situation := " ".intercalate (Logic.sayModel reading.forms.sig model)
+    let situation := " ".intercalate <|
+      if result.isModal then Logic.sayKripke reading.forms.sig model
+      else Logic.sayModel reading.forms.sig model
+    let where_ := if result.isModal then "in one world of one situation" else "in one situation"
     let start :=
       match premises with
       | [] =>
-        s!"The conclusion {conclusion} of the step {step.id} is false in one situation, and " ++
+        s!"The conclusion {conclusion} of the step {step.id} is false {where_}, and " ++
         "the step has no premise."
       | [only] =>
         s!"The conclusion {conclusion} of the step {step.id} does not follow from its " ++
-        s!"premise {reading.map.propText only}: in one situation, the premise is true and " ++
+        s!"premise {reading.map.propText only}: {where_}, the premise is true and " ++
         "the conclusion is false."
       | _ =>
         s!"The conclusion {conclusion} of the step {step.id} does not follow from its " ++
-        s!"premises {joined (premises.map reading.map.propText)}: in one situation, each " ++
+        s!"premises {joined (premises.map reading.map.propText)}: {where_}, each " ++
         "premise is true and the conclusion is false."
     let texts (outcome : BridgeOutcome) : List String :=
       (result.bridges.filter (·.outcome == outcome)).map (·.text)
     let named (name : String) (found : List String) : List (String × Datum) :=
       if found.isEmpty then [] else [(name, .texts found)]
     fault doc found reading step "LOG-GAP" .error
-      (" ".intercalate (start :: situation :: bridgeSentences reading result))
+      (" ".intercalate (start :: situation :: (framesText result.frames).toList ++
+        bridgeSentences reading result))
       ([("props", .texts premises), ("verdict", .text "invalid"),
-        ("countermodel", .text situation),
-        ("liberties", .texts (result.liberties.map libertyText))] ++
+        ("countermodel", .text situation)] ++ framesEvidence result.frames ++
+       [("liberties", .texts (result.liberties.map libertyText))] ++
        named "bridges" (texts .closes) ++ named "trivial" (texts .trivial))
 
 /-- The words of a proposition for a finding: the first unit that expresses it, in the order
@@ -585,6 +615,7 @@ def validityOf (doc : Doc) (found : Asked) (runs : Logic.Runs) (reading : Readin
   let renderings := renderingsOf doc reading
   let reviews := reviewsOf reading renderings others
   { reader := reading.reader.id
+    sig := reading.forms.sig
     steps
     commitments := commitmentsOf runs limits doc found reading
     drifts

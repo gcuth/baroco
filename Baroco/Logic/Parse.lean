@@ -30,10 +30,10 @@ goes as far to the right as it can.
 A text that is no form gives a fault with the place of the fault in the text:
 the number of the character, from 0.
 
-The parser reads the modal operators. A modality can have a name in square
-brackets. The modalities get their numbers with the modal steps, in a later
-milestone: until then each modality has the number 0, and no check accepts a
-form with a modal operator (`Form.isModal`).
+The parser reads the modal operators. A name in square brackets after `box`
+or `dia` is the name of a modality of the signature, and the operator has the
+number of this modality. An operator with no name has the first modality of
+the signature. A signature with no modality has no modal form.
 
 The functions of the grammar go down one level at each call, so a number of
 steps bounds them (`fuel`). `parse` gives enough steps for each text: a
@@ -264,8 +264,8 @@ private def unOf (scope : Scope) (stop : Nat) : Nat → List Token →
       pure (.not body, after)
     | { tok := .word "all", place } :: rest => quantified scope stop fuel place .all rest
     | { tok := .word "ex", place } :: rest => quantified scope stop fuel place .ex rest
-    | { tok := .word "box", .. } :: rest => modal scope stop fuel (.box 0) rest
-    | { tok := .word "dia", .. } :: rest => modal scope stop fuel (.dia 0) rest
+    | { tok := .word "box", place } :: rest => modal scope stop fuel place .box rest
+    | { tok := .word "dia", place } :: rest => modal scope stop fuel place .dia rest
     | _ => atomOf scope stop fuel tokens
 
 /-- The form of a quantifier, from the tokens after the word `all` or `ex` at `place`. The
@@ -281,21 +281,29 @@ private def quantified (scope : Scope) (stop : Nat) (fuel place : Nat) (bind : F
     let (body, after) ← formOf { scope with vars := names.reverse ++ scope.vars } stop fuel rest
     pure (names.foldr (fun _ inner => bind inner) body, after)
 
-/-- The form of a modal operator, from the tokens after the word `box` or `dia`. -/
-private def modal (scope : Scope) (stop : Nat) (fuel : Nat) (wrap : Form → Form)
+/-- The form of a modal operator, from the tokens after the word `box` or `dia` at `place`.
+A name in square brackets is the name of a modality of the signature. An operator with no
+name has the first modality of the signature. -/
+private def modal (scope : Scope) (stop : Nat) (fuel place : Nat) (wrap : Nat → Form → Form)
     (tokens : List Token) : Except Fault (Form × List Token) := do
-  let rest ← match tokens with
-    | { tok := .mark "[", .. } :: { tok := .name _, .. } :: { tok := .mark "]", .. } :: rest =>
-      pure rest
+  let (number, rest) ← match tokens with
+    | { tok := .mark "[", .. } :: { tok := .name name, place } :: { tok := .mark "]", .. } ::
+        rest =>
+      match scope.sig.modalIndex? name with
+      | some number => pure (number, rest)
+      | none => throw { place, message := s!"The signature has no modality \"{name}\"." }
     | { tok := .mark "[", .. } :: { tok := .name _, .. } :: rest =>
       throw (unexpected stop "a closing square bracket" rest)
     | { tok := .mark "[", .. } :: rest => throw (unexpected stop "the name of a modality" rest)
-    | rest => pure rest
+    | rest =>
+      if scope.sig.modals.isEmpty then
+        throw { place, message := "The signature has no modality." }
+      else pure (0, rest)
   match fuel with
   | 0 => throw (tooDeep stop)
   | fuel + 1 => do
     let (body, after) ← unOf scope stop fuel rest
-    pure (wrap body, after)
+    pure (wrap number body, after)
 
 /-- `atom := name "(" term ("," term)* ")" | name | term "=" term | term "!=" term
 | "(" form ")" | "true" | "false"` -/

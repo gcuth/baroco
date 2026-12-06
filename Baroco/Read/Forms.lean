@@ -152,8 +152,8 @@ namespace Forms
 
 /-- Has the layer nothing: no symbol, no form and no bridge premise? -/
 def isEmpty (forms : Forms) : Bool :=
-  forms.sig.preds.isEmpty && forms.sig.consts.isEmpty && forms.props.isEmpty &&
-    forms.bridges.isEmpty
+  forms.sig.preds.isEmpty && forms.sig.consts.isEmpty && forms.sig.modals.isEmpty &&
+    forms.props.isEmpty && forms.bridges.isEmpty
 
 /-- The texts of the bridge premises that the reader proposes for the step with the id
 `step`. -/
@@ -179,7 +179,9 @@ def merged (stored sent : Forms) (remove : List String := []) (steps : List Stri
       { preds := Baroco.sortBy (fun first second => first.name < second.name)
           (kept (·.name) stored.sig.preds sent.sig.preds ++ sent.sig.preds)
         consts := Baroco.sortBy (fun first second => first.name < second.name)
-          (kept (·.name) stored.sig.consts sent.sig.consts ++ sent.sig.consts) }
+          (kept (·.name) stored.sig.consts sent.sig.consts ++ sent.sig.consts)
+        modals := Baroco.sortBy (fun first second => first.name < second.name)
+          (kept (·.name) stored.sig.modals sent.sig.modals ++ sent.sig.modals) }
     props := Baroco.sortBy (fun first second => first.prop < second.prop)
       (kept (·.prop) (stored.props.filter (!remove.contains ·.prop)) sent.props ++ sent.props)
     bridges := Baroco.sortBy (fun first second => first.1 < second.1)

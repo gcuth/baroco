@@ -19,9 +19,13 @@ SIGNATURE: logic.Json = {
         "Wet": {"arity": 0, "say": "the street is wet"},
     },
     "consts": {"socrates": {"say": "Socrates"}, "plato": {"say": "Plato"}},
+    "modals": {
+        "K": {"frame": "S5", "box": "it is known that {0}", "dia": "it can be that {0}"},
+        "B": {"frame": "KD45", "box": "it is held that {0}", "dia": "it is open that {0}"},
+    },
 }
 """The signature of the tests: the predicates of the worked example of the specification, two
-predicates with no argument, and two constants."""
+predicates with no argument, two constants and two modalities."""
 
 FALSE: logic.Form = ("fls",)
 TRUE: logic.Form = ("not", FALSE)
@@ -209,9 +213,10 @@ def test_template_has_the_places_of_its_arguments(template: str, places: list[in
         ),
         # A variable hides a constant with the same name.
         ("all plato. Event(plato)", ("all", EVENT)),
-        # The parser reads the modal operators, with a name of the modality or with none.
-        ("box Rain -> dia Wet", ("imp", ("box", RAIN), ("dia", WET))),
-        ("box[K] ~dia[B] Rain", ("box", ("not", ("dia", RAIN)))),
+        # The parser reads the modal operators. A name is the name of a modality of the
+        # signature, and an operator with no name has the first modality.
+        ("box Rain -> dia Wet", ("imp", ("box", "K", RAIN), ("dia", "K", WET))),
+        ("box[K] ~dia[B] Rain", ("box", "K", ("not", ("dia", "B", RAIN)))),
     ],
 )
 def test_parser_gives_the_form_of_a_text(text: str, form: logic.Form) -> None:
@@ -267,6 +272,7 @@ def test_name_of_a_variable_does_not_change_the_form() -> None:
         ("all all. Rain", 4, 'The form has "all" where the name of a variable must come.'),
         ("box[ Rain", 9, "The form ends where a closing square bracket must come."),
         ("box[] Rain", 4, 'The form has "]" where the name of a modality must come.'),
+        ("Rain & dia[O] Rain", 11, 'The signature has no modality "O".'),
         # A quantifier binds a variable one time.
         ("Rain & all x, y, x. Causes(x, y)", 7, "The quantifier binds one variable two times."),
         # The text has more characters after the form. The operator `<->` joins two forms only.
@@ -374,9 +380,10 @@ def test_symbols_of_a_form_have_their_numbers_in_the_signature() -> None:
     )
     assert numbered("box ~dia Wet <-> true") == (
         "iff",
-        ("box", ("not", ("dia", letter(4)))),
+        ("box", 0, ("not", ("dia", 0, letter(4)))),
         ("not", logic.FALSE),
     )
+    assert numbered("dia[B] box[K] Rain") == ("dia", 1, ("box", 0, letter(3)))
     assert logic.is_modal(numbered("all x. Event(x) -> ~dia Rain"))
     assert not logic.is_modal(EACH_HAS_A_CAUSE)
 
@@ -505,10 +512,10 @@ def test_proof_file_states_a_step_with_literals() -> None:
         "    (Form.ex (Form.all (Form.imp (Form.not (Form.eq (Term.var 0) (Term.var 1))) "
         "(Form.atom 2 [Term.var 1, Term.var 0])))) := by\n  baroco_fo\n\n#print axioms step\n"
     )
-    modal = ("iff", ("box", letter(3)), ("dia", ("eq", ("const", 1), ("var", 0))))
+    modal = ("iff", ("box", 0, letter(3)), ("dia", 2, ("eq", ("const", 1), ("var", 0))))
     assert logic.proof_file([], modal) == (
         "import Baroco.Logic.Tactic\n\nopen Baroco.Logic\n\ntheorem step : Entails\n    []\n"
-        "    (Form.iff (Form.box 0 (Form.atom 3 [])) (Form.dia 0 (Form.eq (Term.const 1) "
+        "    (Form.iff (Form.box 0 (Form.atom 3 [])) (Form.dia 2 (Form.eq (Term.const 1) "
         "(Term.var 0)))) := by\n  baroco_fo\n\n#print axioms step\n"
     )
     assert logic.proof_id("a") == (
@@ -576,10 +583,10 @@ def test_verdict_of_a_step_with_inconsistent_premises() -> None:
 
 
 def test_verdict_of_a_step_with_a_modal_operator_or_with_a_small_budget() -> None:
-    """A modal step has no verdict, and a search that used its budget says so."""
-    modal = logic.result_of({}, [("box", letter(0))], letter(0))
+    """A form with a modal operator has no verdict, and a search that used its budget says so."""
+    modal = logic.result_of({}, [("box", 0, letter(0))], letter(0))
     assert modal == logic.Result(("unknown", ("modal",)), ("unknown", ("modal",)))
-    assert logic.awaits([("box", letter(0))], letter(0), modal) is None
+    assert logic.awaits([("box", 0, letter(0))], letter(0), modal) is None
     small = logic.result_of({}, [letter(0)], letter(1), budget=0)
     assert small == logic.Result(("unknown", ("pending", False)), ("unknown", ("pending", False)))
     # A countermodel is a model of the premises.
@@ -690,8 +697,9 @@ def test_model_in_words_has_its_things_and_its_facts() -> None:
         ("~~Rain", "it is not so that it is not so that it rains"),
         ("false", "a contradiction is true"),
         ("true", "no contradiction is true"),
-        ("box Rain", "it is necessary that it rains"),
-        ("dia (Rain & Rain)", "it is possible that (it rains and it rains)"),
+        ("box Rain", "it is known that it rains"),
+        ("dia (Rain & Rain)", "it can be that (it rains and it rains)"),
+        ("box[B] dia[B] Rain", "it is held that it is open that it rains"),
         (
             "all a, b, c, d, e, f, g. Causes(a, g)",
             (
@@ -715,3 +723,145 @@ def test_form_in_words_names_a_part_that_the_signature_does_not_have() -> None:
     assert logic.say(SIGNATURE, ("atom", 0, (("var", 0),))) == "the free variable 0 is an event"
     assert logic.variable_name(5) == "w"
     assert logic.variable_name(6) == "x7"
+    assert logic.say(SIGNATURE, ("box", 4, letter(3))) == (
+        "it is necessary for the modality 4 that it rains"
+    )
+    assert logic.say(SIGNATURE, ("dia", 4, letter(3))) == (
+        "it is possible for the modality 4 that it rains"
+    )
+
+
+# ---------------------------------------------------------------- modal steps
+
+
+def test_parser_needs_a_modality_of_the_signature() -> None:
+    """A signature with no modality has no modal form."""
+    bare: logic.Json = SIGNATURE | {"modals": {}}
+    with pytest.raises(logic.FormFault) as raised:
+        logic.parse(bare, "Rain & dia Wet")
+    assert raised.value.args == (7, "The signature has no modality.")
+    with pytest.raises(logic.FormFault) as named:
+        logic.parse({"preds": SIGNATURE["preds"]}, "box[K] Rain")
+    assert named.value.args == (4, 'The signature has no modality "K".')
+
+
+def joins(pred: int, first: int, second: int) -> logic.Form:
+    """Return the atom that says that a relation joins the things of two variables."""
+    return ("atom", pred, (("var", first), ("var", second)))
+
+
+def test_modal_form_is_a_form_about_a_world() -> None:
+    """The standard translation: a letter is a predicate of a world, and a modality a relation."""
+    assert logic.at_world(5, letter(3)) == ("atom", 3, (("var", 0),))
+    assert logic.at_world(5, ("imp", letter(3), ("not", logic.FALSE))) == (
+        "imp",
+        ("atom", 3, (("var", 0),)),
+        ("not", logic.FALSE),
+    )
+    assert logic.at_world(5, ("box", 0, letter(3))) == (
+        "all",
+        ("imp", joins(5, 1, 0), ("atom", 3, (("var", 0),))),
+    )
+    assert logic.at_world(5, ("dia", 1, letter(3))) == (
+        "ex",
+        ("and", joins(6, 1, 0), ("atom", 3, (("var", 0),))),
+    )
+
+
+def test_frame_condition_is_the_properties_of_a_relation() -> None:
+    """Each frame condition has its properties, as forms about the predicate of the relation."""
+    assert list(logic.FRAMES) == ["K", "T", "S4", "S5", "KD45"]
+    assert logic.property_form("reflexive", 5) == ("all", joins(5, 0, 0))
+    assert logic.property_form("symmetric", 5) == (
+        "all",
+        ("all", ("imp", joins(5, 1, 0), joins(5, 0, 1))),
+    )
+    assert logic.property_form("serial", 5) == ("all", ("ex", joins(5, 1, 0)))
+    assert logic.property_form("transitive", 5) == (
+        "all",
+        ("all", ("all", ("imp", ("and", joins(5, 2, 1), joins(5, 1, 0)), joins(5, 2, 0)))),
+    )
+    assert logic.property_form("euclidean", 5) == (
+        "all",
+        ("all", ("all", ("imp", ("and", joins(5, 2, 1), joins(5, 2, 0)), joins(5, 1, 0)))),
+    )
+
+
+def test_modal_step_has_a_modal_operator_and_letters_only() -> None:
+    """A step with a term, an equality or a quantifier is no modal step that the checks read."""
+    known = numbered("box Rain")
+    assert logic.is_modal_step([known], letter(3))
+    assert logic.is_modal_step([letter(3)], numbered("dia[B] ~Wet"))
+    assert not logic.is_modal_step([letter(3)], letter(4))
+    assert not logic.is_modal_step([known], numbered("ex x. Event(x)"))
+    assert not logic.is_modal_step([numbered("box Event(socrates)")], letter(3))
+    assert not logic.is_modal_step([numbered("box (socrates = plato)")], letter(3))
+    assert logic.modalities_of(numbered("box[B] (dia Rain & ~box[B] Wet)")) == [1, 0, 1]
+    assert logic.modalities_of(numbered("all x. Event(x) | x = x")) == []
+
+
+def test_posed_modal_step_is_a_first_order_step() -> None:
+    """A modal step has the frame conditions of its modalities as premises."""
+    premises, conclusion = logic.pose(SIGNATURE, [numbered("box Rain")], letter(3))
+    here = ("eq", ("var", 0), ("const", 2))
+    assert conclusion == ("all", ("imp", here, ("atom", 3, (("var", 0),))))
+    assert premises == [
+        logic.property_form("reflexive", 5),
+        logic.property_form("symmetric", 5),
+        logic.property_form("transitive", 5),
+        ("all", ("imp", here, ("all", ("imp", joins(5, 1, 0), ("atom", 3, (("var", 0),)))))),
+    ]
+    assert not any(logic.is_modal(form) for form in [*premises, conclusion])
+    # The second modality has the predicate 6, and the first one has no condition here.
+    assert logic.frames_for(SIGNATURE, [numbered("dia[B] Rain")]) == ["K", "KD45"]
+    held, _ = logic.pose(SIGNATURE, [numbered("box[B] Rain")], numbered("dia[B] Rain"))
+    assert held[:3] == [
+        logic.property_form("serial", 6),
+        logic.property_form("transitive", 6),
+        logic.property_form("euclidean", 6),
+    ]
+    # Each other step is as it is.
+    assert logic.pose(SIGNATURE, [letter(3)], letter(4)) == ([letter(3)], letter(4))
+    quantified = numbered("box (ex x. Event(x))")
+    assert logic.pose(SIGNATURE, [quantified], letter(3)) == ([quantified], letter(3))
+
+
+def test_posed_modal_step_has_a_verdict() -> None:
+    """The verdict procedure reads a posed modal step: a countermodel, or a proof file."""
+    known = logic.pose(SIGNATURE, [numbered("box Rain")], letter(3))
+    waiting = logic.result_of({}, *known)
+    assert waiting.verdict == ("unknown", ("pending", True))
+    assert logic.awaits(*known, waiting) == known
+    run = {"elaborated": True, "axioms": ["propext"], "stopped": False}
+    proved = logic.result_of({logic.proof_id(logic.proof_file(*known)): run}, *known)
+    assert proved.verdict == ("valid", "script")
+    # What is held can be false: one world that is possible from itself only has no such
+    # model, so the countermodel has two worlds.
+    held = logic.result_of({}, *logic.pose(SIGNATURE, [numbered("box[B] Rain")], letter(3)))
+    assert held.verdict[0] == "invalid"
+    assert held.verdict[1]["n"] == 1
+
+
+def test_kripke_model_in_words_names_the_worlds_and_their_facts() -> None:
+    """The model of a modal step is a Kripke model: worlds, letters and possible worlds."""
+    model: logic.Model = {
+        "n": 1,
+        "pred": [(3, [[1], [0], [1]]), (5, [[1, 0], [0, 0]]), (6, [[0, 1]]), (0, [[0]])],
+        "const": [0, 0, 1],
+    }
+    assert logic.say_kripke(SIGNATURE, model) == [
+        "The situation has 2 possible worlds: w1 and w2.",
+        "The step is about the world w2.",
+        "In the world w1, it rains.",
+        "In the world w2, it rains.",
+        "For the modality K, the world w1 is possible from the world w1.",
+        "For the modality K, the world w1 is possible from the world w2.",
+        "For the modality B, the world w2 is possible from the world w1.",
+        "Each other letter is false in each world, and no other world is possible from a world.",
+    ]
+    lone: logic.Model = {"n": 0, "pred": [(3, [[], [4]]), (5, [[0, 3], [0]])], "const": []}
+    assert logic.say_kripke(SIGNATURE, lone) == [
+        "The situation has one possible world: w1.",
+        "The step is about the world w1.",
+        "Each other letter is false in each world, and no other world is possible from a world.",
+    ]

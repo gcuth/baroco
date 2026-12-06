@@ -41,7 +41,22 @@ character."""
 
 Form = tuple[Any, ...]
 """A form: the name of its top and its parts. An atom has the symbol of its predicate and its
-terms, and a term is `("var", index)` or `("const", symbol)`."""
+terms, and a term is `("var", index)` or `("const", symbol)`. A modal operator has its
+modality before its body: `("box", modality, body)`."""
+
+MODAL = ("box", "dia")
+"""The tops of the forms with a modal operator."""
+
+
+def parts_of(form: Form) -> tuple[Form, ...]:
+    """Return the forms that a connective, a quantifier or a modal operator joins."""
+    parts: tuple[Form, ...] = form[2:] if form[0] in MODAL else form[1:]
+    return parts
+
+
+def with_parts(form: Form, parts: Sequence[Form]) -> Form:
+    """Return a form with the top of `form` and with other parts."""
+    return (form[0], form[1], *parts) if form[0] in MODAL else (form[0], *parts)
 
 
 @dataclass(frozen=True, slots=True)
@@ -184,15 +199,30 @@ class Parser:
                 body = (word, body)
             return body
         if self.peek("word", "box") or self.peek("word", "dia"):
-            _, word, _ = self.take()
-            if self.peek("mark", "["):
-                if not self.peek("name", at=1):
-                    self.unexpected("the name of a modality", 1)
-                if not self.peek("mark", "]", 2):
-                    self.unexpected("a closing square bracket", 2)
-                del self.tokens[:3]
-            return (word, self.unary(scope))
+            _, word, place = self.take()
+            return (word, self.modality(place), self.unary(scope))
         return self.atom(scope)
+
+    def modality(self, place: int) -> str:
+        """Read the modality of the modal operator at `place`: its name in square brackets.
+
+        An operator with no name has the first modality of the signature.
+        """
+        modals: list[str] = list(self.signature.get("modals") or {})
+        if not self.peek("mark", "["):
+            if not modals:
+                raise FormFault(place, "The signature has no modality.")
+            return modals[0]
+        if not self.peek("name", at=1):
+            self.unexpected("the name of a modality", 1)
+        if not self.peek("mark", "]", 2):
+            self.unexpected("a closing square bracket", 2)
+        _, name, at = self.tokens[1]
+        if name not in modals:
+            message = f'The signature has no modality "{name}".'
+            raise FormFault(at, message)
+        del self.tokens[:3]
+        return name
 
     def variables(self) -> list[str]:
         """Read the names of the variables of a quantifier, to its full stop."""
@@ -277,7 +307,7 @@ def symbols_of(form: Form) -> list[str]:
         elif part[0] == "eq":
             found.extend(term[1] for term in part[1:] if term[0] == "const")
         else:
-            for inner in part[1:]:
+            for inner in parts_of(part):
                 read(inner)
 
     read(form)
@@ -290,12 +320,13 @@ def symbols_of(form: Form) -> list[str]:
 def indexed(signature: Json, form: Form) -> Form:
     """Return a form with the numbers of its symbols in a signature, in place of the symbols.
 
-    The predicates and the constants have their numbers in the order of the
-    signature, from 0. The arguments of an atom are a tuple, so that a form is
-    a key of a dictionary.
+    The predicates, the constants and the modalities have their numbers in
+    the order of the signature, from 0. The arguments of an atom are a tuple,
+    so that a form is a key of a dictionary.
     """
     preds = list(signature.get("preds") or {})
     consts = list(signature.get("consts") or {})
+    modals = list(signature.get("modals") or {})
 
     def term(part: Form) -> Form:
         return part if part[0] == "var" else ("const", consts.index(part[1]))
@@ -305,6 +336,8 @@ def indexed(signature: Json, form: Form) -> Form:
             return ("atom", preds.index(part[1]), tuple(term(item) for item in part[2]))
         if part[0] == "eq":
             return ("eq", term(part[1]), term(part[2]))
+        if part[0] in MODAL:
+            return (part[0], modals.index(part[1]), read(part[2]))
         return (part[0], *(read(inner) for inner in part[1:]))
 
     return read(form)
@@ -326,7 +359,7 @@ def renamed(form: Form, preds: Mapping[int, int], consts: Mapping[int, int]) -> 
             return ("atom", preds.get(part[1], part[1]), tuple(term(item) for item in part[2]))
         if part[0] == "eq":
             return ("eq", term(part[1]), term(part[2]))
-        return (part[0], *(read(inner) for inner in part[1:]))
+        return with_parts(part, [read(inner) for inner in parts_of(part)])
 
     return read(form)
 
@@ -337,7 +370,7 @@ FALSE: Form = ("fls",)
 
 def is_modal(form: Form) -> bool:
     """Say whether a form with numbers has a modal operator."""
-    if form[0] in ("box", "dia"):
+    if form[0] in MODAL:
         return True
     if form[0] in ("atom", "eq", "fls"):
         return False
@@ -486,7 +519,7 @@ def ground(size: int, consts: Sequence[int], env: tuple[int, ...], form: Form) -
             part = ground(size, consts, (thing, *env), form[1])
             done = conj(done, part) if kind == "all" else disj(done, part)
         return done
-    return joined_ground(kind, [ground(size, consts, env, part) for part in form[1:]])
+    return joined_ground(kind, [ground(size, consts, env, part) for part in parts_of(form)])
 
 
 Atom = tuple[int, tuple[int, ...]]
@@ -591,8 +624,8 @@ def eval_fin(model: Model, env: tuple[int, ...], form: Form) -> bool:
     if kind in ("all", "ex"):
         found = (eval_fin(model, (item, *env), form[1]) for item in things)
         return all(found) if kind == "all" else any(found)
-    values = [eval_fin(model, env, part) for part in form[1:]]
-    return values[0] if kind in ("box", "dia") else connective(kind, values)
+    values = [eval_fin(model, env, part) for part in parts_of(form)]
+    return values[0] if kind in MODAL else connective(kind, values)
 
 
 MAX_DOMAIN = 4
@@ -610,7 +643,7 @@ def const_count(form: Form) -> int:
         return number + 1
     if kind in ("var", "fls"):
         return 0
-    parts: Sequence[Form] = form[2] if kind == "atom" else form[1:]
+    parts: Sequence[Form] = form[2] if kind == "atom" else parts_of(form)
     return max((const_count(part) for part in parts), default=0)
 
 
@@ -709,6 +742,56 @@ def say_model(signature: Json, model: Model) -> list[str]:
     return [head, *constants, *facts, "Each other atomic statement is false."]
 
 
+def world_name(world: int) -> str:
+    """Return the name of a world in the text of a Kripke model: `w1`, `w2`, and so on."""
+    return f"w{world + 1}"
+
+
+def say_kripke(signature: Json, model: Model) -> list[str]:
+    """Return the finite model of a modal step in words, as sentences: a Kripke model.
+
+    A thing of the model is a possible world. The sentences name the worlds,
+    the world of the step, the worlds in which each letter of the signature is
+    true, and for each modality the worlds that are possible from a world.
+    """
+    count = model["n"] + 1
+    names = [world_name(world) for world in range(count)]
+    head = (
+        f"The situation has one possible world: {listed(names)}."
+        if count == 1
+        else f"The situation has {count} possible worlds: {listed(names)}."
+    )
+    preds: Json = signature.get("preds") or {}
+    tables: list[tuple[int, list[list[int]]]] = model["pred"]
+
+    def rows_of(pred: int, arity: int) -> list[tuple[int, ...]]:
+        none: list[list[int]] = []
+        table = next((rows for number, rows in tables if number == pred), none)
+        return sorted(
+            {tuple(row) for row in table if len(row) == arity and all(item < count for item in row)}
+        )
+
+    given: list[int] = model["const"]
+    here = len(signature.get("consts") or {})
+    step = given[here] if here < len(given) and given[here] < count else 0
+    facts: list[str] = []
+    for index, pred in enumerate(preds.values()):
+        if pred["arity"] == 0:
+            facts += [f"In the world {names[row[0]]}, {pred['say']}." for row in rows_of(index, 1)]
+    for index, name in enumerate(signature.get("modals") or {}):
+        facts += [
+            f"For the modality {name}, the world {names[target]} is possible from the world "
+            f"{names[start]}."
+            for start, target in rows_of(len(preds) + index, 2)
+        ]
+    return [
+        head,
+        f"The step is about the world {names[step]}.",
+        *facts,
+        "Each other letter is false in each world, and no other world is possible from a world.",
+    ]
+
+
 # ---------------------------------------------------------------- forms in words
 
 VARIABLES = "xyzuvw"
@@ -742,11 +825,23 @@ CONNECTIVES = {
     "and": "{0} and {1}",
     "or": "{0} or {1}",
     "iff": "{0} if and only if {1}",
-    "box": "it is necessary that {0}",
-    "dia": "it is possible that {0}",
     "not": "it is not so that {0}",
 }
-"""The text of each connective and of each modal operator, with places for its parts."""
+"""The text of each connective, with places for its parts."""
+
+
+def modal_template(signature: Json, kind: str, modality: int) -> str:
+    """Return the template of a modal operator: that of its modality in the signature.
+
+    A modality that the signature does not have gets a template with its
+    number.
+    """
+    declared: Json = signature.get("modals") or {}
+    modals: list[Json] = list(declared.values())
+    if modality < len(modals):
+        return str(modals[modality][kind])
+    word = "necessary" if kind == "box" else "possible"
+    return f"it is {word} for the modality {modality} that {{0}}"
 
 
 def say_atom(signature: Json, pred: int, texts: Sequence[str]) -> str:
@@ -778,12 +873,13 @@ def say_at(signature: Json, depth: int, form: Form) -> str:
     if kind in ("all", "ex"):
         word = "each" if kind == "all" else "some"
         return f"for {word} thing {variable_name(depth)}: {say_at(signature, depth + 1, form[1])}"
-    parts: list[Form] = list(form[1:])
+    parts: list[Form] = list(parts_of(form))
     texts = [say_at(signature, depth, part) for part in parts]
     bracketed = [
         f"({text})" if is_compound(part) else text for part, text in zip(parts, texts, strict=True)
     ]
-    return fill(CONNECTIVES[kind], bracketed)
+    template = modal_template(signature, kind, form[1]) if kind in MODAL else CONNECTIVES[kind]
+    return fill(template, bracketed)
 
 
 def say(signature: Json, form: Form) -> str:
@@ -805,8 +901,8 @@ def literal(form: Form) -> str:
         return f"(Form.eq ({literal(form[1])}) ({literal(form[2])}))"
     if kind == "fls":
         return "Form.fls"
-    modality = "0 " if kind in ("box", "dia") else ""
-    return f"(Form.{kind} {modality}{' '.join(literal(part) for part in form[1:])})"
+    modality = f"{form[1]} " if kind in MODAL else ""
+    return f"(Form.{kind} {modality}{' '.join(literal(part) for part in parts_of(form))})"
 
 
 def proof_file(premises: Sequence[Form], conclusion: Form) -> str:
@@ -905,6 +1001,119 @@ def result_of(
     if consistency[0] == "unknown" and consistency[1][0] == "pending":
         return Result(consistency, ("unknown", ("pending", exhausted)))
     return Result(consistency, script_of(runs, premises, conclusion, exhausted=exhausted))
+
+
+# ---------------------------------------------------------------- modal steps
+
+FRAMES: dict[str, tuple[str, ...]] = {
+    "K": (),
+    "T": ("reflexive",),
+    "S4": ("reflexive", "transitive"),
+    "S5": ("reflexive", "symmetric", "transitive"),
+    "KD45": ("serial", "transitive", "euclidean"),
+}
+"""The properties of the relation of accessibility for each frame condition."""
+
+
+def property_form(name: str, pred: int) -> Form:
+    """Return a property of a relation as a form about the predicate with the number `pred`."""
+
+    def joins(first: int, second: int) -> Form:
+        return ("atom", pred, (("var", first), ("var", second)))
+
+    if name == "reflexive":
+        return ("all", joins(0, 0))
+    if name == "symmetric":
+        return ("all", ("all", ("imp", joins(1, 0), joins(0, 1))))
+    if name == "serial":
+        return ("all", ("ex", joins(1, 0)))
+    given = ("and", joins(2, 1), joins(1, 0) if name == "transitive" else joins(2, 0))
+    result = joins(2, 0) if name == "transitive" else joins(1, 0)
+    return ("all", ("all", ("all", ("imp", given, result))))
+
+
+def is_modal_prop(form: Form) -> bool:
+    """Say whether a form with numbers has letters, connectives and modal operators only."""
+    if form[0] == "atom":
+        return not form[2]
+    if form[0] in ("eq", "all", "ex"):
+        return False
+    return all(is_modal_prop(part) for part in parts_of(form))
+
+
+def modalities_of(form: Form) -> list[int]:
+    """Return the numbers of the modalities of the modal operators of a form with numbers."""
+    if form[0] in ("atom", "eq", "fls"):
+        return []
+    own: list[int] = [form[1]] if form[0] in MODAL else []
+    return own + [number for part in parts_of(form) for number in modalities_of(part)]
+
+
+def is_modal_step(premises: Sequence[Form], conclusion: Form) -> bool:
+    """Say whether a step is a modal step that the checks read.
+
+    A form of the step has a modal operator, and each form has letters,
+    connectives and modal operators only.
+    """
+    forms = [conclusion, *premises]
+    return any(is_modal(form) for form in forms) and all(is_modal_prop(form) for form in forms)
+
+
+def at_world(base: int, form: Form) -> Form:
+    """Return a modal form as a form about the world of the variable 0.
+
+    A letter is a predicate of this world. The relation of the modality `m` is
+    the predicate with the number `base + m`: `box` is about each world that
+    the relation joins to this world, and `dia` about one such world.
+    """
+    kind = form[0]
+    if kind == "atom":
+        return ("atom", form[1], (("var", 0),))
+    if kind == "fls":
+        return FALSE
+    if kind in MODAL:
+        joined = ("atom", base + form[1], (("var", 1), ("var", 0)))
+        body = at_world(base, form[2])
+        return ("all", ("imp", joined, body)) if kind == "box" else ("ex", ("and", joined, body))
+    return (kind, *(at_world(base, part) for part in form[1:]))
+
+
+def frames_for(signature: Json, forms: Sequence[Form]) -> list[str]:
+    """Return the frame condition of each modality of a signature for a step with some forms.
+
+    A modality that the forms do not have has the condition `K`.
+    """
+    used = {number for form in forms for number in modalities_of(form)}
+    declared: Json = signature.get("modals") or {}
+    return [
+        str(modality["frame"]) if index in used else "K"
+        for index, modality in enumerate(declared.values())
+    ]
+
+
+def pose(signature: Json, premises: Sequence[Form], conclusion: Form) -> tuple[list[Form], Form]:
+    """Return a step with forms of a signature as the checks read it.
+
+    A modal step is a first-order step: each form is about the world of a
+    constant after the constants of the signature, the relations of the
+    modalities are predicates after the predicates of the signature, and the
+    frame conditions of the modalities of the step are premises. Each other
+    step is as it is.
+    """
+    if not is_modal_step(premises, conclusion):
+        return list(premises), conclusion
+    base = len(signature.get("preds") or {})
+    here = len(signature.get("consts") or {})
+
+    def closed(form: Form) -> Form:
+        return ("all", ("imp", ("eq", ("var", 0), ("const", here)), at_world(base, form)))
+
+    axioms = [
+        property_form(name, base + index)
+        for index, frame in enumerate(frames_for(signature, [conclusion, *premises]))
+        for name in FRAMES[frame]
+    ]
+    return [*axioms, *(closed(form) for form in premises)], closed(conclusion)
 
 
 def need_of(

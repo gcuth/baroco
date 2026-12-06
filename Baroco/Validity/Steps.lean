@@ -59,6 +59,15 @@ two predicates with one number of arguments, or two constants. The tier puts
 the first symbol in each place of the second one, and gives the step to the
 verdict procedure.
 
+A step with a modal operator is a modal step (the specification, section
+11.9). The verdict procedure reads such a step as a first-order step
+(`Baroco.Logic.Signature.pose`), with the frame condition of each modality
+of the signature of the reading as a premise. The frame conditions of the
+modalities of a step are assumptions of its verdict
+(`StepResult.frames`). This build reads modal forms with letters only: a
+step with a modal operator and with a term, an equality or a quantifier has
+no verdict.
+
 The functions read a well-formed reading: each text of a form is a form of
 the language for the signature of the reading (`READ-WF-FORM`).
 -/
@@ -242,7 +251,7 @@ def certificateOf? : Logic.Verdict → Option String
   | .unknown _ => none
 
 /-- The name of the stage at which the procedure stopped with no verdict: `unsupported` for a
-modal operator, `pending` for a proof file with no run, and `budget` for a search and a run
+modal step that this build does not read, `pending` for a proof file with no run, and `budget` for a search and a run
 that gave no answer. -/
 def stageOf? : Logic.Verdict → Option String
   | .unknown .modal => some "unsupported"
@@ -275,28 +284,52 @@ structure StepResult where
   to one word in two places, in the order of the forms, with the result of the step if the
   two are one symbol. -/
   identified : List Identified := []
+  /-- For a modal step that the checks read: the assumptions of the verdict. They are the
+  name and the frame condition of each modality of the forms of the step, in the order of
+  the signature. -/
+  frames : List (String × Logic.Frame) := []
   deriving DecidableEq, Repr
+
+/-- The assumptions of the verdict of a step with some forms of the signature `sig`: for a
+modal step that the checks read, the name and the frame condition of each modality of the
+forms, in the order of the signature. Each other step has none. -/
+def framesOf (sig : Logic.Signature) (premises : List Form) (conclusion : Form) :
+    List (String × Logic.Frame) :=
+  if !Logic.isModalStep premises conclusion then [] else
+    let used := (conclusion :: premises).flatMap (·.modalities)
+    sig.modals.zipIdx.filterMap fun (modality, index) =>
+      if used.contains index then some (modality.name, modality.frame) else none
 
 namespace StepResult
 
 /-- The proof files that the result waits for, each as the premises and the conclusion of
 the file: the file of the verdict, the files of the answers about the premises, the files of the step
 with each bridge premise and with each live alternative, and the files of the step with one
-symbol for two symbols of one word. -/
-def awaited (result : StepResult) : List (List Form × Form) :=
+symbol for two symbols of one word. `sig` is the signature of the reading: a file has the
+forms of a step as the signature poses it. -/
+def awaited (sig : Logic.Signature) (result : StepResult) : List (List Form × Form) :=
   match result.judged with
   | .judged premises conclusion found =>
-    (found.awaits premises conclusion).toList ++
-      (result.needs.filterMap fun item => item.need.awaits item.rest conclusion) ++
+    (sig.awaits premises conclusion found).toList ++
+      (result.needs.filterMap fun item => sig.needAwaits item.rest conclusion item.need) ++
       (result.bridges.filterMap fun bridge =>
         match bridge.closing with
-        | .judged with_ => with_.awaits (premises ++ [bridge.form]) conclusion
+        | .judged with_ => sig.awaits (premises ++ [bridge.form]) conclusion with_
         | .trivial => none) ++
       (result.alternatives.flatMap fun alt =>
-        (alt.result.awaits alt.premises alt.conclusion).toList ++
-          alt.needs.filterMap fun item => item.need.awaits item.rest alt.conclusion) ++
-      result.identified.filterMap fun pair => pair.result.awaits pair.premises pair.conclusion
+        (sig.awaits alt.premises alt.conclusion alt.result).toList ++
+          alt.needs.filterMap fun item => sig.needAwaits item.rest alt.conclusion item.need) ++
+      result.identified.filterMap fun pair =>
+        sig.awaits pair.premises pair.conclusion pair.result
   | .unformalised _ => []
+
+/-- Is the step a modal step that the checks read: has a form of it a modal operator, and
+has each of its forms letters only? -/
+def isModal (result : StepResult) : Bool :=
+  match result.judged with
+  | .judged premises conclusion _ => Logic.isModalStep premises conclusion
+  | .unformalised _ => false
+
 
 /-- The premises that the conclusion of the step does not need: the other premises entail
 it. -/
@@ -350,15 +383,16 @@ end StepResult
 /-- Step 4 for a valid step whose propositions have the forms `formOf`: the premises that the
 conclusion repeats and, if it repeats none, what the tier knows of the need for each
 premise. -/
-def stepFour (runs : Runs) (limits : Logic.Search.Limits) (step : Arg.Step)
-    (formOf : String → Option Form) (conclusion : Form) : List String × List PremiseNeed :=
+def stepFour (sig : Logic.Signature) (runs : Runs) (limits : Logic.Search.Limits)
+    (step : Arg.Step) (formOf : String → Option Form) (conclusion : Form) :
+    List String × List PremiseNeed :=
   let premises := step.prems.eraseDups
   let repeats := premises.filter fun prop =>
     prop == step.concl || formOf prop == some conclusion
   let needs := if !repeats.isEmpty then [] else
     premises.map fun prop =>
       let rest := (premises.filter (· != prop)).filterMap formOf
-      { prop, rest, need := Logic.needOf runs rest conclusion limits }
+      { prop, rest, need := sig.needOf runs rest conclusion limits }
   (repeats, needs)
 
 /-- The live alternatives of the forms of the propositions of a step, each with the result
@@ -375,10 +409,10 @@ def alternativesOf (runs : Runs) (limits : Logic.Search.Limits) (reading : Readi
         let formOf (other : String) : Option Form :=
           if other == prop then some form else formOf? reading other
         (formsBy formOf step).map fun (forms, conclusion) =>
-          let result := Logic.resultOf runs forms conclusion limits
+          let result := reading.forms.sig.resultOf runs forms conclusion limits
           let (repeats, needs) :=
             match deep, result.verdict with
-            | true, .valid _ => stepFour runs limits step formOf conclusion
+            | true, .valid _ => stepFour reading.forms.sig runs limits step formOf conclusion
             | _, _ => ([], [])
           { prop, number := index + 1, text := alt.text, form, premises := forms
             conclusion, result, repeats, needs }
@@ -411,7 +445,7 @@ def identifiedOf (runs : Runs) (limits : Logic.Search.Limits) (doc : Doc) (readi
       let forms := (premises.map rename).eraseDups
       let goal := rename conclusion
       pure { first := one, second := other, premises := forms, conclusion := goal
-             result := Logic.resultOf runs forms goal limits }
+             result := sig.resultOf runs forms goal limits }
 
 /-- What tier T4 knows of a step of a reading of a document, with the runs of proof files
 that the server has. -/
@@ -423,12 +457,16 @@ def resultOf (runs : Runs) (doc : Doc) (reading : Reading) (step : Arg.Step)
   let judged : Judged :=
     match formsBy (formOf? reading) step with
     | some (forms, conclusion) =>
-      .judged forms conclusion (Logic.resultOf runs forms conclusion limits)
+      .judged forms conclusion (reading.forms.sig.resultOf runs forms conclusion limits)
     | none => .unformalised (props.filter fun prop => (formOf? reading prop).isNone)
+  let frames := match judged with
+    | .judged forms conclusion _ => framesOf reading.forms.sig forms conclusion
+    | .unformalised _ => []
   match judged with
   | .judged _ conclusion { verdict := .valid _, .. } =>
-    let (repeats, needs) := stepFour runs limits step (formOf? reading) conclusion
-    { step, judged, liberties, repeats, needs
+    let (repeats, needs) :=
+      stepFour reading.forms.sig runs limits step (formOf? reading) conclusion
+    { step, judged, liberties, repeats, needs, frames
       alternatives := alternativesOf runs limits reading step false }
   | .judged forms conclusion { verdict := .invalid _, .. } =>
     let bridges := (reading.forms.bridgesOf step.id).filterMap fun text =>
@@ -436,12 +474,14 @@ def resultOf (runs : Runs) (doc : Doc) (reading : Reading) (step : Arg.Step)
         { text, form
           closing :=
             if isStepItself forms conclusion form then .trivial
-            else .judged (Logic.resultOf runs (forms ++ [form]) conclusion limits) }
-    { step, judged, liberties, bridges
+            else .judged (reading.forms.sig.resultOf runs (forms ++ [form]) conclusion
+              limits) }
+    { step, judged, liberties, bridges, frames
       alternatives := alternativesOf runs limits reading step true
       identified := identifiedOf runs limits doc reading step forms conclusion }
   | .judged .. =>
-    { step, judged, liberties, alternatives := alternativesOf runs limits reading step false }
+    { step, judged, liberties, frames
+      alternatives := alternativesOf runs limits reading step false }
   | .unformalised _ => { step, judged, liberties }
 
 /-- What tier T4 knows of each step that the text presents as necessary, in the order of

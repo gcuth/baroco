@@ -383,6 +383,19 @@ def formal (props : List PropForm := [first]) (signature : Logic.Signature := si
    ("READ-WF-SIG", none,
     "The template \"an event\" of the predicate \"F\" must have the place \"{0}\" for the " ++
     "argument of the predicate, and no other place.")]
+-- Each template of a modality has the place of the thing that is necessary or possible, and
+-- no other place.
+#guard found (formal [] { modals := [⟨"know", .s5, "the reader knows that {0}", "{0}, for all that the reader knows"⟩,
+                                     ⟨"ought", .kd45, "it is a duty", "{0} is permitted by {1}"⟩] }) =
+  [("READ-WF-SIG", none,
+    "The template \"it is a duty\" of the field box of the modality \"ought\" must have the " ++
+    "place \"{0}\" for the thing that is necessary, and no other place."),
+   ("READ-WF-SIG", none,
+    "The template \"{0} is permitted by {1}\" of the field dia of the modality \"ought\" must " ++
+    "have the place \"{0}\" for the thing that is possible, and no other place.")]
+#guard ((validate blocks (formal [] { modals := [⟨"may", .k, "it must be", "it may be that {0}"⟩] })).map
+    fun finding => (finding.evidence, finding.repairs)) =
+  [([("modality", .text "may"), ("field", .text "box")], ["Correct the template."])]
 #guard ((validate blocks (formal [] { preds := [⟨"A", 2, "{0} caused"⟩]
                                       consts := [⟨"A", "the first thing"⟩] })).map
     fun finding => (finding.evidence, finding.repairs)) =

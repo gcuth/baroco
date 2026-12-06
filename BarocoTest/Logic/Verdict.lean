@@ -132,8 +132,7 @@ def clash : List Form := [.all (.atom 0 [.var 0]), .ex (.not (.atom 0 [.var 0]))
 
 /-! ## Modal operators -/
 
--- This build has no check for a step with a modal operator, in a premise or in the
--- conclusion.
+-- The procedure reads forms with no modal operator: a form with one has no verdict.
 #guard resultOf noRun [.box 0 (letter 0)] (letter 0) =
   { consistency := .unknown .modal, verdict := .unknown .modal }
 #guard resultOf noRun [letter 0] (.all (.dia 0 (letter 0))) =
@@ -141,6 +140,57 @@ def clash : List Form := [.all (.atom 0 [.var 0]), .ex (.not (.atom 0 [.var 0]))
 #guard (resultOf noRun [.box 0 (letter 0)] (letter 0)).awaits [.box 0 (letter 0)] (letter 0) = none
 #guard (resultOf (runOf [.box 0 (letter 0)] (letter 0) proved) [.box 0 (letter 0)] (letter 0)).verdict =
   .unknown .modal
+
+/-! ## The steps of a signature -/
+
+/-- A signature with two letters and the modalities `know` and `may`. -/
+def modalSig : Signature :=
+  { preds := [⟨"P", 0, "it rains"⟩, ⟨"Q", 0, "the street is wet"⟩]
+    modals := [⟨"know", .s5, "it is known that {0}", "it can be that {0}"⟩,
+               ⟨"may", .k, "it must be that {0}", "it may be that {0}"⟩] }
+
+/-- What is known is so: the modal step and its first-order step. -/
+def known : List Form × Form := modalSig.pose [.box 0 (letter 0)] (letter 0)
+
+-- A modal step goes to the procedure as its first-order step: the result waits for the
+-- proof file of this step, and a run of this file gives the verdict.
+#guard (modalSig.resultOf noRun [.box 0 (letter 0)] (letter 0)).verdict = .unknown (.pending true)
+#guard modalSig.awaits [.box 0 (letter 0)] (letter 0)
+    (modalSig.resultOf noRun [.box 0 (letter 0)] (letter 0)) = some known
+#guard (modalSig.resultOf (runOf known.1 known.2 proved) [.box 0 (letter 0)] (letter 0)).verdict =
+  .valid .script
+-- With no frame condition, what must be so can be false.
+#guard countermodelSize (modalSig.resultOf noRun [.box 1 (letter 0)] (letter 0)) = 1
+-- A step with no modal operator is as it is.
+#guard modalSig.resultOf noRun [letter 0] (.or (letter 0) (letter 1)) =
+  resultOf noRun [letter 0] (.or (letter 0) (letter 1))
+-- A modal form with a quantifier has no check.
+#guard (modalSig.resultOf noRun [.box 0 (.all (letter 0))] (letter 0)).verdict = .unknown .modal
+#guard modalSig.awaits [.box 0 (.all (letter 0))] (letter 0)
+    (modalSig.resultOf noRun [.box 0 (.all (letter 0))] (letter 0)) = none
+
+-- The consistency of modal forms: a thing that is known, and that is not so, has no Kripke
+-- model for the condition `S5`. With no frame condition, it has one.
+#guard (match modalSig.consistencyOf noRun {} [.box 1 (letter 0), .not (letter 0)] with
+  | .consistent model => model.n == 0
+  | _ => false)
+#guard modalSig.consistencyOf noRun {} [.box 0 (letter 0), .not (letter 0)] =
+  .unknown (.pending true)
+#guard modalSig.consistencyOf
+    (runOf (modalSig.pose [.box 0 (letter 0), .not (letter 0)] .fls).1 .fls proved) {}
+    [.box 0 (letter 0), .not (letter 0)] = .inconsistent .script
+#guard modalSig.consistencyOf noRun {} [.box 0 (.all (letter 0))] = .unknown .modal
+#guard modalSig.consistencyOf noRun {} [letter 0, .not (letter 0)] = .inconsistent .table
+
+-- The need for a premise of a modal step: the other premises and the conclusion are a modal
+-- step too.
+#guard (match modalSig.needOf noRun [.box 1 (letter 1)] (.box 1 (letter 0)) with
+  | .needed _ => true
+  | _ => false)
+#guard modalSig.needOf noRun [.box 1 (letter 0)] (.box 1 (letter 0)) = .idle .table
+#guard modalSig.needOf noRun [.box 0 (letter 0)] (letter 0) = .unknown (.pending true)
+#guard modalSig.needAwaits [.box 0 (letter 0)] (letter 0) (.unknown (.pending true)) = some known
+#guard modalSig.needAwaits [.box 0 (letter 0)] (letter 0) (.idle .table) = none
 
 /-! ## The limits of the search -/
 

@@ -13,7 +13,9 @@ argument and a constant. -/
 def sig : Signature :=
   { preds := [⟨"Event", 1, "{0} is an event"⟩, ⟨"Causes", 2, "{0} caused {1}"⟩,
               ⟨"Before", 2, "{0} existed before {1}"⟩, ⟨"Rain", 0, "it rains"⟩]
-    consts := [⟨"socrates", "Socrates"⟩] }
+    consts := [⟨"socrates", "Socrates"⟩]
+    modals := [⟨"know", .s5, "the reader knows that {0}", "for all that the reader knows, {0}"⟩,
+               ⟨"ought", .kd45, "it is a duty that {0}", "it is permitted that {0}"⟩] }
 
 /-- `all e. Event(e) -> ex c. Causes(c, e)`: each event has some cause. -/
 def eachHasACause : Form := .all (.imp (.atom 0 [.var 0]) (.ex (.atom 1 [.var 0, .var 1])))
@@ -64,8 +66,12 @@ def oneIsFirst : Form := .ex (.all (.imp (Form.ne (.var 0) (.var 1)) (.atom 2 [.
 #guard say sig (.not (.not (.atom 3 []))) = "it is not so that it is not so that it rains"
 #guard say sig .fls = "a contradiction is true" && say sig Form.tru = "no contradiction is true"
 -- The modal operators.
-#guard say sig (.box 0 (.atom 3 [])) = "it is necessary that it rains"
-#guard say sig (.dia 0 (.and (.atom 3 []) (.atom 3 []))) = "it is possible that (it rains and it rains)"
+#guard say sig (.box 0 (.atom 3 [])) = "the reader knows that it rains"
+#guard say sig (.dia 0 (.and (.atom 3 []) (.atom 3 []))) =
+  "for all that the reader knows, (it rains and it rains)"
+#guard say sig (.box 1 (.dia 1 (.atom 3 []))) = "it is a duty that it is permitted that it rains"
+#guard say sig (.dia 4 (.atom 3 [])) = "it is possible for the modality 4 that it rains"
+#guard say sig (.box 4 (.atom 3 [])) = "it is necessary for the modality 4 that it rains"
 -- A part that the signature does not have gets a text with its number.
 #guard say sig (.atom 9 [.const 3]) = "the predicate 9 is true of the constant 3"
 #guard say sig (.atom 9 []) = "the predicate 9 is true"
@@ -116,5 +122,23 @@ def twoEvents : FinModel :=
 -- text. It computes which parts of a form get brackets.
 example : eachHasACause.isCompound = true ∧ (Form.not eachHasACause).isCompound = false := by
   decide +kernel
+
+/-! ## Kripke models in words -/
+
+-- The model of a modal step: the predicate 4 is the relation of the modality `know`, the
+-- predicate 5 that of `ought`, and the constant 1 is the world of the step.
+#guard sayKripke sig { n := 1, pred := [(3, [[1], [0], [1]]), (4, [[1, 0], [0, 0]]), (5, [[0, 1]])]
+                       const := [0, 1] } =
+  ["The situation has 2 possible worlds: w1 and w2.", "The step is about the world w2.",
+   "In the world w1, it rains.", "In the world w2, it rains.",
+   "For the modality know, the world w1 is possible from the world w1.",
+   "For the modality know, the world w1 is possible from the world w2.",
+   "For the modality ought, the world w2 is possible from the world w1.",
+   "Each other letter is false in each world, and no other world is possible from a world."]
+-- One world with no possible world. A predicate with an argument is no letter, and a row
+-- with a wrong number of things or with a number that is no world is no fact.
+#guard sayKripke sig { n := 0, pred := [(0, [[0]]), (3, [[], [4]]), (4, [[0, 3], [0]])] } =
+  ["The situation has one possible world: w1.", "The step is about the world w1.",
+   "Each other letter is false in each world, and no other world is possible from a world."]
 
 end BarocoTest.Logic.Say
